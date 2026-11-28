@@ -1,0 +1,31 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سكاي للتشطيبات | Sky Finishing &amp; Fit-out</title>
+<meta name="description" content="شركة سكاي للتشطيبات والتصميم الداخلي: شقق، فيلات، وتاون هاوس في القاهرة والتجمع ومدينتي والشيخ زايد.">
+<link rel="stylesheet" href="style.css"><style>.hide{display:none}.vid{aspect-ratio:16/9;background:#e8edf5;border-radius:8px;margin-bottom:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#667085}.vid iframe{width:100%;height:100%;border:0}</style></head><body>
+<header><div class="wrap"><nav><a class="logo" href="#">SKY<b>.</b> سكاي</a>
+<ul><li><a href="#services">خدماتنا</a></li><li><a href="#projects">مشاريعنا</a></li><li><a href="#about">من نحن</a></li><li><a href="#order">اطلب تشطيب</a></li><li><a href="#contact">تواصل معنا</a></li><li><a href="admin.html">لوحة التحكم</a></li></ul></nav></div></header>
+<div class="hero"><div class="wrap"><h1 id="name">سكاي للتشطيبات</h1><p id="tagline">نبني تشطيب يستاهل سكنك</p>
+<a class="btn" href="#order">سجّل طلب تشطيب</a><a class="btn alt" href="#projects">شوف مشاريعنا</a></div></div>
+<section id="services"><div class="wrap"><h2>خدماتنا</h2><div class="grid" id="svc"></div></div></section>
+<section id="projects" class="alt"><div class="wrap"><h2>مشاريعنا المسلّمة</h2><div class="grid" id="prj"></div></div></section>
+<section id="about"><div class="wrap"><h2>معلومات عننا</h2><p id="about_t" style="max-width:760px;margin:auto;text-align:center;font-size:18px"></p><p style="text-align:center"><a id="fb" class="btn hide" target="_blank" rel="noopener">صفحتنا على فيسبوك</a></p></div></section>
+<section id="contact" class="alt"><div class="wrap"><h2>تواصل معنا</h2><div class="grid" id="cards"></div></div></section>
+<section id="order"><div class="wrap"><h2>تسجيل طلب تشطيب</h2>
+<form id="f"><input name="name" placeholder="الاسم" required><input name="area" placeholder="منطقة / مدينة الوحدة"><input name="size" placeholder="مساحة الوحدة (م²) تقريباً"><input name="phone" placeholder="رقم الموبايل" required>
+<select name="type"><option>تشطيب كامل</option><option>تشطيب نصف</option><option>تصميم داخلي</option><option>أعمال جزئية</option><option>أخرى</option></select>
+<textarea name="msg" rows="4" placeholder="تفاصيل الوحدة والمطلوب"></textarea><button class="btn">إرسال الطلب</button><p id="ok" style="text-align:center;color:#1a7f43"></p></form></div></section>
+<footer><div class="wrap">© <span id="yr"></span> <span id="n2"></span> · <span id="ct"></span></div></footer>
+<script src="data.js"></script><script>
+var D=skyLoad(),$=function(i){return document.getElementById(i)};
+$("name").textContent=D.settings.name;$("tagline").textContent=D.settings.tagline;$("n2").textContent=D.settings.name;$("yr").textContent=new Date().getFullYear();
+$("ct").textContent=[D.settings.phone,D.settings.email,D.settings.address].filter(Boolean).join(" · ");
+$("svc").innerHTML=D.services.map(function(s){return '<div class="card"><h3>'+s.t+'</h3><p>'+s.d+'</p></div>'}).join("");
+$("about_t").textContent=D.about||"";if(D.facebook){$("fb").href=D.facebook;$("fb").classList.remove("hide")}
+function vid(u){return u?'<div class="vid"><iframe src="https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(u)+'&show_text=false&width=560" loading="lazy" allowfullscreen allow="autoplay;encrypted-media;picture-in-picture"></iframe></div>':'<div class="vid empty">الفيديو قريباً</div>'}
+$("prj").innerHTML=D.projects.map(function(p){return '<div class="card">'+vid(p.video)+'<h3>'+p.name+'</h3><p>'+p.area+' · '+p.type+'</p><span class="tag done">تم التسليم</span></div>'}).join("");
+var s=D.settings,cc=[["الهاتف",s.phone],["واتساب",s.whatsapp],["البريد",s.email],["العنوان",s.address]].filter(function(x){return x[1]});
+$("cards").innerHTML=cc.length?cc.map(function(x){return '<div class="card"><h3>'+x[0]+'</h3><p>'+x[1]+'</p></div>'}).join(""):'<div class="card"><h3>سجّل طلبك</h3><p>املا نموذج طلب التشطيب وهنتواصل معاك.</p></div>';
+$("f").onsubmit=function(e){e.preventDefault();var d=skyLoad(),f=new FormData(e.target);
+d.inquiries.unshift({id:Date.now(),name:f.get("name"),area:f.get("area"),size:f.get("size"),phone:f.get("phone"),type:f.get("type"),msg:(f.get("area")||"")+" | "+(f.get("size")||"")+" م² | "+f.get("msg"),date:new Date().toLocaleString("ar-EG"),status:"جديد"});
+skySave(d);e.target.reset();$("ok").textContent="وصلنا طلبك وهنكلمك قريب."};
+</script></body></html>
