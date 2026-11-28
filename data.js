@@ -57,3 +57,17 @@ document.addEventListener("DOMContentLoaded", function () {
     if (g && h && h.tagName == "H2" && g.closest("section") && document.querySelector(".page-h")) h.insertAdjacentHTML("beforeend", ' <small class="cnt">' + g.children.length + "</small>");
   });
 });
+
+document.addEventListener("DOMContentLoaded", function () {
+  var n = document.getElementById("name");
+  if (n && n.textContent && !n.dataset.k) {
+    n.dataset.k = 1; document.body.classList.add("home");
+    n.innerHTML = n.textContent.split(" ").map(function (w, i) { return '<span class="w" style="animation-delay:' + (0.15 + i * 0.14) + 's">' + w + "</span>"; }).join(" ");
+  }
+  if (window.matchMedia && matchMedia("(hover:hover)").matches) {
+    document.addEventListener("pointermove", function (e) {
+      var c = e.target.closest && e.target.closest(".card,.fi,.st,.qlinks a"); if (!c) return;
+      var r = c.getBoundingClientRect(); c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px");
+    }, { passive: true });
+  }
+});
