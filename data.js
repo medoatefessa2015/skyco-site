@@ -31,3 +31,29 @@ document.addEventListener("DOMContentLoaded", function () {
   b.onclick = function () { var o = u.classList.toggle("open"); b.classList.toggle("x", o); b.setAttribute("aria-expanded", o); };
   u.addEventListener("click", function (e) { if (e.target.tagName == "A") { u.classList.remove("open"); b.classList.remove("x"); } });
 });
+
+document.addEventListener("DOMContentLoaded", function () {
+  var ic = ["🏠", "🎨", "🧱", "⚡", "🚪", "📐"];
+  document.querySelectorAll("#svc .card").forEach(function (c, i) {
+    c.insertAdjacentHTML("afterbegin", '<span class="ci">' + ic[i % ic.length] + '</span><em class="cn">' + String(i + 1).padStart(2, "0") + "</em>");
+  });
+  var cm = { "الهاتف": ["📞", "tel:"], "واتساب": ["💬", "https://wa.me/"], "البريد": ["✉️", "mailto:"], "العنوان": ["📍", ""] };
+  document.querySelectorAll("#cards .card").forEach(function (c) {
+    var h = c.querySelector("h3"), p = c.querySelector("p"); if (!h || !cm[h.textContent]) return;
+    c.insertAdjacentHTML("afterbegin", '<span class="ci">' + cm[h.textContent][0] + "</span>");
+    var pre = cm[h.textContent][1], v = p.textContent.replace(/\s/g, "");
+    if (pre) { var a = document.createElement("a"); a.href = pre + v.replace(/^\+/, pre.indexOf("wa.me") > -1 ? "" : "+"); a.className = "cl"; c.appendChild(a); }
+    if (h.textContent == "الهاتف" || h.textContent == "البريد") { p.dir = "ltr"; p.style.textAlign = "right"; }
+  });
+  var bar = document.createElement("div"); bar.className = "prog"; document.body.appendChild(bar);
+  var hd = document.querySelector("header"), t = false;
+  function sc() { var h = document.documentElement; bar.style.transform = "scaleX(" + (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) + ")"; if (hd) hd.classList.toggle("sm", h.scrollTop > 20); t = false; }
+  addEventListener("scroll", function () { if (!t) { t = true; requestAnimationFrame(sc); } }, { passive: true }); sc();
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+  ["ph", "rl"].forEach(function (id) {
+    var g = document.getElementById(id), h = g && g.previousElementSibling;
+    if (g && h && h.tagName == "H2" && g.closest("section") && document.querySelector(".page-h")) h.insertAdjacentHTML("beforeend", ' <small class="cnt">' + g.children.length + "</small>");
+  });
+});
