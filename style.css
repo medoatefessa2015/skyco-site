@@ -42,3 +42,5 @@ html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){.burger span,.qlinks a{transition:none}}
 
 .logo{display:flex;align-items:center;gap:8px}.logo img{border-radius:8px}.hlogo{display:block;margin:0 auto 14px;width:120px;height:120px;border-radius:24px;background:#fff;padding:6px;box-shadow:0 8px 28px #0005}
+.burger{display:flex}nav{position:relative}nav ul{display:none;position:absolute;top:64px;right:0;left:0;flex-direction:column;gap:0;background:#fff;box-shadow:0 10px 20px #0002;padding:6px 0;border-radius:0 0 12px 12px}nav ul.open{display:flex}nav ul li a{display:block;padding:14px 20px;font-size:17px;border-top:1px solid #eef1f5}
+@media(min-width:701px){nav ul{left:auto;width:300px}}
