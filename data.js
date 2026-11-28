@@ -20,3 +20,14 @@ window.skyLoad = function () {
   return JSON.parse(JSON.stringify(window.SKY_DEFAULT));
 };
 window.skySave = function (d) { localStorage.setItem("sky_data", JSON.stringify(d)); };
+
+document.addEventListener("DOMContentLoaded", function () {
+  var n = document.querySelector("header nav"), u = n && n.querySelector("ul");
+  if (!u) return;
+  var b = document.createElement("button");
+  b.className = "burger"; b.setAttribute("aria-label", "القائمة"); b.setAttribute("aria-expanded", "false");
+  b.innerHTML = "<span></span><span></span><span></span>";
+  n.appendChild(b);
+  b.onclick = function () { var o = u.classList.toggle("open"); b.classList.toggle("x", o); b.setAttribute("aria-expanded", o); };
+  u.addEventListener("click", function (e) { if (e.target.tagName == "A") { u.classList.remove("open"); b.classList.remove("x"); } });
+});
