@@ -158,3 +158,6 @@ body.home #rl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:18px
 body.home #rl>.card{flex:0 0 min(78vw,290px);scroll-snap-align:center}
 .hero h1,.page-h h1{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.mqt{animation:none}.hero h1 .w{opacity:1;transform:none;animation:none}}
+#ph{grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr))}
+#ph .card{padding:8px 0 14px}#ph .card .vid{aspect-ratio:auto;max-height:none}#ph .vid iframe{width:350px;max-width:100%;margin:0 auto;display:block}#ph .watch{margin:10px 14px 0}
+#cards p[dir=ltr]{font-family:system-ui,Arial,sans-serif}
