@@ -32,3 +32,11 @@ footer a{color:var(--gold)}
 .wa{position:fixed;left:18px;bottom:18px;background:#25d366;color:#fff;padding:12px 20px;border-radius:99px;font-weight:700;box-shadow:0 4px 14px #0004;z-index:20}
 html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
+.burger{display:none;width:44px;height:44px;border:0;background:none;cursor:pointer;flex-direction:column;justify-content:center;align-items:center;gap:5px}
+.burger span{display:block;width:24px;height:3px;border-radius:2px;background:var(--navy);transition:transform .25s,opacity .25s}
+.burger.x span:nth-child(1){transform:translateY(8px) rotate(45deg)}.burger.x span:nth-child(2){opacity:0}.burger.x span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+.qlinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.qlinks a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 12px;background:#fff;border-radius:14px;box-shadow:0 2px 12px #0f25400f;font-weight:700;color:var(--navy);text-align:center;transition:transform .2s,box-shadow .2s}
+.qlinks a:hover{transform:translateY(-4px);box-shadow:0 8px 22px #0f254022}.qlinks span{font-size:30px}
+@media(max-width:700px){.burger{display:flex}nav{position:relative}nav ul{display:none;position:absolute;top:64px;right:0;left:0;flex-direction:column;gap:0;background:#fff;box-shadow:0 10px 20px #0002;padding:6px 0}nav ul.open{display:flex}nav ul li a{display:block;padding:14px 20px;font-size:17px;border-top:1px solid #eef1f5}}
+@media(prefers-reduced-motion:reduce){.burger span,.qlinks a{transition:none}}
