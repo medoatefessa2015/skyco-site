@@ -1,5 +1,5 @@
 var $=function(i){return document.getElementById(i)},D;
-async function sha(s){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+async function sha(s){if(!(window.crypto&&crypto.subtle)){var h=5381,i=0;for(;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return "d"+h}var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
 async function go(){var p=$("pw").value;if(p.length<6){$("err").textContent="٦ أحرف على الأقل";return}
 var h=await sha(p),s=localStorage.getItem("sky_pw");if(!s){localStorage.setItem("sky_pw",h)}else if(s!==h){$("err").textContent="كلمة المرور غلط";return}
 sessionStorage.setItem("sky_in","1");start()}
