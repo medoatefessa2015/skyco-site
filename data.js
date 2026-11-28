@@ -1,5 +1,5 @@
 window.SKY_DEFAULT = {
-  settings: { name: "سكاي للتشطيبات", tagline: "نبني تشطيب يستاهل سكنك", phone: "", whatsapp: "", email: "", address: "القاهرة، مصر" },
+  settings: { name: "سكاي للتشطيبات", tagline: "خيارك الأمثل لتشطيب بيت متميز", phone: "+20 10 97676491", whatsapp: "201097676491", email: "info@skyconstructions.com", address: "الشيخ زايد، الحي التاسع، فيلا 35، الجيزة" },
   services: [
     { t: "تشطيب كامل", d: "من الاستلام عظم لحد التسليم مفتاح، شقق وفيلات وتاون هاوس." },
     { t: "تصميم داخلي", d: "تصميمات عملية وعصرية مع مخططات تنفيذية واضحة قبل البدء." },
@@ -15,6 +15,7 @@ window.SKY_DEFAULT = {
     { id: 4, name: "مشروع تشطيب - مدينتي", area: "مدينتي", type: "تشطيب كامل", video: "" }
   ],
   about: "سكاي شركة تشطيبات وتصميم داخلي تنفذ شقق وفلل وتاون هاوس في القاهرة الكبرى. نشتغل بإشراف مهندس موقع على كل مشروع، ونتابع الجودة والجدول والمصروفات خطوة بخطوة لحد التسليم.",
+  reels: ["https://www.facebook.com/reel/4376792529238063/","https://www.facebook.com/reel/2900071667031207/","https://www.facebook.com/reel/1477615023874947/","https://www.facebook.com/reel/1647094916790712/","https://www.facebook.com/reel/1824121068599484/"],
   facebook: "https://www.facebook.com/share/1DwNehaP66/?mibextid=wwXIfr",
   inquiries: []
 };
