@@ -43,7 +43,7 @@ document.addEventListener("DOMContentLoaded", function () {
     c.insertAdjacentHTML("afterbegin", '<span class="ci">' + cm[h.textContent][0] + "</span>");
     var pre = cm[h.textContent][1], v = p.textContent.replace(/\s/g, "");
     if (pre) { var a = document.createElement("a"); a.href = pre + v.replace(/^\+/, pre.indexOf("wa.me") > -1 ? "" : "+"); a.className = "cl"; c.appendChild(a); }
-    if (h.textContent == "الهاتف" || h.textContent == "البريد") { p.dir = "ltr"; p.style.textAlign = "right"; }
+    if (h.textContent == "الهاتف" || h.textContent == "البريد" || h.textContent == "واتساب") { p.dir = "ltr"; p.style.textAlign = "right"; }
   });
   var bar = document.createElement("div"); bar.className = "prog"; document.body.appendChild(bar);
   var hd = document.querySelector("header"), t = false;
