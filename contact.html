@@ -8,7 +8,7 @@
 var D=skyLoad(),$=function(i){return document.getElementById(i)};
 function vid(u){return u?'<div class="vid"><iframe src="https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(u)+'&show_text=false&width=380&height=676" loading="lazy" allowfullscreen allow="autoplay;encrypted-media;picture-in-picture"></iframe></div><a class="btn watch" href="'+u+'" target="_blank" rel="noopener">شاهد على فيسبوك</a>':'<div class="vid empty">الفيديو قريباً</div>'}
 $("yr").textContent=new Date().getFullYear();$("n2").textContent=D.settings.name;
-$("ct").textContent=[D.settings.phone,D.settings.email].filter(Boolean).join(" · ");
+$("ct").textContent="";[D.settings.phone,D.settings.email].filter(Boolean).forEach(function(v,i){if(i)$("ct").appendChild(document.createTextNode(" · "));var b=document.createElement("bdi");b.dir="ltr";b.textContent=v;$("ct").appendChild(b)});
 if(D.settings.whatsapp){var w=document.createElement("a");w.className="wa";w.href="https://wa.me/"+D.settings.whatsapp;w.target="_blank";w.rel="noopener";w.textContent="واتساب";document.body.appendChild(w)}
 var s=D.settings,cc=[["الهاتف",s.phone],["واتساب",s.whatsapp],["البريد",s.email],["العنوان",s.address]].filter(function(x){return x[1]});$("cards").innerHTML=cc.map(function(x){return '<div class="card rv"><h3>'+x[0]+'</h3><p>'+x[1]+'</p></div>'}).join("");
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});
