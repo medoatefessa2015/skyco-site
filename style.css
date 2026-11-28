@@ -22,3 +22,13 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #d0d5dd;border-ra
 footer{background:var(--navy);color:#cbd5e1;text-align:center;padding:28px 0;font-size:14px}
 footer a{color:var(--gold)}
 @media(max-width:700px){nav ul{display:none}.hero h1{font-size:32px}}
+
+.hero{background-size:200% 200%;animation:g 14s ease infinite}@keyframes g{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+.hero h1,.hero p,.hero .btn{animation:up .9s both}.hero p{animation-delay:.15s}.hero .btn{animation-delay:.3s}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
+.card{transition:transform .25s,box-shadow .25s}.card:hover{transform:translateY(-6px);box-shadow:0 10px 26px #0f254030}
+.btn{transition:transform .2s}.btn:hover{transform:scale(1.05)}
+.wa{position:fixed;left:18px;bottom:18px;background:#25d366;color:#fff;padding:12px 20px;border-radius:99px;font-weight:700;box-shadow:0 4px 14px #0004;z-index:20}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
