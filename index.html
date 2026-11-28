@@ -5,10 +5,10 @@
 <header><div class="wrap"><nav><a class="logo" href="#">SKY<b>.</b> سكاي</a>
 <ul><li><a href="#services">خدماتنا</a></li><li><a href="#projects">مشاريعنا</a></li><li><a href="#videos">فيديوهات</a></li><li><a href="#about">من نحن</a></li><li><a href="#order">اطلب تشطيب</a></li><li><a href="#contact">تواصل معنا</a></li><li><a href="admin.html">لوحة التحكم</a></li></ul></nav></div></header>
 <div class="hero"><div class="wrap"><h1 id="name">سكاي للتشطيبات</h1><p id="tagline">نبني تشطيب يستاهل سكنك</p>
-<a class="btn" href="#order">سجّل طلب تشطيب</a><a class="btn alt" href="#projects">شوف مشاريعنا</a></div></div>
+<a class="btn" href="#order">سجّل طلب تشطيب</a><a class="btn alt" href="#videos">شوف أعمالنا</a></div></div>
 <section id="services"><div class="wrap"><h2>خدماتنا</h2><div class="grid" id="svc"></div></div></section>
 <section id="projects" class="alt"><div class="wrap"><h2>مشاريعنا المسلّمة</h2><div class="grid" id="prj"></div></div></section>
-<section id="videos" class="alt"><div class="wrap"><h2>من أعمالنا على فيسبوك</h2><div class="grid" id="rl"></div></div></section>
+<section id="videos" class="alt"><div class="wrap"><h2>مشاريعنا وأعمالنا</h2><div class="grid" id="rl"></div></div></section>
 <section id="about"><div class="wrap"><h2>معلومات عننا</h2><p id="about_t" style="max-width:760px;margin:auto;text-align:center;font-size:18px"></p><p style="text-align:center"><a id="fb" class="btn hide" target="_blank" rel="noopener">صفحتنا على فيسبوك</a></p></div></section>
 <section id="contact" class="alt"><div class="wrap"><h2>تواصل معنا</h2><div class="grid" id="cards"></div></div></section>
 <section id="order"><div class="wrap"><h2>تسجيل طلب تشطيب</h2>
@@ -24,12 +24,13 @@ $("ct").textContent=[D.settings.phone,D.settings.email,D.settings.address].filte
 $("svc").innerHTML=D.services.map(function(s){return '<div class="card rv"><h3>'+s.t+'</h3><p>'+s.d+'</p></div>'}).join("");
 $("rl").innerHTML=(D.reels||[]).map(function(u){return '<div class="card rv">'+vid(u)+'</div>'}).join("");
 $("about_t").textContent=D.about||"";if(D.facebook){$("fb").href=D.facebook;$("fb").classList.remove("hide")}
+if(!D.projects.length){$("projects").style.display="none";var pl=document.querySelector('a[href="#projects"]');if(pl)pl.parentNode.style.display="none"}
 $("prj").innerHTML=D.projects.map(function(p){return '<div class="card rv">'+vid(p.video)+'<h3>'+p.name+'</h3><p>'+p.area+' · '+p.type+'</p><span class="tag done">تم التسليم</span></div>'}).join("");
 var s=D.settings,cc=[["الهاتف",s.phone],["واتساب",s.whatsapp],["البريد",s.email],["العنوان",s.address]].filter(function(x){return x[1]});
 $("cards").innerHTML=cc.length?cc.map(function(x){return '<div class="card rv"><h3>'+x[0]+'</h3><p>'+x[1]+'</p></div>'}).join(""):'<div class="card"><h3>سجّل طلبك</h3><p>املا نموذج طلب التشطيب وهنتواصل معاك.</p></div>';
 $("f").onsubmit=function(e){e.preventDefault();var d=skyLoad(),f=new FormData(e.target);
 d.inquiries.unshift({id:Date.now(),name:f.get("name"),area:f.get("area"),size:f.get("size"),phone:f.get("phone"),type:f.get("type"),msg:(f.get("area")||"")+" | "+(f.get("size")||"")+" م² | "+f.get("msg"),date:new Date().toLocaleString("ar-EG"),status:"جديد"});
-skySave(d);e.target.reset();$("ok").textContent="وصلنا طلبك وهنكلمك قريب."};
+skySave(d);var t="طلب تشطيب جديد%0Aالاسم: "+encodeURIComponent(f.get("name"))+"%0Aالموبايل: "+encodeURIComponent(f.get("phone"))+"%0Aالمنطقة: "+encodeURIComponent(f.get("area")||"")+"%0Aالمساحة: "+encodeURIComponent(f.get("size")||"")+"%0Aالنوع: "+encodeURIComponent(f.get("type"))+"%0Aتفاصيل: "+encodeURIComponent(f.get("msg")||"");e.target.reset();$("ok").textContent="هنفتح واتساب لإرسال الطلب لفريقنا.";if(D.settings.whatsapp)window.open("https://wa.me/"+D.settings.whatsapp+"?text="+t,"_blank")};
 if(D.settings.whatsapp){var w=document.createElement("a");w.className="wa";w.href="https://wa.me/"+D.settings.whatsapp;w.target="_blank";w.rel="noopener";w.textContent="واتساب";document.body.appendChild(w)}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});
 document.querySelectorAll(".rv,section h2").forEach(function(el,i){el.classList.add("rv");el.style.transitionDelay=(i%4)*70+"ms";io.observe(el)});
