@@ -10,6 +10,7 @@ window.SKY_DEFAULT = {
   ],
   projects: [],
   about: "سكاي شركة تشطيبات وتصميم داخلي تنفذ شقق وفلل وتاون هاوس في القاهرة الكبرى. نشتغل بإشراف مهندس موقع على كل مشروع، ونتابع الجودة والجدول والمصروفات خطوة بخطوة لحد التسليم.",
+  photos: ["https://www.facebook.com/photo/?fbid=1146041247938400"],
   reels: ["https://www.facebook.com/reel/4376792529238063/","https://www.facebook.com/reel/2900071667031207/","https://www.facebook.com/reel/1477615023874947/","https://www.facebook.com/reel/1647094916790712/","https://www.facebook.com/reel/1824121068599484/"],
   facebook: "https://www.facebook.com/share/1DwNehaP66/?mibextid=wwXIfr",
   inquiries: []
