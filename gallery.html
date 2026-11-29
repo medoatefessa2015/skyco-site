@@ -4,7 +4,7 @@
 <header><div class="wrap"><nav><a class="logo" href="index.html"><img src="logo.svg" alt="" width="40" height="40">SKY<b>.</b> سكاي</a><ul><li><a href="index.html">الرئيسية</a></li><li><a href="services.html">خدماتنا</a></li><li><a href="calc.html">احسب التكلفة</a></li><li><a href="gallery.html" class="on">معرض الصور والفيديو</a></li><li><a href="about.html">من نحن</a></li><li><a href="order.html">اطلب تشطيب</a></li><li><a href="contact.html">تواصل معنا</a></li></ul></nav></div></header>
 <div class="page-h"><h1>معرض الصور والفيديو</h1></div><section><div class="wrap"><h2 style="margin-top:0">صور</h2><div class="grid" id="ph"></div><h2 style="margin-top:50px">فيديوهات</h2><div class="grid" id="rl"></div><p style="text-align:center;margin-top:24px"><a id="fb" class="btn hide" target="_blank" rel="noopener">كل المنشورات على صفحتنا في فيسبوك</a></p></div></section>
 <footer><div class="wrap">© <span id="yr"></span> <span id="n2"></span> · <span id="ct"></span> · <a href="admin.html">لوحة التحكم</a></div></footer>
-<script src="data.js?v=9"></script><script>
+<script src="data.js?v=10"></script><script>
 var D=skyLoad(),$=function(i){return document.getElementById(i)};
 function vid(u){return u?'<div class="vid"><iframe src="https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(u)+'&show_text=false&width=380&height=676" loading="lazy" allowfullscreen allow="autoplay;encrypted-media;picture-in-picture"></iframe></div><a class="btn watch" href="'+u+'" target="_blank" rel="noopener">شاهد على فيسبوك</a>':'<div class="vid empty">الفيديو قريباً</div>'}
 $("yr").textContent=new Date().getFullYear();$("n2").textContent=D.settings.name;
