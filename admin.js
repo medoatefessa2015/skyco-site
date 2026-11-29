@@ -12,8 +12,8 @@ async function loadPr(){try{var r=await fetch(SB+"/rest/v1/site_content?key=eq.p
 function drawPr(){$("prb").innerHTML=PR.levels.map(function(l,k){return "<tr><td>"+esc(l.t)+"</td><td><input type=number value=\""+l.min+"\" onchange=\"PR.levels["+k+"].min=+this.value\"></td><td><input type=number value=\""+l.max+"\" onchange=\"PR.levels["+k+"].max=+this.value\"></td><td><input value=\""+esc(l.src)+"\" onchange=\"PR.levels["+k+"].src=this.value\"></td></tr>"}).join("");if(!PR.units)PR.units=JSON.parse(JSON.stringify(SKY_PRICES.units));$("pun").innerHTML=PR.units.map(function(u,k){return "<tr><td>"+esc(u.t)+"</td><td><input type=number min=0 max=100 value=\""+u.pct+"\" onchange=\"PR.units["+k+"].pct=+this.value\"></td></tr>"}).join("");$("pr_up").value=PR.updated||""}
 async function savePr(){PR.updated=$("pr_up").value;for(var i=0;i<PR.levels.length;i++){var l=PR.levels[i];if(!(l.min>0&&l.max>=l.min)){$("pr_msg").textContent="راجع الأرقام: 'إلى' لازم يكون أكبر من أو يساوي 'من'";return}}
 var okk=await saveWithHist("prices",PR);$("pr_msg").textContent=okk?"تم الحفظ، المساعد هيستخدم الأسعار الجديدة":"فشل الحفظ"}
-function start(){$("login").classList.add("hide");$("app").classList.remove("hide");D=skyLoad();loadInq();loadPr();loadTh()}
-document.querySelectorAll(".side a[data-t]").forEach(function(a){a.onclick=function(){document.querySelectorAll(".side a").forEach(function(x){x.classList.remove("on")});a.classList.add("on");["dash","inq","prj","pr","th","set"].forEach(function(t){$(t).classList.toggle("hide",t!=a.dataset.t)});render()}});
+function start(){$("login").classList.add("hide");$("app").classList.remove("hide");D=skyLoad();loadInq();loadPr();loadTh();loadCn()}
+document.querySelectorAll(".side a[data-t]").forEach(function(a){a.onclick=function(){document.querySelectorAll(".side a").forEach(function(x){x.classList.remove("on")});a.classList.add("on");["dash","inq","prj","pr","th","cn","set"].forEach(function(t){$(t).classList.toggle("hide",t!=a.dataset.t)});render()}});
 function save(){skySave(D);render()}
 function render(){D=skyLoad();var n=INQ.filter(function(i){return i.status=="جديد"}).length;
 $("stats").innerHTML=[["طلبات جديدة",n],["إجمالي الطلبات",INQ.length],["مشاريع منشورة",D.projects.length],["مشاريع بفيديو",D.projects.filter(function(p){return p.video}).length]].map(function(x){return '<div class="stat">'+x[0]+'<b>'+x[1]+'</b></div>'}).join("");
@@ -47,3 +47,27 @@ async function saveTh(){var ok=await saveWithHist("theme",TH);$("th_msg").textCo
 async function resetTh(){if(!confirm("رجوع للألوان والخطوط الأصلية؟ النسخة الحالية هتفضل محفوظة في السجل."))return;TH=Object.assign({},THD);drawTh();await saveTh()}
 async function histTh(){try{var r=await fetch(SB+"/rest/v1/site_content?key=like.hist:theme:*&select=key,value&order=key.desc&limit=15",{headers:hdr()});var d=await r.json();window.THH=Array.isArray(d)?d:[];$("th_h2").innerHTML=THH.map(function(x,i){var t=x.key.slice(11);return '<div class="vr"><span>'+esc(new Date(t).toLocaleString("ar-EG"))+'</span><button class="g" onclick="restoreTh('+i+')">استرجاع</button></div>'}).join("")||"<p>لسه مفيش نسخ سابقة.</p>"}catch(e){}}
 async function restoreTh(i){if(!confirm("استرجاع النسخة دي؟ الحالية هتتحفظ في السجل."))return;TH=Object.assign({},THD,THH[i].value);drawTh();await saveTh()}
+
+var CN=null,CP="index",CSE=[],CKY=[],CTX=[],CIM=[];
+var CPG=[["index","الرئيسية"],["services","خدماتنا"],["calc","احسب التكلفة"],["gallery","المعرض"],["about","من نحن"],["order","اطلب تشطيب"],["contact","تواصل معنا"]];
+async function loadCn(){var r=await getKey("content");CN=r&&r.value&&r.value.pages?r.value:{pages:{}};$("cn_p").innerHTML=CPG.map(function(p){return '<option value="'+p[0]+'">'+p[1]+'</option>'}).join("");loadPageCn();histCn()}
+function cnP(){CN.pages[CP]=CN.pages[CP]||{texts:{},imgs:{},order:[],hidden:[]};var P=CN.pages[CP];P.texts=P.texts||{};P.imgs=P.imgs||{};P.hidden=P.hidden||[];P.order=(P.order||[]).filter(function(x){return CKY.indexOf(x)>=0});CKY.forEach(function(x){if(P.order.indexOf(x)<0)P.order.push(x)});return P}
+async function loadPageCn(){CP=$("cn_p").value||"index";$("cn_v").href=CP+".html";$("cn_msg").textContent="";
+try{var t=await (await fetch(CP+".html?_="+Date.now())).text();var doc=new DOMParser().parseFromString(t,"text/html");CSE=SkyC.secs(doc);CKY=SkyC.keys(CSE)}catch(e){$("cn_s").innerHTML="<p>تعذر تحميل الصفحة</p>";return}
+drawCn()}
+function drawCn(){var P=cnP();
+$("cn_s").innerHTML=P.order.map(function(k,i){return '<div class="cnr"><span>'+esc(k)+'</span><button class="g" onclick="mvCn('+i+',-1)">↑</button><button class="g" onclick="mvCn('+i+',1)">↓</button><label><input type="checkbox" '+(P.hidden.indexOf(k)<0?"checked":"")+' onchange="hdCn('+i+',this.checked)"> ظاهر</label></div>'}).join("");
+CTX=[];CIM=[];var h="",seen={},seenI={};
+CKY.forEach(function(k,si){var ns=SkyC.nodes(CSE[si]),rows="";ns.forEach(function(n){var t=n.nodeValue.trim();if(seen[t])return;seen[t]=1;var idx=CTX.push(t)-1;var v=P.texts[t]!=null?P.texts[t]:t;rows+='<div class="cnr"><textarea rows="'+(t.length>70?3:1)+'" oninput="cnT('+idx+',this.value)">'+esc(v)+'</textarea></div>'});
+if(rows)h+='<div class="cnh">'+esc(k)+'</div>'+rows});
+$("cn_t").innerHTML=h||"<p>لا توجد نصوص قابلة للتعديل.</p>";
+var hi="";CKY.forEach(function(k,si){SkyC.imgs(CSE[si]).forEach(function(im){var s=im.getAttribute("src");if(seenI[s])return;seenI[s]=1;var idx=CIM.push(s)-1;var v=P.imgs[s]||s;hi+='<div class="cnr"><img src="'+esc(v)+'" alt=""><input class="u" dir="ltr" value="'+esc(v)+'" oninput="cnI('+idx+',this.value)"></div>'})});
+$("cn_i").innerHTML=hi||"<p>لا توجد صور.</p>"}
+function mvCn(i,d){var P=cnP(),j=i+d;if(j<0||j>=P.order.length)return;var t=P.order[i];P.order[i]=P.order[j];P.order[j]=t;drawCn()}
+function hdCn(i,on){var P=cnP(),k=P.order[i],x=P.hidden.indexOf(k);if(on&&x>=0)P.hidden.splice(x,1);if(!on&&x<0)P.hidden.push(k)}
+function cnT(i,v){var P=cnP(),o=CTX[i];if(v===o)delete P.texts[o];else P.texts[o]=v}
+function cnI(i,v){var P=cnP(),o=CIM[i];if(!v||v===o)delete P.imgs[o];else P.imgs[o]=v}
+async function saveCn(){cnP();var ok=await saveWithHist("content",CN);$("cn_msg").textContent=ok?"تم الحفظ، التعديل ظاهر على الصفحة (ممكن ياخد دقيقة)":"فشل الحفظ";histCn()}
+async function resetCn(){if(!confirm("رجوع الصفحة دي لأصلها؟ النسخة الحالية هتتحفظ في السجل."))return;delete CN.pages[CP];await saveCn();loadPageCn()}
+async function histCn(){try{var r=await fetch(SB+"/rest/v1/site_content?key=like.hist:content:*&select=key,value&order=key.desc&limit=15",{headers:hdr()});var d=await r.json();window.CNH=Array.isArray(d)?d:[];$("cn_h").innerHTML=CNH.map(function(x,i){var t=x.key.slice(13);return '<div class="vr"><span>'+esc(new Date(t).toLocaleString("ar-EG"))+'</span><button class="g" onclick="restoreCn('+i+')">استرجاع</button></div>'}).join("")||"<p>لسه مفيش نسخ سابقة.</p>"}catch(e){}}
+async function restoreCn(i){if(!confirm("استرجاع النسخة دي؟ الحالية هتتحفظ في السجل."))return;CN=CNH[i].value;await saveCn();loadPageCn()}
