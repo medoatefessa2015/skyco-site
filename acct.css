@@ -1,3 +1,4 @@
+[hidden]{display:none!important}
 :root{--bg:#f4f6fb;--c:#fff;--t:#14213d;--m:#6b7690;--p:#1f4fff;--p2:#0ea5e9;--g:#16a34a;--r:#dc2626;--o:#f59e0b;--b:#e5e9f2}
 *{box-sizing:border-box}body{margin:0;font-family:Tahoma,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--t);font-size:14px}
 .muted{color:var(--m)}.err{color:var(--r);min-height:18px;font-size:13px}
