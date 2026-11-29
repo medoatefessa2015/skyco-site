@@ -2,8 +2,8 @@ window.SKY_PRICES = {
   updated: "نوفمبر 2026",
   note: "أرقام استرشادية من أدلة أسعار منشورة في السوق المصري، مش عروض أسعار سكاي.",
   levels: [
-    { k: "eco", t: "اقتصادي", min: 2500, max: 4000, src: "shalabyholding.com (نوفمبر 2026)، egypiana.com (سبتمبر 2026)، fathyhosnydesigns.com (نوفمبر 2026)" },
-    { k: "lux", t: "لوكس", min: 3500, max: 6000, src: "egypiana.com (سبتمبر 2026)، finishing-company.net (سبتمبر 2026)" },
+    { k: "eco", t: "اقتصادي", min: 4000, max: 5000, src: "shalabyholding.com (نوفمبر 2026)، egypiana.com (سبتمبر 2026)، fathyhosnydesigns.com (نوفمبر 2026)" },
+    { k: "lux", t: "لوكس", min: 4500, max: 6000, src: "egypiana.com (سبتمبر 2026)، finishing-company.net (سبتمبر 2026)" },
     { k: "super", t: "سوبر لوكس", min: 5000, max: 9000, src: "fathyhosnydesigns.com، egypiana.com، finishing-company.net، shalabyholding.com" },
     { k: "ultra", t: "ألترا لوكس", min: 8000, max: 14000, src: "egypiana.com، finishing-company.net، shalabyholding.com" }
   ]
