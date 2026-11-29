@@ -25,7 +25,7 @@ function paint(m){root.setAttribute("data-theme",m);var tc=document.querySelecto
 var b=document.getElementById("sky_tg");if(b){b.setAttribute("aria-pressed",m==="dark");b.setAttribute("aria-label",m==="dark"?"التبديل إلى الوضع الفاتح":"التبديل إلى الوضع الداكن");b.textContent=m==="dark"?"☀":"☾"}}
 paint(saved()||sys());
 if(mq){var f=function(){if(!saved())paint(sys())};mq.addEventListener?mq.addEventListener("change",f):mq.addListener(f)}
-var css='html[data-theme=dark]{color-scheme:dark;--bg:#0b1320;--ink:#e6ebf2;--mut:#9fb0c6;--blue:#6aa8ff}'
+var css='html[data-theme=dark]{color-scheme:dark;--bg:#0b1320;--ink:#e6ebf2;--mut:#aebdd1;--blue:#6aa8ff}'
 +'html[data-theme=dark] body{background:#0b1320;color:var(--ink)}'
 +'html[data-theme=dark] header{background:#0e1a2cd9;box-shadow:0 1px 0 #ffffff14}'
 +'html[data-theme=dark] .logo,html[data-theme=dark] h2,html[data-theme=dark] .card h3,html[data-theme=dark] .fi b,html[data-theme=dark] .st h3,html[data-theme=dark] #cards .card p,html[data-theme=dark] .mqt{color:#f1f5fb}'
@@ -44,7 +44,7 @@ var css='html[data-theme=dark]{color-scheme:dark;--bg:#0b1320;--ink:#e6ebf2;--mu
 +'html[data-theme=dark] .ob{background:#111e33;border-color:#2a3a55;color:var(--ink)}html[data-theme=dark] .fi{color:var(--ink)}'
 +'html[data-theme=dark] .tl li{color:#7d8ea6}html[data-theme=dark] .tl li.d,html[data-theme=dark] .tl li.c{color:#f1f5fb}html[data-theme=dark] .tl li:before,html[data-theme=dark] .tl li i{background:#22314a}html[data-theme=dark] .tl li.d i{background:var(--gold)}html[data-theme=dark] .tl li.c i{background:var(--blue)}'
 +'html[data-theme=dark] [style*="#f6f8fb"]{background:#16233a!important}html[data-theme=dark] [style*="#667085"]{color:#9fb0c6!important}html[data-theme=dark] th{border-bottom-color:#2a3a55!important;color:#9fb0c6!important}html[data-theme=dark] td{border-bottom-color:#22314a!important}'
-+'html[data-theme=dark] img:not(.keep){filter:none}'
++'html[data-theme=dark] .mqt span:nth-child(4n+3){-webkit-text-stroke-color:#8ab8ff}'
 +'#sky_tg{margin-inline-start:auto;margin-inline-end:6px;width:42px;height:42px;border-radius:50%;border:1px solid color-mix(in srgb,var(--navy) 18%,transparent);background:transparent;color:var(--navy);font-size:20px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}'
 +'#sky_tg:focus-visible{outline:2px solid var(--gold);outline-offset:2px}html[data-theme=dark] #sky_tg{color:#f3bd3a;border-color:#ffffff30}'
 +'@media(prefers-reduced-motion:no-preference){body,header,.card,.fi,.st,form,input,textarea,select,.qlinks a{transition:background-color .25s,color .25s,border-color .25s}}';
