@@ -18,11 +18,12 @@ var ord=(P.order||[]).filter(function(x){return m[x]});k.forEach(function(x){if(
 if(l.length&&(P.order||[]).length){var anchor=l[l.length-1].nextSibling;ord.forEach(function(x){document.body.insertBefore(m[x],anchor)})}
 (P.hidden||[]).forEach(function(x){if(m[x]){m[x].style.display="none"}})}catch(e){}}
 var cur=null;function go(){if(cur)run(cur)}
-try{var c=localStorage.getItem("sky_content");if(c)cur=JSON.parse(c)}catch(e){}
+var PV=/[?&]skypreview=1/.test(location.search);
+try{var c=localStorage.getItem(PV?"sky_content_draft":"sky_content");if(c)cur=JSON.parse(c)}catch(e){}
 function ready(f){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f()}
 var applied=false;
 function first(){if(applied)return;applied=true;go();setTimeout(function(){if(cur&&cur.pages&&cur.pages[PG]&&Object.keys(cur.pages[PG].texts||{}).length)nodes(document.body).length&&run2()},1200)}
 function run2(){var P=cur.pages[PG],tx=P.texts||{};nodes(document.body).forEach(function(n){var t=n.nodeValue.trim();if(Object.prototype.hasOwnProperty.call(tx,t)&&tx[t]!=null&&tx[t]!==t)n.nodeValue=n.nodeValue.replace(t,tx[t])})}
 ready(function(){setTimeout(first,0)});
-try{fetch(SB+"/rest/v1/site_content?key=eq.content&select=value",{headers:{apikey:KEY}}).then(function(r){return r.json()}).then(function(j){if(j&&j[0]&&j[0].value){var v=JSON.stringify(j[0].value);var same=localStorage.getItem("sky_content")===v;localStorage.setItem("sky_content",v);if(!same&&!applied){cur=j[0].value}else if(!same){cur=j[0].value;location.reload()}}else if(Array.isArray(j)){localStorage.removeItem("sky_content")}}).catch(function(){})}catch(e){}
+if(!PV)try{fetch(SB+"/rest/v1/site_content?key=eq.content&select=value",{headers:{apikey:KEY}}).then(function(r){return r.json()}).then(function(j){if(j&&j[0]&&j[0].value){var v=JSON.stringify(j[0].value);var same=localStorage.getItem("sky_content")===v;localStorage.setItem("sky_content",v);if(!same&&!applied){cur=j[0].value}else if(!same){cur=j[0].value;location.reload()}}else if(Array.isArray(j)){localStorage.removeItem("sky_content")}}).catch(function(){})}catch(e){}
 })();
