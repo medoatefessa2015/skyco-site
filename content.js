@@ -1,6 +1,6 @@
 (function(){
 var SB="https://yyqrlkuvaqlstybqlzgd.supabase.co",KEY="sb_publishable_tE9LHc0TBZHUW70kwH2wzw_S3pTbi40";
-function secs(doc){var o=[];[].forEach.call(doc.body.children,function(e){if(!/^(DIV|SECTION|MAIN|ASIDE)$/.test(e.tagName))return;var c=e.classList;if(c.contains("wa")||c.contains("chat")||c.contains("hide"))return;o.push(e)});return o}
+function secs(doc){var o=[];var ch=[].slice.call(doc.body.children),fi=ch.findIndex(function(e){return e.tagName==="FOOTER"});if(fi>=0)ch=ch.slice(0,fi);ch.forEach(function(e){if(!/^(DIV|SECTION|MAIN|ASIDE)$/.test(e.tagName))return;var c=e.classList;if(c.contains("wa")||c.contains("chat")||c.contains("hide"))return;o.push(e)});return o}
 function lbl(e,i){var h=e.querySelector("h1,h2,h3"),s=(h?h.textContent:"").trim().slice(0,40);if(!s)s=((e.className||"")+"").split(" ")[0];return s||("sec"+i)}
 function keys(list){var n={};return list.map(function(e,i){var l=lbl(e,i);n[l]=(n[l]||0)+1;return n[l]>1?l+"#"+n[l]:l})}
 function skip(n){var p=n.parentNode;if(!p||p.nodeType!==1)return true;if(p.id)return true;if(/^(SCRIPT|STYLE|TEXTAREA|SELECT|OPTION|IFRAME|NOSCRIPT)$/.test(p.tagName))return true;if(p.closest&&p.closest(".vid,.chat"))return true;return false}
@@ -16,7 +16,7 @@ if(Object.keys(tx).length)nodes(document.body).forEach(function(n){var t=n.nodeV
 imgs(document.body).forEach(function(i){var s=i.getAttribute("src");if(im[s]&&im[s]!==s)i.setAttribute("src",im[s])})}catch(e){}
 try{var l=l0,k=k0,m={};k.forEach(function(x,i){m[x]=l[i]});
 var ord=(P.order||[]).filter(function(x){return m[x]});k.forEach(function(x){if(ord.indexOf(x)<0)ord.push(x)});
-if(l.length&&(P.order||[]).length){var anchor=l[l.length-1].nextSibling;ord.forEach(function(x){document.body.insertBefore(m[x],anchor)})}
+if(l.length&&(P.order||[]).length){var anchor=document.querySelector("body>footer")||l[l.length-1].nextSibling;ord.forEach(function(x){document.body.insertBefore(m[x],anchor)})}
 (P.hidden||[]).forEach(function(x){if(m[x]){m[x].style.display="none"}})}catch(e){}}
 var cur=null;function go(){if(cur)run(cur)}
 var PV=/[?&]skypreview=1/.test(location.search);
