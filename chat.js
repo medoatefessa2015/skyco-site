@@ -1,7 +1,7 @@
 (function(){
 var SB="https://yyqrlkuvaqlstybqlzgd.supabase.co",KEY="sb_publishable_tE9LHc0TBZHUW70kwH2wzw_S3pTbi40";
 var P=window.SKY_PRICES,WA=(window.SKY_DEFAULT&&window.SKY_DEFAULT.settings.whatsapp)||"201097676491";
-var open=false,st={step:0},root,box,log,form,inp;
+var hist=[],busy=false,open=false,st={step:0},root,box,log,form,inp;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function nf(n){return Math.round(n).toLocaleString("en-US")}
 function dig(s){return String(s).replace(/[٠-٩]/g,function(d){return"٠١٢٣٤٥٦٧٨٩".indexOf(d)})}
@@ -36,11 +36,14 @@ if(/مستوى|لوكس|اقتصاد|نوع/.test(t))return levelsInfo();
 if(/اطلب|طلب|احجز|معاين|ازاي/.test(t))return howOrder();
 if(/عنوان|فين|مكان|موقع/.test(t)){say("عنوانا: الشيخ زايد، الحي التاسع، فيلا 35، الجيزة.");return more()}
 say("مش متأكد إني فهمت. أقدر أحسبلك تكلفة تقريبية، أو أوصلك بفريقنا على واتساب.");menu()}
+function ai(t){if(busy)return;busy=true;hist.push({role:"user",text:t});var w=say("بكتب...");w.classList.add("cw");
+var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},25000);
+fetch(SB+"/functions/v1/gemini-chat",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json",apikey:KEY},body:JSON.stringify({messages:hist.slice(-10)})}).then(function(r){return r.json()}).then(function(j){clearTimeout(to);busy=false;w.remove();if(j&&j.reply){hist.push({role:"model",text:j.reply});say(j.reply);log.scrollTop=log.scrollHeight}else throw 0}).catch(function(){clearTimeout(to);busy=false;w.remove();hist.pop();free(t)})}
 function setArea(n){st.area=n;askLevel()}
 function submit(e){e.preventDefault();var t=inp.value.trim();if(!t)return;inp.value="";say(t,"me");
 if(st.step==1){var n=parseFloat((dig(t).match(/\d+(?:\.\d+)?/)||[0])[0]);if(n<20||n>5000){say("اكتب مساحة منطقية بالمتر المربع من 20 لـ 5000.");return}return setArea(n)}
 if(st.step==3){var r=parseInt((dig(t).match(/\d+/)||[0])[0],10);st.rooms=r>0&&r<20?r:0;return result()}
-free(t)}
+ai(t)}
 function build(){root=el("div","chat");
 var fab=el("button","cfab","💬");fab.type="button";fab.setAttribute("aria-label","اسأل مساعد سكاي");
 box=el("div","cbox");box.hidden=true;
