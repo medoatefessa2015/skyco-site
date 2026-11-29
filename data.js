@@ -6,7 +6,9 @@ window.SKY_PRICES = {
     { k: "lux", t: "لوكس", min: 4500, max: 6000, src: "egypiana.com (سبتمبر 2026)، finishing-company.net (سبتمبر 2026)" },
     { k: "super", t: "سوبر لوكس", min: 5000, max: 9000, src: "fathyhosnydesigns.com، egypiana.com، finishing-company.net، shalabyholding.com" },
     { k: "ultra", t: "ألترا لوكس", min: 8000, max: 14000, src: "egypiana.com، finishing-company.net، shalabyholding.com" }
-  ]
+  ],
+  units: [{t:"شقة",pct:0},{t:"دوبلكس",pct:10},{t:"بنتهاوس",pct:15},{t:"تاون هاوس",pct:25},{t:"فيلا",pct:30}],
+  unitsrc: "زيادة تقديرية على تكلفة الشقة لنفس المساحة بسبب السلم والروف والحديقة. creativedesignegypt.com (2026): الفيلا أعلى 20-40% للمتر. باقي النسب تقدير داخلي."
 };
 window.SKY_DEFAULT = {
   settings: { name: "سكاي للتشطيبات", tagline: "خيارك الأمثل لتشطيب بيت متميز", phone: "+20 10 97676491", whatsapp: "201097676491", email: "info@skyco.dpdns.org", address: "الشيخ زايد، الحي التاسع، فيلا 35، الجيزة" },
