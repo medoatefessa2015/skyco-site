@@ -1,7 +1,8 @@
 var SGB=function(){return{svc:SKY_DEFAULT.services,rl:SKY_DEFAULT.reels.map(function(u){return{u:u}})}};
-function sgId(k){return k=="svc"?function(x){return x.t}:function(x){return x.u}}
+function sgId(k){return function(x){return x._k}}
+function sgBid(k){return k=="svc"?function(x){return x.t}:function(x){return x.u}}
 function sgO(k){CN[k]=CN[k]||{};var o=CN[k];o.ed=o.ed||{};o.order=o.order||[];o.hid=o.hid||[];o.add=o.add||[];return o}
-function sgList(k){var o=sgO(k);return skyMerge(SGB()[k],sgId(k),{add:o.add,order:o.order,hid:[],ed:o.ed})}
+function sgList(k){var o=sgO(k);return skyMerge(SGB()[k],sgBid(k),{add:o.add,order:o.order,hid:[],ed:o.ed})}
 function sgLoad(){if(!window.CN||!window.skyMerge)return;sgDraw()}
 function sgE(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function sgDraw(){var o=sgO("svc"),id=sgId("svc");document.getElementById("sg_s").innerHTML=sgList("svc").map(function(x,i){var k=id(x);return '<div class="cnr sgr"><div class="sgf"><input value="'+sgE(x.t)+'" onchange="sgEd(\'svc\','+i+',\'t\',this.value)"><textarea onchange="sgEd(\'svc\','+i+',\'d\',this.value)">'+sgE(x.d)+'</textarea></div><button onclick="sgMv(\'svc\','+i+',-1)">↑</button><button onclick="sgMv(\'svc\','+i+',1)">↓</button><label><input type="checkbox" '+(o.hid.indexOf(k)>=0?"checked":"")+' onchange="sgHd(\'svc\','+i+',this.checked)"> إخفاء</label></div>'}).join("");
