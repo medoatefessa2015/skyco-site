@@ -187,3 +187,5 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .clog{min-height:0;overscroll-behavior:contain}.chd{flex:none;position:relative;z-index:3}.cfm{flex:none}.cl{flex:none;display:inline-block}.co,.cm{flex:none}
 .chd button{min-width:44px;min-height:44px;font-size:20px}
 @media(max-width:700px){.cbox{top:auto;height:min(480px,calc(100svh - 190px));max-height:calc(100svh - 190px)}}
+
+.cbox.inl{position:static;width:100%;max-width:760px;margin:14px auto 0;height:520px;max-height:none;box-shadow:0 8px 30px #0f254030}@media(max-width:700px){.cbox.inl{position:static;left:auto;right:auto;width:100%;height:min(520px,70svh);max-height:none}}
