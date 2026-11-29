@@ -42,6 +42,10 @@ window.skyLoad = function () {
   var s = null;
   try { s = JSON.parse(localStorage.getItem("sky_data")); } catch (e) {}
   if (!s) s = JSON.parse(JSON.stringify(window.SKY_DEFAULT));
+  var dd = function (a) { var seen = {}; return (a || []).filter(function (u) { var m = String(u).match(/(\d{8,})/), k = m ? m[1] : u; if (seen[k]) return false; seen[k] = 1; return true; }); };
+  s.photos = dd(window.SKY_DEFAULT.photos);
+  s.reels = dd(window.SKY_DEFAULT.reels);
+  s.services = window.SKY_DEFAULT.services;
   try {
     var C = JSON.parse(localStorage.getItem("sky_content") || "null");
     if (C && C.svc) s.services = window.skyMerge(window.SKY_DEFAULT.services, function (x) { return x.t; }, C.svc);
