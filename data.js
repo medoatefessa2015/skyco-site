@@ -27,9 +27,27 @@ window.SKY_DEFAULT = {
   facebook: "https://www.facebook.com/share/1DwNehaP66/?mibextid=wwXIfr",
   inquiries: []
 };
+window.skyMerge = function (base, id, O) {
+  if (!O) return base;
+  var m = {}, all = base.slice();
+  (O.add || []).forEach(function (a) { all.push(a); });
+  all.forEach(function (x) { m[id(x)] = x; });
+  var ed = O.ed || {}, out = [], seen = {};
+  (O.order || []).forEach(function (k) { if (m[k] && !seen[k]) { seen[k] = 1; out.push(m[k]); } });
+  all.forEach(function (x) { var k = id(x); if (!seen[k]) { seen[k] = 1; out.push(x); } });
+  var h = O.hid || [];
+  return out.filter(function (x) { return h.indexOf(id(x)) < 0; }).map(function (x) { var e = ed[id(x)]; return e ? Object.assign({}, x, e) : x; });
+};
 window.skyLoad = function () {
-  try { var s = JSON.parse(localStorage.getItem("sky_data")); if (s) return s; } catch (e) {}
-  return JSON.parse(JSON.stringify(window.SKY_DEFAULT));
+  var s = null;
+  try { s = JSON.parse(localStorage.getItem("sky_data")); } catch (e) {}
+  if (!s) s = JSON.parse(JSON.stringify(window.SKY_DEFAULT));
+  try {
+    var C = JSON.parse(localStorage.getItem("sky_content") || "null");
+    if (C && C.svc) s.services = window.skyMerge(window.SKY_DEFAULT.services, function (x) { return x.t; }, C.svc);
+    if (C && C.rl) s.reels = window.skyMerge(window.SKY_DEFAULT.reels.map(function (u) { return { u: u }; }), function (x) { return x.u; }, C.rl).map(function (x) { return x.u; });
+  } catch (e) {}
+  return s;
 };
 window.skySave = function (d) { localStorage.setItem("sky_data", JSON.stringify(d)); };
 
