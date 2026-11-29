@@ -17,7 +17,7 @@ if(v){var o=box("<h3 style='margin:0 0 8px'>التحقق بخطوتين: مفع�
 for(var k=0;k<f.length;k++)await fetch(SBU+"/auth/v1/factors/"+f[k].id,{method:"DELETE",headers:H(t)});
 var r=await fetch(SBU+"/auth/v1/factors",{method:"POST",headers:H(t),body:JSON.stringify({factor_type:"totp",friendly_name:"sky-"+Date.now(),issuer:"Sky"})});var e=await j(r);if(!r.ok||!e.totp){alert("تعذر بدء التفعيل");return}
 var o=box("<h3 style='margin:0 0 8px'>تفعيل التحقق بخطوتين</h3><p style='font-size:14px;color:#555;margin:0 0 6px'>1) افتح تطبيق المصادقة وامسح الكود، أو اكتب المفتاح يدويًا.<br>2) اكتب الكود المكوّن من 6 أرقام.</p><div style='text-align:center'><img id=qr alt='' style='width:190px;height:190px'></div><div style='direction:ltr;word-break:break-all;font-size:13px;background:#f3f5f9;padding:6px;border-radius:6px;margin:6px 0'></div><input id=mc "+IS+" inputmode=numeric maxlength=8 placeholder=000000><div id=me style='color:#c00;font-size:13px;min-height:18px'></div><button id=mo "+BS+">تفعيل</button><button id=mx "+GS+">إلغاء</button>");
-o.q("#qr").src=e.totp.qr_code;o.q("div[style*=ltr]").textContent=e.totp.secret;
+var q=String(e.totp.qr_code||"");o.q("#qr").src=/^data:/.test(q)?q:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(q);o.q("div[style*=ltr]").textContent=e.totp.secret;
 o.q("#mx").onclick=async function(){o.close();await fetch(SBU+"/auth/v1/factors/"+e.id,{method:"DELETE",headers:H(t)})};
 o.q("#mo").onclick=async function(){var nt=await verify(t,e.id,o.q("#mc").value);if(nt){sessionStorage.setItem("sky_tok",nt);o.close();alert("تم تفعيل التحقق بخطوتين. من المرة الجاية هيطلب الكود عند الدخول.")}else o.q("#me").textContent="الكود غلط، جرب تاني"}}
 window.skyMfa={gate:gate,manage:manage};
