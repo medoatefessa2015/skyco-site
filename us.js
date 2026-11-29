@@ -9,7 +9,7 @@ var id=usUid(),mail="";try{mail=JSON.parse(atob(sessionStorage.getItem("sky_tok"
 USME={owner:mail.toLowerCase()=="admin@skyco.dpdns.org",perms:{}};
 if(!USME.owner){try{var r=await fetch(SB+"/rest/v1/staff_permissions?user_id=eq."+id+"&select=active,role,perms,full_name",{headers:hdr()});var d=await r.json();var s=Array.isArray(d)&&d[0];if(!s||s.active!==true){alert("ليس لديك صلاحية دخول لوحة التحكم");logout();return}USME.perms=s.perms||{};USME.name=s.full_name}catch(e){}}
 document.querySelectorAll(".side a[data-t]").forEach(function(a){var q=USTAB[a.dataset.t];if(q&&!usCan(q[0],q[1]))a.style.display="none"});
-var ac=document.querySelector('.side a[href="accounting.html"]');if(ac&&!USME.owner){var any=Object.keys(USME.perms).some(function(k){return k.indexOf("acc_")==0&&USME.perms[k].view});if(!any)ac.style.display="none"}
+var ac=document.querySelector('.side a[href="sky-books-a026165e82.html"]');if(ac&&!USME.owner){var any=Object.keys(USME.perms).some(function(k){return k.indexOf("acc_")==0&&USME.perms[k].view});if(!any)ac.style.display="none"}
 if(usCan("users","view"))usList()}
 async function usList(){try{var r=await fetch(SB+"/rest/v1/staff_permissions?select=*&order=created_at.asc",{headers:hdr()});var d=await r.json();USL=Array.isArray(d)?d:[]}catch(e){USL=[]}usDraw()}
 function usDraw(){var el=$("us");if(!el)return;var ed=usCan("users","edit");
