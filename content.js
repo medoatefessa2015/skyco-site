@@ -10,10 +10,11 @@ window.SkyC={secs:secs,lbl:lbl,keys:keys,nodes:nodes,imgs:imgs};
 var PG=(location.pathname.split("/").pop()||"index.html").replace(".html","")||"index";
 if(PG==="admin")return;
 function run(C){var P=C&&C.pages&&C.pages[PG];if(!P)return;
+var l0=secs(document),k0=keys(l0);
 try{var tx=P.texts||{},im=P.imgs||{};
 if(Object.keys(tx).length)nodes(document.body).forEach(function(n){var t=n.nodeValue.trim();if(Object.prototype.hasOwnProperty.call(tx,t)&&tx[t]!=null&&tx[t]!==t)n.nodeValue=n.nodeValue.replace(t,tx[t])});
 imgs(document.body).forEach(function(i){var s=i.getAttribute("src");if(im[s]&&im[s]!==s)i.setAttribute("src",im[s])})}catch(e){}
-try{var l=secs(document),k=keys(l),m={};k.forEach(function(x,i){m[x]=l[i]});
+try{var l=l0,k=k0,m={};k.forEach(function(x,i){m[x]=l[i]});
 var ord=(P.order||[]).filter(function(x){return m[x]});k.forEach(function(x){if(ord.indexOf(x)<0)ord.push(x)});
 if(l.length&&(P.order||[]).length){var anchor=l[l.length-1].nextSibling;ord.forEach(function(x){document.body.insertBefore(m[x],anchor)})}
 (P.hidden||[]).forEach(function(x){if(m[x]){m[x].style.display="none"}})}catch(e){}}
