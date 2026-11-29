@@ -10,13 +10,13 @@
 <script src="data.js?v=7"></script><script>
 var D=skyLoad(),$=function(i){return document.getElementById(i)},P=window.SKY_PRICES,SB="https://yyqrlkuvaqlstybqlzgd.supabase.co",KEY="sb_publishable_tE9LHc0TBZHUW70kwH2wzw_S3pTbi40";
 function nf(n){return Math.round(n).toLocaleString("en-US")}
-function fill(){$("lv").innerHTML="";P.levels.forEach(function(l,i){var o=document.createElement("option");o.value=i;o.textContent=l.t+" (من "+nf(l.min)+" إلى "+nf(l.max)+" ج/م²)";$("lv").appendChild(o)});$("pn").textContent="أسعار المتر تقريبية حسب السوق المصري"+(P.updated?" (تحديث "+P.updated+")":"")+"، وليست عرض سعر نهائي."}
+function fill(){$("lv").innerHTML="";P.levels.forEach(function(l,i){var o=document.createElement("option");o.value=i;o.textContent=l.t;$("lv").appendChild(o)});$("pn").textContent="التكلفة تقريبية حسب السوق المصري"+(P.updated?" (تحديث "+P.updated+")":"")+"، وليست عرض سعر نهائي."}
 fill();
 try{fetch(SB+"/rest/v1/site_content?key=eq.prices&select=value",{headers:{apikey:KEY}}).then(function(r){return r.json()}).then(function(j){if(j&&j[0]&&j[0].value&&j[0].value.levels&&j[0].value.levels.length){P=j[0].value;var s=$("lv").value;fill();$("lv").value=s}}).catch(function(){})}catch(x){}
 $("cf").onsubmit=function(e){e.preventDefault();var a=parseFloat($("ar").value);if(!(a>=20&&a<=5000)){$("rt").textContent="اكتب مساحة من 20 لـ 5000 م².";$("rb").hidden=true;return}
 var l=P.levels[+$("lv").value],ut=$("ut").value;$("rt").textContent="";$("rb").hidden=false;
 $("rv").textContent="من "+nf(a*l.min)+" إلى "+nf(a*l.max)+" جنيه";
-$("rd").textContent=(ut?ut+" ":"وحدة ")+nf(a)+" م² بمستوى "+l.t+". الحساب: من "+nf(l.min)+" إلى "+nf(l.max)+" جنيه للمتر × المساحة.";
+$("rd").textContent=(ut?ut+" ":"وحدة ")+nf(a)+" م² بمستوى "+l.t+".";
 
 $("wl").href="https://wa.me/"+(D.settings.whatsapp||"201097676491")+"?text="+encodeURIComponent("عايز سعر تشطيب دقيق: "+(ut||"وحدة")+" "+nf(a)+" م²، مستوى "+l.t)};
 $("ask").onclick=function(){var f=document.getElementById("chatpage");if(f){f.scrollIntoView({behavior:"smooth",block:"center"})}};
