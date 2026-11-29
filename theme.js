@@ -23,9 +23,10 @@ function sys(){return mq&&mq.matches?"dark":"light"}
 function cur(){return root.getAttribute("data-theme")==="dark"?"dark":"light"}
 function paint(m){root.setAttribute("data-theme",m);var tc=document.querySelector('meta[name="theme-color"]');if(!tc){tc=document.createElement("meta");tc.name="theme-color";(document.head||root).appendChild(tc)}tc.content=m==="dark"?"#0b1320":"#ffffff";
 var b=document.getElementById("sky_tg");if(b){b.setAttribute("aria-pressed",m==="dark");b.setAttribute("aria-label",m==="dark"?"التبديل إلى الوضع الفاتح":"التبديل إلى الوضع الداكن");b.textContent=m==="dark"?"☀":"☾"}}
+(function(){var m=document.createElement('meta');m.name='color-scheme';m.content='light dark';(document.head||root).appendChild(m)})();
 paint(saved()||sys());
 if(mq){var f=function(){if(!saved())paint(sys())};mq.addEventListener?mq.addEventListener("change",f):mq.addListener(f)}
-var css='html[data-theme=dark]{color-scheme:dark;--bg:#0b1320!important;--ink:#e6ebf2!important;--mut:#aebdd1!important;--blue:#6aa8ff!important}'
+var css='html[data-theme=light]{color-scheme:light}html[data-theme=dark]{color-scheme:dark;--bg:#0b1320!important;--ink:#e6ebf2!important;--mut:#aebdd1!important;--blue:#6aa8ff!important}'
 +'html[data-theme=dark] body{background:#0b1320;color:var(--ink)}'
 +'html[data-theme=dark] header{background:#0e1a2cd9;box-shadow:0 1px 0 #ffffff14}'
 +'html[data-theme=dark] .logo,html[data-theme=dark] h2,html[data-theme=dark] .card h3,html[data-theme=dark] .fi b,html[data-theme=dark] .st h3,html[data-theme=dark] #cards .card p,html[data-theme=dark] .mqt{color:#f1f5fb}'
