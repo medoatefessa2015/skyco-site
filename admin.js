@@ -7,8 +7,13 @@ if(!r.ok||!d.access_token){$("err").textContent="الإيميل أو كلمة ا
 sessionStorage.setItem("sky_tok",d.access_token);sessionStorage.setItem("sky_in","1");start()}catch(x){$("err").textContent="مشكلة في الاتصال"}}
 function logout(){sessionStorage.clear();location.reload()}
 async function loadInq(){try{var r=await fetch(SB+"/rest/v1/inquiries?select=*&order=created_at.desc",{headers:hdr()});if(r.status==401){logout();return}INQ=await r.json();if(!Array.isArray(INQ))INQ=[]}catch(x){INQ=[]}render()}
-function start(){$("login").classList.add("hide");$("app").classList.remove("hide");D=skyLoad();loadInq()}
-document.querySelectorAll(".side a[data-t]").forEach(function(a){a.onclick=function(){document.querySelectorAll(".side a").forEach(function(x){x.classList.remove("on")});a.classList.add("on");["dash","inq","prj","set"].forEach(function(t){$(t).classList.toggle("hide",t!=a.dataset.t)});render()}});
+var PR=null;
+async function loadPr(){try{var r=await fetch(SB+"/rest/v1/site_content?key=eq.prices&select=value",{headers:hdr()});var d=await r.json();PR=(d&&d[0]&&d[0].value&&d[0].value.levels)?d[0].value:JSON.parse(JSON.stringify(SKY_PRICES))}catch(x){PR=JSON.parse(JSON.stringify(SKY_PRICES))}drawPr()}
+function drawPr(){$("prb").innerHTML=PR.levels.map(function(l,k){return "<tr><td>"+esc(l.t)+"</td><td><input type=number value=\""+l.min+"\" onchange=\"PR.levels["+k+"].min=+this.value\"></td><td><input type=number value=\""+l.max+"\" onchange=\"PR.levels["+k+"].max=+this.value\"></td><td><input value=\""+esc(l.src)+"\" onchange=\"PR.levels["+k+"].src=this.value\"></td></tr>"}).join("");$("pr_up").value=PR.updated||""}
+async function savePr(){PR.updated=$("pr_up").value;for(var i=0;i<PR.levels.length;i++){var l=PR.levels[i];if(!(l.min>0&&l.max>=l.min)){$("pr_msg").textContent="راجع الأرقام: 'إلى' لازم يكون أكبر من أو يساوي 'من'";return}}
+var h=hdr();h.Prefer="resolution=merge-duplicates";var r=await fetch(SB+"/rest/v1/site_content",{method:"POST",headers:h,body:JSON.stringify({key:"prices",value:PR,updated_at:new Date().toISOString()})});$("pr_msg").textContent=r.ok?"تم الحفظ، المساعد هيستخدم الأسعار الجديدة":"فشل الحفظ ("+r.status+")"}
+function start(){$("login").classList.add("hide");$("app").classList.remove("hide");D=skyLoad();loadInq();loadPr()}
+document.querySelectorAll(".side a[data-t]").forEach(function(a){a.onclick=function(){document.querySelectorAll(".side a").forEach(function(x){x.classList.remove("on")});a.classList.add("on");["dash","inq","prj","pr","set"].forEach(function(t){$(t).classList.toggle("hide",t!=a.dataset.t)});render()}});
 function save(){skySave(D);render()}
 function render(){D=skyLoad();var n=INQ.filter(function(i){return i.status=="جديد"}).length;
 $("stats").innerHTML=[["طلبات جديدة",n],["إجمالي الطلبات",INQ.length],["مشاريع منشورة",D.projects.length],["مشاريع بفيديو",D.projects.filter(function(p){return p.video}).length]].map(function(x){return '<div class="stat">'+x[0]+'<b>'+x[1]+'</b></div>'}).join("");
