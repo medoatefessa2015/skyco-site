@@ -36,7 +36,7 @@ window.skyMerge = function (base, id, O) {
   (O.order || []).forEach(function (k) { if (m[k] && !seen[k]) { seen[k] = 1; out.push(m[k]); } });
   all.forEach(function (x) { var k = id(x); if (!seen[k]) { seen[k] = 1; out.push(x); } });
   var h = O.hid || [];
-  return out.filter(function (x) { return h.indexOf(id(x)) < 0; }).map(function (x) { var e = ed[id(x)]; return e ? Object.assign({}, x, e) : x; });
+  return out.filter(function (x) { return h.indexOf(id(x)) < 0; }).map(function (x) { var e = ed[id(x)]; return Object.assign({}, x, e || {}, { _k: id(x) }); });
 };
 window.skyLoad = function () {
   var s = null;
