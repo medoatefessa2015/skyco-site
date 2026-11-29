@@ -1,4 +1,4 @@
-var NVD=[["index.html","الرئيسية"],["services.html","خدماتنا"],["calc.html","احسب التكلفة"],["gallery.html","معرض الصور والفيديو"],["about.html","من نحن"],["order.html","اطلب تشطيب"],["contact.html","تواصل معنا"]],NVS=null,NVC=null;
+var NVD=[["index.html","الرئيسية"],["services.html","خدماتنا"],["calc.html","احسب التكلفة"],["gallery.html","معرض الصور والفيديو"],["about.html","من نحن"],["order.html","اطلب تشطيب"],["contact.html","تواصل معنا"],["client.html","دخول العملاء"]],NVS=null,NVC=null;
 function nvLoad(){if(!window.CN)return;CN.nav=CN.nav||{items:[]};CN.custom=CN.custom||{};
 var have={};CN.nav.items.forEach(function(x){have[x.h]=1});NVD.forEach(function(d){if(!have[d[0]])CN.nav.items.push({h:d[0],l:d[1]})});
 Object.keys(CN.custom).forEach(function(s){var h="page.html?p="+s;if(!have[h]&&!CN.nav.items.some(function(x){return x.h===h}))CN.nav.items.push({h:h,l:CN.custom[s].t,x:true})});nvDraw()}
