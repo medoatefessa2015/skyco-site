@@ -161,3 +161,8 @@ body.home #rl>.card{flex:0 0 min(78vw,290px);scroll-snap-align:center}
 #ph{grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr))}
 #ph .card{padding:8px 0 14px}#ph .card .vid{aspect-ratio:auto;max-height:none}#ph .vid iframe{width:350px;max-width:100%;margin:0 auto;display:block}#ph .watch{margin:10px 14px 0}
 #cards p[dir=ltr]{font-family:system-ui,Arial,sans-serif}
+.st{overflow:visible!important;margin-top:14px}
+.steps{row-gap:34px}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.wa{bottom:calc(18px + env(safe-area-inset-bottom))}
+@media(max-width:700px){.wa{bottom:calc(76px + env(safe-area-inset-bottom));padding:10px 16px}}
