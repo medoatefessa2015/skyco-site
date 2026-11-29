@@ -10,6 +10,7 @@ if(h)r.setProperty("--fonth",'"'+h+'","Segoe UI",Tahoma,Arial,sans-serif');else 
 var fs=+t.fs;if(fs>=14&&fs<=22)r.setProperty("--fs",fs+"px");else r.removeProperty("--fs");
 [f,h].forEach(function(n){if(!n||n==="Tajawal"||document.querySelector('link[data-sf="'+n+'"]'))return;var l=document.createElement("link");l.rel="stylesheet";l.dataset.sf=n;l.href="https://fonts.googleapis.com/css2?family="+encodeURIComponent(n).replace(/%20/g,"+")+":wght@400;700&display=swap";document.head.appendChild(l)})}
 window.skyApplyTheme=ap;
-try{var c=localStorage.getItem("sky_theme");if(c)ap(JSON.parse(c))}catch(e){}
-try{fetch(SB+"/rest/v1/site_content?key=eq.theme&select=value",{headers:{apikey:KEY}}).then(function(r){return r.json()}).then(function(j){if(j&&j[0]&&j[0].value){localStorage.setItem("sky_theme",JSON.stringify(j[0].value));ap(j[0].value)}else if(Array.isArray(j)){localStorage.removeItem("sky_theme")}}).catch(function(){})}catch(e){}
+var PV=/[?&]skypreview=1/.test(location.search);
+try{var c=localStorage.getItem(PV?"sky_theme_draft":"sky_theme");if(c)ap(JSON.parse(c))}catch(e){}
+if(!PV)try{fetch(SB+"/rest/v1/site_content?key=eq.theme&select=value",{headers:{apikey:KEY}}).then(function(r){return r.json()}).then(function(j){if(j&&j[0]&&j[0].value){localStorage.setItem("sky_theme",JSON.stringify(j[0].value));ap(j[0].value)}else if(Array.isArray(j)){localStorage.removeItem("sky_theme")}}).catch(function(){})}catch(e){}
 })();
