@@ -67,7 +67,8 @@ function mvCn(i,d){var P=cnP(),j=i+d;if(j<0||j>=P.order.length)return;var t=P.or
 function hdCn(i,on){var P=cnP(),k=P.order[i],x=P.hidden.indexOf(k);if(on&&x>=0)P.hidden.splice(x,1);if(!on&&x<0)P.hidden.push(k);pvDraft("cn")}
 function cnT(i,v){var P=cnP(),o=CTX[i];if(v===o)delete P.texts[o];else P.texts[o]=v;pvDraft("cn")}
 function cnI(i,v){var P=cnP(),o=CIM[i];if(!v||v===o)delete P.imgs[o];else P.imgs[o]=v;pvDraft("cn")}
-async function saveCn(){cnP();var ok=await saveWithHist("content",CN);$("cn_msg").textContent=ok?"تم الحفظ، التعديل ظاهر على الصفحة (ممكن ياخد دقيقة)":"فشل الحفظ";histCn()}
+function prune(){var P=CN.pages[CP];if(!P)return;if(P.order&&P.order.join("|")===CKY.join("|"))P.order=[];if(!Object.keys(P.texts||{}).length&&!Object.keys(P.imgs||{}).length&&!(P.hidden||[]).length&&!(P.order||[]).length)delete CN.pages[CP]}
+async function saveCn(){cnP();prune();var ok=await saveWithHist("content",CN);$("cn_msg").textContent=ok?"تم الحفظ، التعديل ظاهر على الصفحة (ممكن ياخد دقيقة)":"فشل الحفظ";histCn();loadPageCn()}
 async function resetCn(){if(!confirm("رجوع الصفحة دي لأصلها؟ النسخة الحالية هتتحفظ في السجل."))return;delete CN.pages[CP];await saveCn();loadPageCn()}
 async function histCn(){try{var r=await fetch(SB+"/rest/v1/site_content?key=like.hist:content:*&select=key,value&order=key.desc&limit=15",{headers:hdr()});var d=await r.json();window.CNH=Array.isArray(d)?d:[];$("cn_h").innerHTML=CNH.map(function(x,i){var t=x.key.slice(13);return '<div class="vr"><span>'+esc(new Date(t).toLocaleString("ar-EG"))+'</span><button class="g" onclick="restoreCn('+i+')">استرجاع</button></div>'}).join("")||"<p>لسه مفيش نسخ سابقة.</p>"}catch(e){}}
 async function restoreCn(i){if(!confirm("استرجاع النسخة دي؟ الحالية هتتحفظ في السجل."))return;CN=CNH[i].value;await saveCn();loadPageCn()}
