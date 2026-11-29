@@ -4,7 +4,7 @@ function hdr(){return{apikey:KEY,Authorization:"Bearer "+sessionStorage.getItem(
 async function go(){var e=$("em").value.trim(),p=$("pw").value;$("err").textContent="";
 try{var r=await fetch(SB+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({email:e,password:p})});var d=await r.json();
 if(!r.ok||!d.access_token){$("err").textContent="الإيميل أو كلمة المرور غلط";return}
-sessionStorage.setItem("sky_tok",d.access_token);sessionStorage.setItem("sky_in","1");start()}catch(x){$("err").textContent="مشكلة في الاتصال"}}
+var tk=d.access_token;if(window.skyMfa){tk=await skyMfa.gate(tk);if(!tk){$("err").textContent="لم يتم التحقق بخطوتين";return}}sessionStorage.setItem("sky_tok",tk);sessionStorage.setItem("sky_in","1");start()}catch(x){$("err").textContent="مشكلة في الاتصال"}}
 function logout(){sessionStorage.clear();location.reload()}
 async function loadInq(){try{var r=await fetch(SB+"/rest/v1/inquiries?select=*&order=created_at.desc",{headers:hdr()});if(r.status==401){logout();return}INQ=await r.json();if(!Array.isArray(INQ))INQ=[]}catch(x){INQ=[]}render()}
 var PR=null;
