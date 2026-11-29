@@ -184,3 +184,6 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 @media(max-width:700px){.chat{bottom:calc(76px + env(safe-area-inset-bottom))}.cbox{position:fixed;right:12px;left:12px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom));height:min(480px,calc(100dvh - 170px))}}
 @media(prefers-reduced-motion:no-preference){.cm{animation:cmi .25s ease-out}@keyframes cmi{from{opacity:0;transform:translateY(6px)}}}
 .cm.cw{opacity:.6}.cm{white-space:pre-wrap}
+.clog{min-height:0;overscroll-behavior:contain}.chd{flex:none;position:relative;z-index:3}.cfm{flex:none}.cl{flex:none;display:inline-block}.co,.cm{flex:none}
+.chd button{min-width:44px;min-height:44px;font-size:20px}
+@media(max-width:700px){.cbox{top:auto;height:min(480px,calc(100svh - 190px));max-height:calc(100svh - 190px)}}
