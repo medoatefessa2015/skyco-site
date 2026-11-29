@@ -38,7 +38,7 @@ async function loadTh(){var r=await getKey("theme");TH=Object.assign({},THD,r&&r
 function drawTh(){$("thc").innerHTML=Object.keys(THL).map(function(k){return '<label>'+THL[k]+'<input type="color" value="'+TH[k]+'" oninput="TH.'+k+'=this.value;pvTh()"></label>'}).join("");
 var o=THF.map(function(f){return '<option>'+f+'</option>'}).join("");$("th_f").innerHTML=o;$("th_h").innerHTML=o;$("th_f").value=TH.font;$("th_h").value=TH.fonth;$("th_s").value=TH.fs;
 $("th_f").onchange=function(){TH.font=this.value;pvTh()};$("th_h").onchange=function(){TH.fonth=this.value;pvTh()};$("th_s").oninput=function(){TH.fs=+this.value;pvTh()};pvTh()}
-function pvTh(){var p=$("th_pv"),s=p.style;["navy","gold","bg","ink"].forEach(function(k){s.setProperty("--p"+k,TH[k])});s.setProperty("--pbg",TH.bg);
+function pvTh(){pvDraft("th");var p=$("th_pv"),s=p.style;["navy","gold","bg","ink"].forEach(function(k){s.setProperty("--p"+k,TH[k])});s.setProperty("--pbg",TH.bg);
 $("th_sv").textContent=TH.fs+"px";
 [TH.font,TH.fonth].forEach(function(n){if(!n||n==="Tajawal"||document.querySelector('link[data-sf="'+n+'"]'))return;var l=document.createElement("link");l.rel="stylesheet";l.dataset.sf=n;l.href="https://fonts.googleapis.com/css2?family="+encodeURIComponent(n).replace(/%20/g,"+")+":wght@400;700&display=swap";document.head.appendChild(l)});
 var hd=p.querySelector(".thh"),b=p.querySelector(".thb"),h3=b.querySelector("h3"),pp=b.querySelector("p"),bt=b.querySelector(".thbtn");
@@ -54,7 +54,7 @@ async function loadCn(){var r=await getKey("content");CN=r&&r.value&&r.value.pag
 function cnP(){CN.pages[CP]=CN.pages[CP]||{texts:{},imgs:{},order:[],hidden:[]};var P=CN.pages[CP];P.texts=P.texts||{};P.imgs=P.imgs||{};P.hidden=P.hidden||[];P.order=(P.order||[]).filter(function(x){return CKY.indexOf(x)>=0});CKY.forEach(function(x){if(P.order.indexOf(x)<0)P.order.push(x)});return P}
 async function loadPageCn(){CP=$("cn_p").value||"index";$("cn_v").href=CP+".html";$("cn_msg").textContent="";
 try{var t=await (await fetch(CP+".html?_="+Date.now())).text();var doc=new DOMParser().parseFromString(t,"text/html");CSE=SkyC.secs(doc);CKY=SkyC.keys(CSE)}catch(e){$("cn_s").innerHTML="<p>تعذر تحميل الصفحة</p>";return}
-drawCn()}
+drawCn();pvDraft("cn")}
 function drawCn(){var P=cnP();
 $("cn_s").innerHTML=P.order.map(function(k,i){return '<div class="cnr"><span>'+esc(k)+'</span><button class="g" onclick="mvCn('+i+',-1)">↑</button><button class="g" onclick="mvCn('+i+',1)">↓</button><label><input type="checkbox" '+(P.hidden.indexOf(k)<0?"checked":"")+' onchange="hdCn('+i+',this.checked)"> ظاهر</label></div>'}).join("");
 CTX=[];CIM=[];var h="",seen={},seenI={};
@@ -63,11 +63,14 @@ if(rows)h+='<div class="cnh">'+esc(k)+'</div>'+rows});
 $("cn_t").innerHTML=h||"<p>لا توجد نصوص قابلة للتعديل.</p>";
 var hi="";CKY.forEach(function(k,si){SkyC.imgs(CSE[si]).forEach(function(im){var s=im.getAttribute("src");if(seenI[s])return;seenI[s]=1;var idx=CIM.push(s)-1;var v=P.imgs[s]||s;hi+='<div class="cnr"><img src="'+esc(v)+'" alt=""><input class="u" dir="ltr" value="'+esc(v)+'" oninput="cnI('+idx+',this.value)"></div>'})});
 $("cn_i").innerHTML=hi||"<p>لا توجد صور.</p>"}
-function mvCn(i,d){var P=cnP(),j=i+d;if(j<0||j>=P.order.length)return;var t=P.order[i];P.order[i]=P.order[j];P.order[j]=t;drawCn()}
-function hdCn(i,on){var P=cnP(),k=P.order[i],x=P.hidden.indexOf(k);if(on&&x>=0)P.hidden.splice(x,1);if(!on&&x<0)P.hidden.push(k)}
-function cnT(i,v){var P=cnP(),o=CTX[i];if(v===o)delete P.texts[o];else P.texts[o]=v}
-function cnI(i,v){var P=cnP(),o=CIM[i];if(!v||v===o)delete P.imgs[o];else P.imgs[o]=v}
+function mvCn(i,d){var P=cnP(),j=i+d;if(j<0||j>=P.order.length)return;var t=P.order[i];P.order[i]=P.order[j];P.order[j]=t;drawCn();pvDraft("cn")}
+function hdCn(i,on){var P=cnP(),k=P.order[i],x=P.hidden.indexOf(k);if(on&&x>=0)P.hidden.splice(x,1);if(!on&&x<0)P.hidden.push(k);pvDraft("cn")}
+function cnT(i,v){var P=cnP(),o=CTX[i];if(v===o)delete P.texts[o];else P.texts[o]=v;pvDraft("cn")}
+function cnI(i,v){var P=cnP(),o=CIM[i];if(!v||v===o)delete P.imgs[o];else P.imgs[o]=v;pvDraft("cn")}
 async function saveCn(){cnP();var ok=await saveWithHist("content",CN);$("cn_msg").textContent=ok?"تم الحفظ، التعديل ظاهر على الصفحة (ممكن ياخد دقيقة)":"فشل الحفظ";histCn()}
 async function resetCn(){if(!confirm("رجوع الصفحة دي لأصلها؟ النسخة الحالية هتتحفظ في السجل."))return;delete CN.pages[CP];await saveCn();loadPageCn()}
 async function histCn(){try{var r=await fetch(SB+"/rest/v1/site_content?key=like.hist:content:*&select=key,value&order=key.desc&limit=15",{headers:hdr()});var d=await r.json();window.CNH=Array.isArray(d)?d:[];$("cn_h").innerHTML=CNH.map(function(x,i){var t=x.key.slice(13);return '<div class="vr"><span>'+esc(new Date(t).toLocaleString("ar-EG"))+'</span><button class="g" onclick="restoreCn('+i+')">استرجاع</button></div>'}).join("")||"<p>لسه مفيش نسخ سابقة.</p>"}catch(e){}}
 async function restoreCn(i){if(!confirm("استرجاع النسخة دي؟ الحالية هتتحفظ في السجل."))return;CN=CNH[i].value;await saveCn();loadPageCn()}
+
+var pvT={};
+function pvDraft(kind){clearTimeout(pvT[kind]);pvT[kind]=setTimeout(function(){try{if(kind=="cn"){localStorage.setItem("sky_content_draft",JSON.stringify(CN));var f=$("cn_fr");f.src=CP+".html?skypreview=1&_="+Date.now()}else{localStorage.setItem("sky_theme_draft",JSON.stringify(TH));var g=$("th_fr");g.src="index.html?skypreview=1&_="+Date.now()}}catch(e){}},500)}
