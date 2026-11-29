@@ -18,6 +18,6 @@ var s=el("button","","إرسال");s.type="submit";form.appendChild(inp);form.ap
 form.onsubmit=function(e){e.preventDefault();var t=inp.value.trim();if(!t)return;inp.value="";send(t)};
 box.appendChild(hd);box.appendChild(log);box.appendChild(form);root.appendChild(box);root.appendChild(fab);document.body.appendChild(root);
 function tg(){open=!open;box.hidden=!open;fab.hidden=open&&window.innerWidth<700;if(open&&!log.children.length){say("أهلاً بيك في سكاي للتشطيبات 👋 أنا مساعد آلي بالذكاء الاصطناعي. اسألني عن أي حاجة في التشطيب، وأقدر أحسبلك تكلفة تقريبية لو قلتلي المساحة والمستوى. الأرقام تقديرية دايماً والسعر الدقيق بعد المعاينة.");chips()}if(open)setTimeout(function(){inp.focus()},50)}
-fab.onclick=tg;x.onclick=tg}
+fab.onclick=tg;x.onclick=tg;var host=document.getElementById('chatpage');if(host){host.appendChild(box);box.classList.add('inl');box.hidden=false;open=true;x.hidden=true;fab.hidden=true;say('أهلاً بيك في سكاي للتشطيبات 👋 أنا مساعد آلي بالذكاء الاصطناعي. اسألني عن أي حاجة في التشطيب، وأقدر أحسبلك تكلفة تقريبية لو قلتلي المساحة والمستوى. الأرقام تقديرية دايماً والسعر الدقيق بعد المعاينة.');chips()}}
 if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",build);else build()
 })();
