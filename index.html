@@ -15,4 +15,4 @@ if(D.settings.whatsapp){var w=document.createElement("a");w.className="wa";w.hre
 $("name").textContent=D.settings.name;$("tagline").textContent=D.settings.tagline;$("svc").innerHTML=D.services.map(function(s){return '<div class="card rv"><h3>'+s.t+'</h3><p>'+s.d+'</p></div>'}).join("");$("rl").innerHTML=(D.reels||[]).slice(0,3).map(function(u){return '<div class="card rv">'+vid(u)+'</div>'}).join("");
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});
 document.querySelectorAll(".rv,section h2").forEach(function(el,i){el.classList.add("rv");el.style.transitionDelay=(i%4)*70+"ms";io.observe(el)});
-</script><script src="vidfb.js?v=1" defer></script><script src="chat.js?v=3" defer></script></body></html>
+</script><script src="vidfb.js?v=2" defer></script><script src="chat.js?v=3" defer></script></body></html>
