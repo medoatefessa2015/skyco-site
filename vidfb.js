@@ -1,6 +1,6 @@
 (function(){
 var UA=navigator.userAgent||"";
-var mobile=/Android|iPhone|iPad|iPod|Mobile|FBAN|FBAV|Instagram|Messenger|Line\/|MicroMessenger/i.test(UA)||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900);
+var mobile=/Android|iPhone|iPad|iPod|Mobile|FBAN|FBAV|Instagram|Messenger|Line\/|MicroMessenger/i.test(UA)||(navigator.maxTouchPoints>1&&/Macintosh/.test(UA))||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)||/[?&]vfb=1/.test(location.search);
 var st=document.createElement("style");
 st.textContent=".vfb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;height:100%;min-height:320px;background:linear-gradient(160deg,#0b1a33,#16396b);color:#fff;text-decoration:none;text-align:center;padding:16px;box-sizing:border-box}.vfb img{width:64px;height:64px;border-radius:14px;background:#fff;padding:6px}.vfb i{display:flex;align-items:center;justify-content:center;width:76px;height:76px;border-radius:50%;border:3px solid #fff;font-style:normal;font-size:30px;padding-right:0}.vfb b{font-size:15px;font-weight:700}.vfb:active i{transform:scale(.95)}";
 document.head.appendChild(st);
