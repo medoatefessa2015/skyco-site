@@ -17,10 +17,20 @@ function card(box,f,url){
  box.style.display="block";
  f.parentNode.replaceChild(a,f);
 }
+var BASE="https://yyqrlkuvaqlstybqlzgd.supabase.co/storage/v1/object/public/sky-reels/";
+var MAP={"4376792529238063":[50,49],"2900071667031207":[51,52],"1477615023874947":[53,54],"1647094916790712":[55,56],"1824121068599484":[57,58],"1715731416646551":[59,60],"1442451377313909":[61,62],"1580974600462402":[63,64],"1769905800794386":[65,66],"1448874210716933":[67,68],"1830081107996576":[69,70],"1155383773500224":[71,72],"1601515838106950":[73,74],"1912738976377531":[75,76],"1456837639591199":[77,78],"3288533191331320":[79,80],"1714458632962625":[81,82],"2175753482978703":[83,84],"2599760343819226":[85,86]};
+function play(box,f,url){
+ var m=/reel(?:%2F|\/)(\d+)/.exec(f.src||"");var e=m&&MAP[m[1]];if(!e||box.getAttribute("data-vfb"))return false;
+ box.setAttribute("data-vfb","1");
+ var v=document.createElement("video");v.controls=true;v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.preload="none";v.poster=BASE+e[1]+"-p"+m[1]+".jpg";v.src=BASE+e[0]+"-v"+m[1]+".mp4";v.style.cssText="width:100%;height:100%;object-fit:contain;background:#0b1a33;display:block";
+ v.addEventListener("error",function(){box.removeAttribute("data-vfb");if(v.parentNode)v.parentNode.replaceChild(f,v);card(box,f,url)});
+ box.style.display="block";f.parentNode.replaceChild(v,f);return true;
+}
 function one(f){
  if(f.__vfb)return;f.__vfb=1;
  var box=f.parentNode,url=link(f);
  if(!box||!url||!/facebook\.com\/plugins\/(video|post)\.php/.test(f.src||""))return;
+ if(play(box,f,url))return;
  if(mobile){card(box,f,url);return}
  var ok=false;f.addEventListener("load",function(){ok=true});
  f.addEventListener("error",function(){card(box,f,url)});
