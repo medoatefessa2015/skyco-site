@@ -99,3 +99,8 @@ img.logo{background:#fff;object-fit:cover;padding:0;display:block}img.logo.sm{wi
 @page{size:A4;margin:14mm}
 @media print{html,body{background:#fff!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.mbox{box-shadow:none!important;border:0!important;max-width:none!important;width:100%!important;padding:0!important;max-height:none!important;overflow:visible!important}.modal{position:static!important;display:block!important}.inv{font-size:12.5px}.inv .il tr{break-inside:avoid}}
 @media(max-width:600px){.inv .im{grid-template-columns:1fr 1fr}.inv .ibt{flex-direction:column}.inv .itot{width:100%}.inv .tl{font-size:24px}}
+/* warehouse module */
+.went{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;margin-bottom:12px;border:1.5px solid var(--p);background:linear-gradient(120deg,#eef2ff,#fff)}
+.went b{font-size:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{background:#eef2ff;border-radius:999px;padding:4px 10px;font-size:12px}
