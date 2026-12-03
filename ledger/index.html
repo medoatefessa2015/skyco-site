@@ -96,6 +96,7 @@ nav button.on{color:var(--pri);font-weight:700}
 #a2hs .ab{display:flex;gap:8px;margin-top:9px}
 #a2hs .ab .btn{margin:0;padding:8px 14px;font-size:14px}
 #a2hs .ax{background:transparent;border:0;color:var(--mut);font-size:22px;line-height:1;padding:0 2px;cursor:pointer;flex:none}
+#a2hs.up{bottom:calc(72px + env(safe-area-inset-bottom))}
 @media print{#a2hs{display:none!important}}
 </style>
 </head>
@@ -529,6 +530,7 @@ $('#lg_p').onkeydown=function(e){if(e.key==='Enter')doLogin()};
   if(ios){txt.textContent='اضغط زر المشاركة ⬆️ تحت الشاشة، وبعدين «إضافة إلى الشاشة الرئيسية».';btn.hidden=true}
   else if(deferred){txt.textContent='تفتحها بضغطة واحدة، زي أي تطبيق.';btn.hidden=false;btn.textContent='تثبيت'}
   else{txt.textContent='من قائمة ⋮ فوق يمين اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';btn.hidden=true}
+  try{var m=document.getElementById('main');if(m&&!m.hidden)el.classList.add('up');else el.classList.remove('up')}catch(e){}
   el.hidden=false;
  }
  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;if(el&&!el.hidden)paint()});
