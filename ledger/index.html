@@ -148,12 +148,9 @@ async function api(path,opt,again){
   if(!r.ok){var m='';try{var j=await r.json();m=j.message||j.error_description||j.msg||j.error||''}catch(e){}throw new Error(m||('خطأ '+r.status))}
   var t=await r.text();return t?JSON.parse(t):null;
 }
-async function fn(action,payload){
-  if(!S)throw new Error('login');
-  if(S.exp&&S.exp*1000-Date.now()<90000){try{await doRefresh()}catch(e){}}
-  var r=await fetch(SB+'/functions/v1/custody-admin',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+S.at,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({action:action},payload||{}))});
-  var d={};try{d=await r.json()}catch(e){}
-  if(!r.ok||d.error)throw new Error(d.error||('خطأ '+r.status));
+async function rpc(name,body){
+  var d=await api('/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(body||{})});
+  if(d&&d.error)throw new Error(d.error);
   return d;
 }
 async function signIn(un,pw){
@@ -444,16 +441,16 @@ function bind(){
     if(!/^[a-z0-9._-]{3,40}$/.test(un)){alert('اسم المستخدم حروف إنجليزي وأرقام (3 على الأقل)');return}
     if(pw.length<8){alert('كلمة المرور 8 أحرف على الأقل');return}
     ta.disabled=true;ta.textContent='بيتعمل...';
-    try{await fn('create',{username:un,full_name:nm,password:pw});await loadAll();toast('اتضاف '+un);render()}
+    try{await rpc('custody_create_member',{p_username:un,p_name:nm,p_password:pw});await loadAll();toast('اتضاف '+un);render()}
     catch(e){ta.disabled=false;ta.textContent='إضافة المهندس';alert('مش اتعمل: '+e.message)}};
   Array.prototype.forEach.call(document.querySelectorAll('[data-pw]'),function(b){b.onclick=async function(){
     var id=b.dataset.pw,p=prompt('كلمة المرور الجديدة للمهندس (8 أحرف على الأقل)');if(!p)return;
     if(p.length<8||p.length>72){alert('من 8 إلى 72 حرف');return}
-    try{await fn('reset',{user_id:id,password:p});toast('اتغيرت ✔')}catch(e){alert('مش اتغيرت: '+e.message)}}});
+    try{await rpc('custody_set_password',{p_user_id:id,p_password:p});toast('اتغيرت ✔')}catch(e){alert('مش اتغيرت: '+e.message)}}});
   Array.prototype.forEach.call(document.querySelectorAll('[data-act]'),function(b){b.onclick=async function(){
     var id=b.dataset.act,on=b.dataset.on==='1';
     if(!confirm(on?'توقف دخول المهندس ده؟ بياناته هتفضل محفوظة.':'ترجّع دخول المهندس ده؟'))return;
-    try{await fn('active',{user_id:id,active:!on});await loadAll();toast(on?'اتوقف':'اتفعّل');render()}catch(e){alert('فشل: '+e.message)}}});
+    try{await rpc('custody_set_active',{p_user_id:id,p_active:!on});await loadAll();toast(on?'اتوقف':'اتفعّل');render()}catch(e){alert('فشل: '+e.message)}}});
 }
 function render(){
   var map={home:home,add:addP,log:logP,rep:repP,team:teamP,set:setP};
@@ -490,5 +487,5 @@ $('#lg_p').onkeydown=function(e){if(e.key==='Enter')doLogin()};
 })();
 })();
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6461ba47848d32b',t:'MTc5NjMzNzk5Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6461ba47848d32b',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
