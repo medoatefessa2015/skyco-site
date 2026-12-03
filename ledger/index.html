@@ -76,6 +76,9 @@ nav button.on{color:var(--pri);font-weight:700}
 .mem .m b{display:block;font-size:15px}
 .mem .m small{color:var(--mut);display:block;font-size:12.5px}
 .mem button{border:1px solid var(--br);background:var(--bg);color:var(--tx);border-radius:9px;padding:6px 10px;font:inherit;font-size:12.5px;margin-inline-start:4px}
+.mem .acts{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:46%}
+.mem .acts button{margin:0}
+.mem button.del{color:var(--out);border-color:#fecaca;background:#fff5f5}
 .tag{font-size:11.5px;padding:2px 8px;border-radius:20px;background:var(--bg);border:1px solid var(--br);color:var(--mut)}
 .tag.off{color:var(--out);border-color:var(--out)}
 .tag.adm{color:var(--pri);border-color:var(--pri)}
@@ -371,7 +374,7 @@ function teamP(){
   MEMBERS.forEach(function(m){
     var st=sums(E.filter(function(x){return x.holder_id===m.user_id}));
     h+='<div class="mem"><div class="av">'+esc((m.full_name||m.username||'?').slice(0,1))+'</div><div class="m"><b>'+esc(m.full_name||m.username)+' <span class="tag '+(m.role==='admin'?'adm':'')+'">'+(m.role==='admin'?'أدمن':'مهندس')+'</span>'+(m.active?'':' <span class="tag off">موقوف</span>')+'</b><small>'+esc(m.username)+' · رصيده '+fm(st.bal)+'</small></div>';
-    h+='<div><button data-pw="'+esc(m.user_id)+'">كلمة المرور</button>'+(m.user_id===S.uid?'':'<button data-act="'+esc(m.user_id)+'" data-on="'+(m.active?'1':'0')+'">'+(m.active?'إيقاف':'تفعيل')+'</button>')+'</div></div>';
+    h+='<div class="acts"><button data-pw="'+esc(m.user_id)+'">كلمة المرور</button>'+(m.user_id===S.uid?'':'<button data-act="'+esc(m.user_id)+'" data-on="'+(m.active?'1':'0')+'">'+(m.active?'إيقاف':'تفعيل')+'</button><button data-un="'+esc(m.user_id)+'" data-u="'+esc(m.username)+'">اسم المستخدم</button><button class="del" data-del="'+esc(m.user_id)+'" data-n="'+esc(m.full_name||m.username)+'">حذف نهائي</button>')+'</div></div>';
   });
   return h+'</div>';
 }
@@ -471,6 +474,22 @@ function bind(){
     var id=b.dataset.pw,p=prompt('كلمة المرور الجديدة للمهندس (8 أحرف على الأقل)');if(!p)return;
     if(p.length<8||p.length>72){alert('من 8 إلى 72 حرف');return}
     try{await rpc('custody_set_password',{p_user_id:id,p_password:p});toast('اتغيرت ✔')}catch(e){alert('مش اتغيرت: '+e.message)}}});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-un]'),function(b){b.onclick=async function(){
+    var id=b.dataset.un,cur=b.dataset.u||'';
+    var v=prompt('اسم المستخدم الجديد (حروف إنجليزي وأرقام)',cur);if(v==null)return;
+    v=String(v).trim().toLowerCase();
+    if(!/^[a-z0-9._-]{3,40}$/.test(v)){alert('اسم المستخدم حروف إنجليزي وأرقام (3 على الأقل)');return}
+    if(v===cur)return;
+    try{await rpc('custody_set_username',{p_user_id:id,p_username:v});await loadAll();toast('بقى '+v);render()}
+    catch(e){var m=String(e.message||'');alert(m.indexOf('taken')>-1?'الاسم ده مستخدم بالفعل':'مش اتغير: '+m)}}});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){
+    var id=b.dataset.del,nm=b.dataset.n||'';
+    if(!confirm('حذف نهائي: '+nm+'؟'+String.fromCharCode(10)+'هيتشال حسابه نهائي ومش هينفع نرجّعه.'))return;
+    try{await rpc('custody_delete_member',{p_user_id:id});await loadAll();toast('اتحذف نهائي');render()}
+    catch(e){var m=String(e.message||'');
+      if(m.indexOf('has_entries')>-1)alert('المهندس ده عنده حركات مسجلة. امسح حركاته الأول من تاب السجل، وبعدين احذفه.');
+      else if(m.indexOf('admin_protected')>-1)alert('مش هينفع تحذف حساب أدمن.');
+      else alert('مش اتحذف: '+m)}}});
   Array.prototype.forEach.call(document.querySelectorAll('[data-act]'),function(b){b.onclick=async function(){
     var id=b.dataset.act,on=b.dataset.on==='1';
     if(!confirm(on?'توقف دخول المهندس ده؟ بياناته هتفضل محفوظة.':'ترجّع دخول المهندس ده؟'))return;
