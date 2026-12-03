@@ -7,6 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="عهدتي">
 <meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 <title>عهدتي | سكاي</title>
 <style>
 :root{--bg:#f3f5f7;--card:#fff;--tx:#14202b;--mut:#64748b;--br:#e2e8f0;--pri:#0f766e;--in:#16a34a;--out:#dc2626;--warn:#d97706}
@@ -83,6 +87,16 @@ nav button.on{color:var(--pri);font-weight:700}
 #login p{margin:4px 0 0;text-align:center}
 @media print{header,nav,.noprint{display:none!important}body{background:#fff;padding:0}.card{break-inside:avoid}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#a2hs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;background:var(--card);color:var(--tx);border:1px solid var(--br);border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.22);padding:12px 12px 12px 12px;display:flex;gap:10px;align-items:flex-start;animation:a2hsIn .28s ease-out}
+@keyframes a2hsIn{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+#a2hs .ai{width:40px;height:40px;border-radius:11px;flex:none;object-fit:cover;background:#fff;border:1px solid var(--br)}
+#a2hs .at{flex:1;min-width:0;font-size:14px;line-height:1.55}
+#a2hs .at b{display:block;font-size:15px;margin-bottom:2px}
+#a2hs .at span{color:var(--mut)}
+#a2hs .ab{display:flex;gap:8px;margin-top:9px}
+#a2hs .ab .btn{margin:0;padding:8px 14px;font-size:14px}
+#a2hs .ax{background:transparent;border:0;color:var(--mut);font-size:22px;line-height:1;padding:0 2px;cursor:pointer;flex:none}
+@media print{#a2hs{display:none!important}}
 </style>
 </head>
 <body>
@@ -108,6 +122,15 @@ nav button.on{color:var(--pri);font-weight:700}
   <nav id="nav"></nav>
 </div>
 <div id="toast" hidden></div>
+<div id="a2hs" hidden>
+  <img class="ai" src="apple-touch-icon.png" alt="">
+  <div class="at">
+    <b>ثبّت «عهدتي» على شاشتك الرئيسية</b>
+    <span id="a2hs_t">تفتحها بضغطة واحدة، زي أي تطبيق.</span>
+    <div class="ab"><button class="btn" id="a2hs_b" hidden>تثبيت</button></div>
+  </div>
+  <button class="ax" id="a2hs_x" aria-label="إغلاق">×</button>
+</div>
 <script>
 (function(){
 'use strict';
@@ -485,6 +508,46 @@ $('#lg_p').onkeydown=function(e){if(e.key==='Enter')doLogin()};
     $('#login').hidden=false;
   });
 })();
+})();
+</script>
+<script>
+(function(){
+ var K='a2hs_dismissed_v1';
+ function standalone(){try{return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true}catch(e){return false}}
+ if(standalone())return;
+ var dis=false;try{dis=localStorage.getItem(K)==='1'}catch(e){}
+ if(dis)return;
+ var ua=navigator.userAgent||'';
+ var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ var android=/Android/.test(ua);
+ if(!ios&&!android)return;
+ var el=null,btn=null,txt=null,deferred=null;
+ function q(){el=el||document.getElementById('a2hs');btn=btn||document.getElementById('a2hs_b');txt=txt||document.getElementById('a2hs_t')}
+ function hide(remember){q();if(el)el.hidden=true;if(remember){try{localStorage.setItem(K,'1')}catch(e){}}}
+ function paint(){
+  q();if(!el)return;
+  if(ios){txt.textContent='اضغط زر المشاركة ⬆️ تحت الشاشة، وبعدين «إضافة إلى الشاشة الرئيسية».';btn.hidden=true}
+  else if(deferred){txt.textContent='تفتحها بضغطة واحدة، زي أي تطبيق.';btn.hidden=false;btn.textContent='تثبيت'}
+  else{txt.textContent='من قائمة ⋮ فوق يمين اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';btn.hidden=true}
+  el.hidden=false;
+ }
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;if(el&&!el.hidden)paint()});
+ window.addEventListener('appinstalled',function(){hide(true)});
+ function boot(){
+  q();if(!el)return;
+  document.getElementById('a2hs_x').onclick=function(){hide(true)};
+  btn.onclick=function(){
+   if(!deferred)return;
+   var p=deferred;deferred=null;btn.disabled=true;
+   p.prompt();
+   var c=p.userChoice;
+   if(c&&c.then)c.then(function(r){btn.disabled=false;if(r&&r.outcome==='accepted'){hide(true)}else{hide(false);setTimeout(paint,1200)}});
+   else{btn.disabled=false}
+  };
+  setTimeout(paint,1200);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+ if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})}catch(e){}}
 })();
 </script>
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6461ba47848d32b',t:'MTc5NjMzNzk5Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6461ba47848d32b',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
