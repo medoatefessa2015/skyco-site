@@ -167,7 +167,7 @@ header .gsw input{border:0;background:rgba(255,255,255,.95)}
 /* v18: tighter mobile header + readable phone tables */
 @media(max-width:800px){
  header h2{order:3;width:auto;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #hact{order:4;display:flex;gap:6px;flex:none;width:auto}
+ #hact{order:4;display:flex;gap:6px;flex:1 1 auto;min-width:0;width:auto;flex-wrap:wrap;justify-content:flex-end}
  .tools select,.tools input{min-width:0;flex:1 1 140px}
  header.hmin{flex-wrap:nowrap;align-items:center;gap:8px;padding:5px 10px}
  header.hmin h2{flex:1 1 auto;font-size:15px;margin:0}
