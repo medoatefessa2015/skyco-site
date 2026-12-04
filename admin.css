@@ -79,3 +79,9 @@ input[type=checkbox]{accent-color:#0d9488}
   main select{min-width:132px}
   main h2{font-size:19px}
 }
+/* customers view: replace inline blues with the site teal */
+.cls .ch b{color:#0d9488!important}
+.clp button.on{background:linear-gradient(135deg,#0f766e,#0d9488)!important;border-color:#0d9488!important;color:#fff!important}
+.clc.sel{border-color:#0d9488!important;box-shadow:0 10px 24px -16px rgba(13,148,136,.9)}
+.clc .av{background:#e6f7f5!important;color:#0d9488!important;font-weight:800}
+.bd.ph{background:#e6f7f5!important;color:#0d9488!important}
