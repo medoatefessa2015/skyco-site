@@ -149,3 +149,7 @@ header .gsw input{border:0;background:rgba(255,255,255,.95)}
 .prow:hover{background:#f0fdfa}
 .bnav .fab{background:linear-gradient(180deg,var(--p2),var(--p));box-shadow:var(--glow)}
 .toast{background:#0f1b24}
+.inv .tl{color:var(--p)}
+.inv .ibar{background:linear-gradient(90deg,var(--p),var(--p2))}
+.inv .itot .gt2{background:linear-gradient(135deg,#0b3f3a,#0f766e);box-shadow:0 10px 20px -12px rgba(15,118,110,.7)}
+.inv .il th{background:#eef7f5;color:#3f5b57}
