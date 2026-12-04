@@ -153,3 +153,13 @@ header .gsw input{border:0;background:rgba(255,255,255,.95)}
 .inv .ibar{background:linear-gradient(90deg,var(--p),var(--p2))}
 .inv .itot .gt2{background:linear-gradient(135deg,#0b3f3a,#0f766e);box-shadow:0 10px 20px -12px rgba(15,118,110,.7)}
 .inv .il th{background:#eef7f5;color:#3f5b57}
+
+/* ===== v17: compact header on mobile scroll ===== */
+@media(max-width:800px){
+ header{position:sticky;top:0;z-index:9;transition:padding .18s ease,border-radius .18s ease,box-shadow .18s ease}
+ header.hmin{padding:6px 10px;border-radius:0 0 14px 14px;box-shadow:0 8px 22px -14px rgba(15,118,110,.95)}
+ header.hmin h2{font-size:15px}
+ header.hmin .gsw,header.hmin #hact,header.hmin .bk{display:none}
+ header.hmin .plus{padding:6px 10px;font-size:12px}
+ header.hmin #burger{padding:6px 8px}
+}
