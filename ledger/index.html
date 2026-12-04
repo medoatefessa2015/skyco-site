@@ -143,6 +143,9 @@ nav button.on{color:var(--pri);font-weight:800;background:linear-gradient(180deg
 #a2hs .ab{display:flex;gap:8px;margin-top:9px}
 #a2hs .ab .btn{margin:0;padding:9px 15px;font-size:14px}
 #a2hs .ax{background:transparent;border:0;color:var(--mut);font-size:22px;line-height:1;padding:0 2px;cursor:pointer;flex:none}
+#a2hs .arw{display:none}
+#a2hs.ios .arw{display:block;position:absolute;left:50%;margin-left:-14px;bottom:-24px;width:28px;font-size:22px;line-height:1;text-align:center;color:#0d9488;text-shadow:0 2px 8px rgba(0,0,0,.35);animation:a2hsB 1.4s ease-in-out infinite}
+@keyframes a2hsB{0%,100%{transform:translateY(-2px);opacity:.85}50%{transform:translateY(6px);opacity:1}}
 #a2hs.up,body:has(#main:not([hidden])) #a2hs{bottom:calc(96px + env(safe-area-inset-bottom))}
 @media print{#a2hs{display:none!important}}
 </style>
@@ -178,6 +181,7 @@ nav button.on{color:var(--pri);font-weight:800;background:linear-gradient(180deg
     <div class="ab"><button class="btn" id="a2hs_b" hidden>تثبيت</button></div>
   </div>
   <button class="ax" id="a2hs_x" aria-label="إغلاق">×</button>
+  <span class="arw" id="a2hs_arw" aria-hidden="true">⬇</span>
 </div>
 <script>
 (function(){
@@ -587,14 +591,14 @@ $('#lg_p').onkeydown=function(e){if(e.key==='Enter')doLogin()};
  var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  var android=/Android/.test(ua);
  if(!ios&&!android)return;
- var el=null,btn=null,txt=null,deferred=null;
+ var el=null,btn=null,txt=null,deferred=null,mode='none';
  function q(){el=el||document.getElementById('a2hs');btn=btn||document.getElementById('a2hs_b');txt=txt||document.getElementById('a2hs_t')}
  function hide(remember){q();if(el)el.hidden=true;if(remember){try{localStorage.setItem(K,'1')}catch(e){}}}
  function paint(){
   q();if(!el)return;
-  if(ios){txt.textContent='اضغط زر المشاركة ⬆️ تحت الشاشة، وبعدين «إضافة إلى الشاشة الرئيسية».';btn.hidden=true}
-  else if(deferred){txt.textContent='تفتحها بضغطة واحدة، زي أي تطبيق.';btn.hidden=false;btn.textContent='تثبيت'}
-  else{txt.textContent='من قائمة ⋮ فوق يمين اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';btn.hidden=true}
+  if(ios){mode='ok';txt.textContent='دوس زر المشاركة ⬆️ اللي تحت في سفاري، وبعدين اختار «إضافة إلى الشاشة الرئيسية».';btn.hidden=false;btn.disabled=false;btn.textContent='تمام';el.classList.add('ios')}
+  else if(deferred){mode='install';el.classList.remove('ios');txt.textContent='تفتحها بضغطة واحدة، زي أي تطبيق.';btn.hidden=false;btn.disabled=false;btn.textContent='تثبيت'}
+  else{mode='none';el.classList.remove('ios');txt.textContent='من قائمة ⋮ فوق يمين اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';btn.hidden=true}
   try{var m=document.getElementById('main');if(m&&!m.hidden)el.classList.add('up');else el.classList.remove('up')}catch(e){}
   el.hidden=false;
  }
@@ -605,6 +609,7 @@ $('#lg_p').onkeydown=function(e){if(e.key==='Enter')doLogin()};
   q();if(!el)return;
   document.getElementById('a2hs_x').onclick=function(){hide(true)};
   btn.onclick=function(){
+   if(mode==='ok'){hide(true);return}
    if(!deferred)return;
    var p=deferred;deferred=null;btn.disabled=true;
    p.prompt();
