@@ -49,3 +49,8 @@ th{font-size:12.5px;letter-spacing:.2px}
 .login{background:linear-gradient(180deg,#fff,#fbfdff)!important;border:1px solid rgba(15,37,64,.08);border-radius:24px;
 box-shadow:0 40px 70px -30px rgba(15,37,64,.55),0 2px 0 rgba(255,255,255,.9) inset}
 .login h2{color:#0f2540}
+/* palette alignment: kill leftover blues, use the site teal */
+.stat b{color:#0d9488!important}
+.side a.on,.side a:hover{background:linear-gradient(120deg,#0f766e,#0d9488)!important;color:#fff!important}
+#dash>a[href*="sky-books"]{background:linear-gradient(135deg,#0b3f3a,#0d9488)!important;
+box-shadow:0 22px 44px -24px rgba(13,148,136,.85)!important;border-radius:18px!important}
