@@ -142,7 +142,7 @@ var SB='https://yyqrlkuvaqlstybqlzgd.supabase.co';
 var KEY='sb_publishable_tE9LHc0TBZHUW70kwH2wzw_S3pTbi40';
 var DOM='@ledger.skyco.dpdns.org';
 var SS='custody_sess_v2',TK='custody_theme';
-var S=null,ME=null,MEMBERS=[],E=[],page='home',scope='all',addType='c',edit=null,filt={q:'',t:'',m:''};
+var S=null,ME=null,MEMBERS=[],E=[],page='home',scope='all',addType='e',edit=null,filt={q:'',t:'',m:''};
 var ICON={c:'⬇️',e:'⬆️',r:'↩️'},LBL={c:'عهدة مستلمة',e:'مصروف',r:'رديت فلوس'};
 
 function $(s,r){return (r||document).querySelector(s)}
@@ -260,6 +260,7 @@ function uniq(list,key){var out=[],seen={};list.forEach(function(x){var v=(x[key
 function home(){
   var list=visible(),s=sums(list),b=balTxt(s.bal),h='';
   h+=scopeBar();
+  h+='<button class="btn" id="addExp" style="margin-bottom:12px">⬆️ إضافة مصروف</button>';
   h+='<div class="card bal"><small>'+b.t+'</small><div class="n '+b.k+'">'+fm(Math.abs(s.bal))+'</div><small>جنيه</small></div>';
   h+='<div class="grid"><div class="card"><b class="pos">'+fm(s.c)+'</b><span>إجمالي العهدة</span></div><div class="card"><b class="neg">'+fm(s.e)+'</b><span>إجمالي المصروف</span></div><div class="card"><b>'+fm(s.r)+'</b><span>مردود</span></div></div>';
   if(isAdmin()&&scope==='all'){
@@ -424,6 +425,7 @@ function validate(d){
 }
 function bind(){
   Array.prototype.forEach.call(document.querySelectorAll('.row[data-id]'),function(r){r.onclick=function(){edit=r.dataset.id;page='add';render()}});
+  var ae=$('#addExp');if(ae)ae.onclick=function(){addType='e';go('add')};
   var seg=$('#seg');if(seg)seg.onclick=function(e){var t=e.target.dataset&&e.target.dataset.t;if(!t)return;
     var keep={amt:$('#f_amt').value,date:$('#f_date').value,src:$('#f_src').value,note:$('#f_note').value,cat:($('#f_cat')||{}).value||'',site:($('#f_site')||{}).value||''};
     addType=t;render();
@@ -500,7 +502,7 @@ function render(){
   $('#app').innerHTML=(map[page]||home)();
   renderNav();bindScope();bind();window.scrollTo(0,0);
 }
-function go(p){if(p!=='add')edit=null;page=p;render()}
+function go(p){if(p!=='add')edit=null;if(p==='add'&&!edit)addType='e';page=p;render()}
 async function doLogin(){
   var u=($('#lg_u').value||'').trim(),p=$('#lg_p').value,e=$('#lg_e');
   if(!u||!p){e.textContent='اكتب اسم المستخدم وكلمة المرور';e.hidden=false;return}
