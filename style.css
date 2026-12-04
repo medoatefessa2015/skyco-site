@@ -217,3 +217,9 @@ h2{letter-spacing:.2px}
 section.alt{background:linear-gradient(180deg,var(--bg),#fff)}
 footer{background:linear-gradient(150deg,var(--navy),#08182a)}
 @media (prefers-reduced-motion:reduce){.card,.btn,.qlinks a{transition:none!important}}
+/* mobile polish: keep floating buttons from covering content */
+@media(max-width:700px){
+  body{padding-bottom:94px}
+  .wa{padding:10px 14px;font-size:13px;bottom:calc(14px + env(safe-area-inset-bottom));box-shadow:0 10px 22px -8px rgba(0,0,0,.35)}
+  .chat{bottom:calc(70px + env(safe-area-inset-bottom))}
+}
