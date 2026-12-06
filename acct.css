@@ -199,3 +199,21 @@ header .gsw input{border:0;background:rgba(255,255,255,.95)}
  #modal .tw table th,#modal .tw table td{padding:6px 5px;font-size:12px}
  #modal .tw table tr>*:first-child{position:sticky;right:0;background:var(--c);z-index:2;box-shadow:-3px 0 8px -6px rgba(15,35,45,.35)}
 }
+
+/* ===== v21: phone invoice line editor - stacked labeled fields ===== */
+@media(max-width:800px){
+ #ln table,#ln tbody,#ln tr,#ln td{display:block;width:auto;min-width:0}
+ #ln table tr:first-child{display:none}
+ #ln table tr{border:1px solid var(--b);border-radius:12px;padding:8px 10px 6px;margin:0 0 10px;background:var(--c)}
+ #ln table td{padding:3px 0!important;border:0!important;position:static!important;background:none!important;box-shadow:none!important}
+ #ln table td input{width:100%!important;box-sizing:border-box}
+ #ln table td::before{display:block;font-size:11px;color:var(--m);margin-bottom:2px}
+ #ln table td:nth-child(1)::before{content:"البيان"}
+ #ln table td:nth-child(2)::before{content:"الوحدة"}
+ #ln table td:nth-child(3)::before{content:"الكمية"}
+ #ln table td:nth-child(4)::before{content:"السعر"}
+ #ln table td:nth-child(5)::before{content:"الإجمالي"}
+ #ln table td:nth-child(6){padding-top:6px!important}
+ #ln table td:nth-child(6)::before{content:""}
+ #ln table td:nth-child(6) button{width:100%}
+}
