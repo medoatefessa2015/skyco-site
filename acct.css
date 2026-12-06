@@ -217,3 +217,12 @@ header .gsw input{border:0;background:rgba(255,255,255,.95)}
  #ln table td:nth-child(6)::before{content:""}
  #ln table td:nth-child(6) button{width:100%}
 }
+
+/* ===== v22: dark-mode form controls (inputs kept white on dark bg) ===== */
+[data-t=dark] input,[data-t=dark] select,[data-t=dark] textarea{background:#0e1a22;color:#e8eef4;border-color:#22303c;color-scheme:dark}
+[data-t=dark] input::placeholder,[data-t=dark] textarea::placeholder{color:#6d8494}
+[data-t=dark] header .gsw input{background:rgba(18,27,36,.95);color:#e8eef4;border:0}
+[data-t=dark] .btn.sec{background:linear-gradient(180deg,#17232d,#121b24);color:#e8eef4;border-color:#22303c;box-shadow:none}
+[data-t=dark] .btn.red{background:linear-gradient(180deg,#1f1515,#2a1616);color:#fca5a5;border-color:#5b2b2b}
+[data-t=dark] .tag{background:#0f2a27;color:#5eead4}
+[data-t=dark] #modal{background:#121b24}
