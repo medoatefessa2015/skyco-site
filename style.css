@@ -223,3 +223,29 @@ footer{background:linear-gradient(150deg,var(--navy),#08182a)}
   .wa{padding:10px 14px;font-size:13px;bottom:calc(14px + env(safe-area-inset-bottom));box-shadow:0 10px 22px -8px rgba(0,0,0,.35)}
   .chat{bottom:calc(70px + env(safe-area-inset-bottom))}
 }
+
+
+/* ===== header: logo badge + framed icon buttons (2026) ===== */
+.logo{gap:10px;font-size:21px;letter-spacing:.2px}
+.logo img{width:42px;height:42px;border-radius:12px;background:#fff;padding:2px;flex:none;display:block;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--navy) 16%,transparent),0 2px 8px rgba(15,37,64,.18)}
+header nav .burger,header nav #sky_tg{width:40px;height:40px;min-width:40px;border-radius:12px;padding:0;
+  background:color-mix(in srgb,var(--navy) 7%,#fff);border:1px solid color-mix(in srgb,var(--navy) 20%,transparent);
+  color:var(--navy);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(15,37,64,.10);
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:background .2s,border-color .2s,transform .15s;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+header nav #sky_tg{font-size:0;line-height:1;margin-inline-start:auto;margin-inline-end:10px}
+header nav #sky_tg::before{content:"\263E";font-size:23px;line-height:1;font-weight:700;display:block}
+html[data-theme=dark] header nav #sky_tg::before{content:"\2600"}
+header nav .burger{gap:4px}
+header nav .burger span{width:18px;height:2.5px;background:var(--navy)}
+header nav .burger:hover,header nav #sky_tg:hover{background:color-mix(in srgb,var(--navy) 14%,#fff);border-color:color-mix(in srgb,var(--navy) 30%,transparent)}
+header nav .burger:active,header nav #sky_tg:active{transform:translateY(1px)}
+header nav .burger:focus-visible,header nav #sky_tg:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+html[data-theme=dark] .logo img{box-shadow:0 0 0 1px #ffffff33,0 2px 10px #0007}
+html[data-theme=dark] header nav .burger,html[data-theme=dark] header nav #sky_tg{background:#ffffff17;border-color:#ffffff42;color:#f3bd3a;box-shadow:inset 0 1px 0 #ffffff1f,0 1px 3px #0006}
+html[data-theme=dark] header nav .burger span{background:#eef3fa}
+html[data-theme=dark] header nav .burger:hover,html[data-theme=dark] header nav #sky_tg:hover{background:#ffffff26;border-color:#ffffff66}
+@media(max-width:420px){.logo{font-size:19px;gap:8px}.logo img{width:36px;height:36px;border-radius:11px}
+  header nav .burger,header nav #sky_tg{width:38px;height:38px;min-width:38px;border-radius:11px}}
