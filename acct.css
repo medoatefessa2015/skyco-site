@@ -173,3 +173,22 @@ header .gsw input{border:0;background:rgba(255,255,255,.95)}
  header.hmin h2{flex:1 1 auto;font-size:15px;margin:0}
  header.hmin #burger{flex:none}
 }
+
+/* ===== v19: phone tables (sticky row label, readable density) + dark-mode fixes ===== */
+@media(max-width:800px){
+ main .tw{position:relative;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+ main .tw::-webkit-scrollbar{height:7px}
+ main .tw::-webkit-scrollbar-thumb{background:rgba(15,118,110,.40);border-radius:6px}
+ main .tw::-webkit-scrollbar-track{background:rgba(15,118,110,.08);border-radius:6px}
+ main .tw table{min-width:max-content}
+ main .tw table th,main .tw table td{padding:7px 6px;font-size:12px}
+ main .tw table tr>*:first-child{position:sticky;right:0;background:var(--c);z-index:2;box-shadow:-3px 0 8px -6px rgba(15,35,45,.45)}
+ main .tw table tr>th:first-child{background:#eef7f5;z-index:3}
+}
+[data-t=dark] th{background:#182530;color:#a9c1c9}
+[data-t=dark] .chip{background:#14231f}
+[data-t=dark] .prow:hover{background:#14231f}
+[data-t=dark] .went{background:linear-gradient(120deg,#0f2a27,#121b24)}
+[data-t=dark] .inv .il th{background:#182530;color:#a9c1c9}
+[data-t=dark] main .tw table tr>*:first-child{background:var(--c)}
+[data-t=dark] main .tw table tr>th:first-child{background:#182530}
