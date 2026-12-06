@@ -192,3 +192,10 @@ header .gsw input{border:0;background:rgba(255,255,255,.95)}
 [data-t=dark] .inv .il th{background:#182530;color:#a9c1c9}
 [data-t=dark] main .tw table tr>*:first-child{background:var(--c)}
 [data-t=dark] main .tw table tr>th:first-child{background:#182530}
+
+/* ===== v20: phone modal tables (invoice line editor) ===== */
+@media(max-width:800px){
+ #modal .tw{-webkit-overflow-scrolling:touch}
+ #modal .tw table th,#modal .tw table td{padding:6px 5px;font-size:12px}
+ #modal .tw table tr>*:first-child{position:sticky;right:0;background:var(--c);z-index:2;box-shadow:-3px 0 8px -6px rgba(15,35,45,.35)}
+}
