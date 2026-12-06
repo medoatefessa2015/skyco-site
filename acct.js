@@ -1,3 +1,4 @@
+try{if(localStorage.getItem("skytheme")==="dark")document.documentElement.setAttribute("data-t","dark")}catch(e){}
 (function(){
 var SB="https://yyqrlkuvaqlstybqlzgd.supabase.co",KEY="sb_publishable_tE9LHc0TBZHUW70kwH2wzw_S3pTbi40",ADMIN="admin@skyco.dpdns.org";
 var $=function(i){return document.getElementById(i)},S={trf:[],acc:[],con:[],itm:[],doc:[],pay:[],exp:[],wrk:[],wag:[],chq:[],stk:[],prj:[],wh:[]},tab="dash";
@@ -402,5 +403,13 @@ W.itm=function(id){var i=id?by(S.itm,id):{kind:"service",unit:"م²"};modal('<h3
 (function(){var h=document.querySelector("main header");if(!h)return;var on=false;
  function up(){var m=window.innerWidth<=800&&(window.scrollY||document.documentElement.scrollTop||0)>60;if(m!==on){on=m;h.classList.toggle("hmin",m)}}
  window.addEventListener("scroll",up,{passive:true});window.addEventListener("resize",up);up()})();
+/* v23: dark mode toggle button + per-device persistence */
+(function(){function sync(){var b=document.getElementById("thbtn");if(!b)return;var d=document.documentElement.getAttribute("data-t")==="dark";b.textContent=d?"\u2600\ufe0f":"\ud83c\udf19";var t=d?"\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0646\u0647\u0627\u0631\u064a":"\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0644\u064a\u0644\u064a";b.title=t;b.setAttribute("aria-label",t)}
+ W.theme=function(){var d=document.documentElement.getAttribute("data-t")==="dark";if(d)document.documentElement.removeAttribute("data-t");else document.documentElement.setAttribute("data-t","dark");try{localStorage.setItem("skytheme",d?"light":"dark")}catch(e){}sync()};
+ function mount(){var h=document.querySelector("main header");if(!h||document.getElementById("thbtn"))return;
+  var b=document.createElement("button");b.id="thbtn";b.type="button";b.className="ghost thbtn";b.onclick=function(){W.theme()};
+  var bg=document.getElementById("burger");if(bg&&bg.parentNode===h)bg.insertAdjacentElement("afterend",b);else h.appendChild(b);
+  sync()}
+ mount();setTimeout(mount,400);window.addEventListener("load",mount)})();
 if(tok())start();
 })();
