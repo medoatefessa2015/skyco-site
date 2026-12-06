@@ -681,81 +681,91 @@ $('#lg_p').onkeydown=function(e){if(e.key==='Enter')doLogin()};
 })();
 </script>
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6461ba47848d32b',t:'MTc5NjMzNzk5Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6461ba47848d32b',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>
-/* print v2: iOS home-screen app cannot window.print(), so build a PDF and share it */
+/* print v3: pre-built PDF shared inside the tap gesture (iOS home-screen app) */
 (function(){
-window.doPrint=function(){
+var cache=null,building=null,timer=null;
+function isIosStandalone(){
  var ua=navigator.userAgent||"";
  var ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  var sa=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
- if(!window.__forcePdf&&!(ios&&sa)){window.print();return}
- window.pdfShare()};
-window.pdfShare=async function(){
- function tz(m){if(typeof toast==="function")toast(m);else alert(m)}
- try{
-  tz("جاري تجهيز ملف PDF...");
-  var W=720,src=document.getElementById("main");
-  var wrap=document.createElement("div");wrap.className="pdfroot";
-  wrap.setAttribute("style","width:"+W+"px;direction:rtl;background:#fff;color:#0f1b24;font:16px/1.55 system-ui,-apple-system,Segoe UI,Tahoma,Arial,sans-serif;padding:16px;box-sizing:border-box;position:absolute;left:-10000px;top:0");
-  var ttl=document.createElement("h1");ttl.setAttribute("style","margin:0 0 12px;font-size:20px");ttl.textContent="عهدتي | سكاي - "+new Date().toLocaleDateString("ar-EG");wrap.appendChild(ttl);
-  var cl=src.cloneNode(true);cl.removeAttribute("hidden");
-  [].forEach.call(cl.querySelectorAll(".noprint,img,script,button,input,select"),function(e){e.remove()});
-  var st=document.createElement("style");st.textContent=document.querySelector("style").textContent.replace(/:root/g,".pdfroot");
-  wrap.appendChild(st);wrap.appendChild(cl);document.body.appendChild(wrap);
-  var H=Math.ceil(wrap.scrollHeight);
-  var xml=new XMLSerializer().serializeToString(wrap);
-  wrap.remove();
-  xml=xml.replace("position:absolute;left:-10000px;top:0","");
-  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%">'+xml+"</foreignObject></svg>";
-  var img=new Image();
-  await new Promise(function(ok,no){img.onload=ok;img.onerror=function(){no(new Error("img"))};img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});
-  var S=2,PH=Math.floor(W*842/595),pages=Math.max(1,Math.ceil(H/PH));
-  var parts=[],len=0,offs=[];
-  function enc(s){var u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u}
-  function add(x){var b=typeof x==="string"?enc(x):x;parts.push(b);len+=b.length}
-  function obj(n,pre,stream){offs[n]=len;add(n+" 0 obj\n"+pre);if(stream){add("\nstream\n");add(stream);add("\nendstream")}add("\nendobj\n")}
-  add("%PDF-1.4\n");
-  var kids=[],total=2+pages*3;window.__pdfCanvases=[];
-  for(var i=0;i<pages;i++){
-   var sh=Math.min(PH,H-i*PH);if(sh<=0)break;
-   var c=document.createElement("canvas");c.width=W*S;c.height=sh*S;var x=c.getContext("2d");
-   x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
-   x.drawImage(img,0,i*PH,W,sh,0,0,W*S,sh*S);
-   window.__pdfCanvases.push(c);
-   var b64=c.toDataURL("image/jpeg",0.85).split(",")[1],bin=atob(b64),jb=new Uint8Array(bin.length);
-   for(var k=0;k<bin.length;k++)jb[k]=bin.charCodeAt(k);
-   var p=3+i*3,hp=sh*595/W,cs="q 595 0 0 "+hp.toFixed(2)+" 0 "+(842-hp).toFixed(2)+" cm /Im"+i+" Do Q";
-   kids.push(p+" 0 R");
-   obj(p,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im"+i+" "+(p+2)+" 0 R >> >> /Contents "+(p+1)+" 0 R >>");
-   obj(p+1,"<< /Length "+cs.length+" >>",cs);
-   obj(p+2,"<< /Type /XObject /Subtype /Image /Width "+(W*S)+" /Height "+(sh*S)+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jb.length+" >>",jb);
-  }
-  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
-  obj(2,"<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+kids.length+" >>");
-  var xo=len;add("xref\n0 "+(total+1)+"\n0000000000 65535 f \n");
-  for(var n=1;n<=total;n++)add(("0000000000"+offs[n]).slice(-10)+" 00000 n \n");
-  add("trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xo+"\n%%EOF");
-  var blob=new Blob(parts,{type:"application/pdf"});
-  var f=new File([blob],"custody-report.pdf",{type:"application/pdf"});
-  window.__pdfFile=f;
-  function overlay(){
-   var o=document.createElement("div");o.setAttribute("style","position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px");
-   var bx=document.createElement("div");bx.setAttribute("style","background:#fff;color:#0f1b24;border-radius:20px;padding:20px;max-width:340px;width:100%;text-align:center;direction:rtl;font:16px system-ui");
-   bx.innerHTML='<p style="margin:0 0 14px">التقرير جاهز. دوس مشاركة واختار طباعة أو حفظ في الملفات.</p>';
-   var b1=document.createElement("button");b1.textContent="مشاركة / حفظ PDF";b1.setAttribute("style","width:100%;padding:14px;border:0;border-radius:14px;background:#0f766e;color:#fff;font:700 16px system-ui;margin-bottom:10px");
-   b1.onclick=function(){go(true)};
-   var b2=document.createElement("button");b2.textContent="إغلاق";b2.setAttribute("style","width:100%;padding:12px;border:1px solid #e3e9f0;border-radius:14px;background:#fff;color:#0f1b24;font:16px system-ui");
-   b2.onclick=function(){o.remove()};
-   bx.appendChild(b1);bx.appendChild(b2);o.appendChild(bx);document.body.appendChild(o);return o}
-  async function go(fromBtn){
-   if(navigator.canShare&&navigator.canShare({files:[f]})){
-    try{await navigator.share({files:[f],title:"تقرير العهدة"});return true}catch(e){if(e&&e.name==="AbortError")return true;return false}
-   }
-   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="custody-report.pdf";document.body.appendChild(a);a.click();a.remove();return true}
-  var ok=await go(false);
-  if(!ok)overlay();
- }catch(e){tz("مقدرتش أجهز الملف. افتح الصفحة في سفاري واطبع من هناك.");window.__pdfErr=String(e)}
+ return ios&&sa;
+}
+async function build(){
+ var W=720,src=document.getElementById("main");
+ if(!src)throw new Error("no main");
+ var wrap=document.createElement("div");wrap.className="pdfroot";
+ wrap.setAttribute("xmlns","http://www.w3.org/1999/xhtml");
+ wrap.setAttribute("style","width:"+W+"px;direction:rtl;background:#fff;color:#0f1b24;font:16px/1.55 system-ui,-apple-system,Segoe UI,Tahoma,Arial,sans-serif;padding:16px;box-sizing:border-box;position:absolute;left:-10000px;top:0");
+ var ttl=document.createElement("h1");ttl.setAttribute("style","margin:0 0 12px;font-size:20px");ttl.textContent="عهدتي | سكاي - "+new Date().toLocaleDateString("ar-EG");wrap.appendChild(ttl);
+ var cl=src.cloneNode(true);cl.removeAttribute("hidden");
+ [].forEach.call(cl.querySelectorAll(".noprint,img,script,button,input,select"),function(e){e.remove()});
+ var st=document.createElement("style");st.textContent=document.querySelector("style").textContent.replace(/:root/g,".pdfroot");
+ wrap.appendChild(st);wrap.appendChild(cl);document.body.appendChild(wrap);
+ var H=Math.ceil(wrap.scrollHeight);
+ var xml=new XMLSerializer().serializeToString(wrap);
+ wrap.remove();
+ xml=xml.replace("position:absolute;left:-10000px;top:0","");
+ var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%">'+xml+"</foreignObject></svg>";
+ var img=new Image();
+ await new Promise(function(ok,no){img.onload=ok;img.onerror=function(){no(new Error("render"))};img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});
+ var S=2,PH=Math.floor(W*842/595),pages=Math.max(1,Math.ceil(H/PH));
+ var parts=[],len=0,offs=[];
+ function enc(s){var u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u}
+ function add(x){var b=typeof x==="string"?enc(x):x;parts.push(b);len+=b.length}
+ function obj(n,pre,stream){offs[n]=len;add(n+" 0 obj\n"+pre);if(stream){add("\nstream\n");add(stream);add("\nendstream")}add("\nendobj\n")}
+ add("%PDF-1.4\n");
+ var kids=[],total=2+pages*3;window.__pdfCanvases=[];
+ for(var i=0;i<pages;i++){
+  var sh=Math.min(PH,H-i*PH);if(sh<=0)break;
+  var c=document.createElement("canvas");c.width=W*S;c.height=sh*S;var x=c.getContext("2d");
+  x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
+  x.drawImage(img,0,i*PH,W,sh,0,0,W*S,sh*S);
+  window.__pdfCanvases.push(c);
+  var b64=c.toDataURL("image/jpeg",0.85).split(",")[1],bin=atob(b64),jb=new Uint8Array(bin.length);
+  for(var k=0;k<bin.length;k++)jb[k]=bin.charCodeAt(k);
+  var p=3+i*3,hp=sh*595/W,cs="q 595 0 0 "+hp.toFixed(2)+" 0 "+(842-hp).toFixed(2)+" cm /Im"+i+" Do Q";
+  kids.push(p+" 0 R");
+  obj(p,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im"+i+" "+(p+2)+" 0 R >> >> /Contents "+(p+1)+" 0 R >>");
+  obj(p+1,"<< /Length "+cs.length+" >>",cs);
+  obj(p+2,"<< /Type /XObject /Subtype /Image /Width "+(W*S)+" /Height "+(sh*S)+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jb.length+" >>",jb);
+ }
+ obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+ obj(2,"<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+kids.length+" >>");
+ var xo=len;add("xref\n0 "+(total+1)+"\n0000000000 65535 f \n");
+ for(var n=1;n<=total;n++)add(("0000000000"+offs[n]).slice(-10)+" 00000 n \n");
+ add("trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xo+"\n%%EOF");
+ var blob=new Blob(parts,{type:"application/pdf"});
+ return {blob:blob,file:new File([blob],"custody-report.pdf",{type:"application/pdf"})};
+}
+window.__pdfBuild=function(){
+ if(building)return building;
+ building=build().then(function(c){cache=c;building=null;window.__pdfFile=c.file;return c},function(e){building=null;window.__pdfErr=String(e);throw e});
+ return building;
 };
+window.doPrint=function(){
+ if(!window.__forcePdf&&!isIosStandalone()){window.print();return}
+ var c=cache;
+ if(c&&navigator.canShare&&navigator.canShare({files:[c.file]})){
+  try{
+   var p=navigator.share({files:[c.file],title:"تقرير العهدة"});
+   if(p&&p.catch)p.catch(function(){});
+   return;
+  }catch(e){}
+ }
+ window.__pdfBuild().then(function(cc){
+  if(navigator.canShare&&navigator.canShare({files:[cc.file]})){
+   try{var q=navigator.share({files:[cc.file],title:"تقرير العهدة"});if(q&&q.catch)q.catch(function(){})}catch(e){}
+  }
+ },function(){});
+};
+function schedule(){clearTimeout(timer);timer=setTimeout(function(){if(document.getElementById("printBtn")||document.getElementById("engPrint"))window.__pdfBuild().catch(function(){})},600)}
+function watch(){
+ var app=document.getElementById("app");
+ if(app&&!app.__pdfWatch){app.__pdfWatch=true;new MutationObserver(function(){schedule()}).observe(app,{childList:true,subtree:true})}
+ schedule();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",watch);else watch();
+window.addEventListener("load",watch);
 })();
-</script>
 </body>
 </html>
