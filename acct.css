@@ -232,3 +232,8 @@ header .gsw input{border:0;background:rgba(255,255,255,.95)}
 .thbtn:hover{background:var(--bg)}
 [data-t=dark] .thbtn{background:#0e1a22;border-color:#22303c}
 @media(max-width:800px){.thbtn{width:34px;height:34px;font-size:15px;flex:0 0 auto;margin:0 2px}}
+
+/* ===== v24: theme button matches the glass header buttons ===== */
+header .thbtn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.38);border-radius:999px;color:#fff;box-shadow:none}
+header .thbtn:hover{background:rgba(255,255,255,.28)}
+[data-t=dark] header .thbtn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
