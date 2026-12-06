@@ -226,3 +226,9 @@ header .gsw input{border:0;background:rgba(255,255,255,.95)}
 [data-t=dark] .btn.red{background:linear-gradient(180deg,#1f1515,#2a1616);color:#fca5a5;border-color:#5b2b2b}
 [data-t=dark] .tag{background:#0f2a27;color:#5eead4}
 [data-t=dark] #modal{background:#121b24}
+
+/* ===== v23: dark mode toggle button ===== */
+.thbtn{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:17px;line-height:1;border:1px solid var(--b);border-radius:var(--r-field);background:var(--c);color:var(--t);box-shadow:var(--sh2);cursor:pointer}
+.thbtn:hover{background:var(--bg)}
+[data-t=dark] .thbtn{background:#0e1a22;border-color:#22303c}
+@media(max-width:800px){.thbtn{width:34px;height:34px;font-size:15px;flex:0 0 auto;margin:0 2px}}
