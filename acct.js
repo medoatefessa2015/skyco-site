@@ -212,6 +212,69 @@ W.inv=async function(path){try{
  var src=u.indexOf("http")===0?u:SB+"/storage/v1"+u;
  modal('<h3>صورة الفاتورة</h3><div><img src="'+esc(src)+'" style="width:100%;height:auto;border-radius:12px" alt="فاتورة"></div><div class="tools" style="margin-top:10px"><button class="ghost" onclick="W.close()">إغلاق</button></div>');
 }catch(e){toast("مش قادر أفتح الصورة: "+e.message)}};
+W.invAll=async function(name){
+ var list=S.exp.filter(function(e){return e.project==name&&!e.voided&&e.inv_path});
+ if(!list.length){toast("مفيش فواتير مسجّلة على الموقع ده");return}
+ toast("جاري تجهيز ملف الفواتير…");
+ var PW=1240,PH=1754,pages=[],skipped=[],i;
+ for(i=0;i<list.length;i++){
+  var e=list[i],ok=false;
+  try{
+   var d=await api("/storage/v1/object/sign/custody-invoices/"+e.inv_path,{method:"POST",body:{expiresIn:3600}});
+   var u=(d&&(d.signedURL||d.signedUrl))||"";if(!u)throw new Error("no-url");
+   var src=u.indexOf("http")===0?u:SB+"/storage/v1"+u;
+   var im=await new Promise(function(res,rej){var g=new Image();g.crossOrigin="anonymous";g.onload=function(){res(g)};g.onerror=function(){rej(new Error("img"))};g.src=src});
+   var c=document.createElement("canvas");c.width=PW;c.height=PH;var x=c.getContext("2d");
+   x.fillStyle="#fff";x.fillRect(0,0,PW,PH);
+   var sc=Math.min(PW/im.width,(PH-140)/im.height),dw=im.width*sc,dh=im.height*sc;
+   x.drawImage(im,(PW-dw)/2,50+(PH-140-dh)/2,dw,dh);
+   x.fillStyle="#0f766e";x.font="bold 26px Cairo,Tahoma,sans-serif";x.direction="rtl";x.textAlign="right";
+   x.fillText("فاتورة — "+e.exp_date+" — "+e.category+" — "+M(e.amount)+" — "+(i+1)+"/"+list.length,PW-40,PH-34);
+   pages.push(c);ok=true;
+  }catch(err){}
+  if(!ok)skipped.push(e);
+ }
+ if(skipped.length){
+  var c2=document.createElement("canvas");c2.width=PW;c2.height=PH;var y=c2.getContext("2d");
+  y.fillStyle="#fff";y.fillRect(0,0,PW,PH);
+  y.direction="rtl";y.textAlign="right";
+  y.fillStyle="#b91c1c";y.font="bold 40px Cairo,Tahoma,sans-serif";
+  y.fillText("فواتير لم يتم تحميلها ("+skipped.length+" من "+list.length+")",PW-60,130);
+  y.fillStyle="#111";y.font="28px Cairo,Tahoma,sans-serif";
+  for(var s=0;s<skipped.length;s++)y.fillText((s+1)+") "+skipped[s].exp_date+" — "+skipped[s].category+" — "+M(skipped[s].amount),PW-60,220+s*60);
+  y.fillStyle="#555";y.font="24px Cairo,Tahoma,sans-serif";
+  y.fillText("الملف ناقص: الصفحات دي محتاجة تفتح صورة الفاتورة وتتأكد منها",PW-60,PH-90);
+  pages.push(c2);
+ }
+ function enc(str){var u=new Uint8Array(str.length);for(var q=0;q<str.length;q++)u[q]=str.charCodeAt(q)&255;return u}
+ var parts=[],len=0,offs=[];
+ function add(x){var b=typeof x==="string"?enc(x):x;parts.push(b);len+=b.length}
+ function obj(n,pre,stream){offs[n]=len;add(n+" 0 obj\n"+pre);if(stream){add("\nstream\n");add(stream);add("\nendstream")}add("\nendobj\n")}
+ add("%PDF-1.4\n");
+ var kids=[],total=2+pages.length*3;
+ for(i=0;i<pages.length;i++){
+  var cv=pages[i];
+  var b64=cv.toDataURL("image/jpeg",0.85).split(",")[1],bin=atob(b64),jb=new Uint8Array(bin.length);
+  for(var k=0;k<bin.length;k++)jb[k]=bin.charCodeAt(k);
+  var p=3+i*3,cs="q 595 0 0 842 0 0 cm /Im"+i+" Do Q";
+  kids.push(p+" 0 R");
+  obj(p,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im"+i+" "+(p+2)+" 0 R >> >> /Contents "+(p+1)+" 0 R >>");
+  obj(p+1,"<< /Length "+cs.length+" >>",cs);
+  obj(p+2,"<< /Type /XObject /Subtype /Image /Width "+cv.width+" /Height "+cv.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jb.length+" >>",jb);
+ }
+ obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+ obj(2,"<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+kids.length+" >>");
+ var xo=len;add("xref\n0 "+(total+1)+"\n0000000000 65535 f \n");
+ for(var n2=1;n2<=total;n2++)add(("0000000000"+offs[n2]).slice(-10)+" 00000 n \n");
+ add("trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xo+"\n%%EOF");
+ var blob=new Blob(parts,{type:"application/pdf"});
+ window.__invPdf=blob;
+ var fn="فواتير-"+name.replace(/[\\/:*?\"<>|]/g,"-")+".pdf";
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;a.style.display="none";
+ document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);
+ toast("تم تجهيز "+pages.length+" صفحة"+(skipped.length?" — فيه "+skipped.length+" فاتورة مش متحمّلة":""))
+};
 function pays(){view('<div class="card tw"><table><tr><th>التاريخ</th><th>الطرف</th><th>المستند</th><th>النوع</th><th>المبلغ</th><th>الطريقة</th><th>الحساب</th><th></th></tr>'+S.pay.map(function(p){var d=by(S.doc,p.doc_id)||{};return"<tr"+(p.voided?' style="opacity:.4;text-decoration:line-through"':"")+"><td>"+p.pay_date+"</td><td>"+esc(cname(p.contact_id))+"</td><td>"+esc(d.number||"—")+"</td><td>"+(p.direction=="out"?"صرف":"قبض")+"</td><td>"+M(p.amount)+"</td><td>"+esc(p.method)+"</td><td>"+esc((by(S.acc,p.account_id)||{}).name||"")+"</td><td>"+(p.voided?"":'<button class="ghost" onclick="W.vpay('+p.id+')">إلغاء</button>')+"</td></tr>"}).join("")+"</table></div><p class='muted'>تُسجَّل الدفعات من داخل الفاتورة.</p>")}
 W.vpay=function(id){if(confirm("إلغاء الدفعة؟ (لا تُحذف)"))save("acc_payments",id,{voided:true})};
 function kn(k){return k=="bank"?"بنك":k=="wallet"?"محفظة":k=="custody"?"عهدة مهندس":"نقدي"}
@@ -271,7 +334,7 @@ function prjs(){var N=projNames(),P=N.map(pstat).sort(function(a,b){return(a.sta
 W.pback=function(){W.cp=null;tab="prj";if(location.hash!="#prj")location.hash="prj";else render()};W.openpj=function(name){W.cp=name;W.close&&close_();tab="prj";location.hash="prj";pdetail(name)};
 function pdetail(name){var p=pstat(name),r=p.rec,B=[["خامات وموردين",p.mat,n(r.bud_mat)],["عمالة وأجور",p.lab,n(r.bud_lab)],["مقاولين من الباطن",p.sub,n(r.bud_sub)],["أخرى",p.oth,n(r.bud_oth)]],docs_=S.doc.filter(function(d){return d.project==name&&d.status!="ملغاة"}),ex=S.exp.filter(function(e){return e.project==name&&!e.voided}),wg=S.wag.filter(function(w){return w.project==name&&!w.voided}),subs={};
  ex.forEach(function(e){if(e.category=="مقاولين من الباطن"){var k=cname(e.contact_id);subs[k]=(subs[k]||0)+n(e.amount)}});
- view('<div class="card"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="ghost" onclick="W.pback()">← كل المشاريع</button><h3 style="margin:0;flex:1">'+esc(name)+'</h3><span class="tag">'+esc(p.status)+'</span><button class="btn sec" onclick="W.pj('+(r.id||0)+",'"+name.replace(/'/g,"\\'")+"')\">"+(r.id?"تعديل الميزانية":"تحديد ميزانية")+'</button></div><div class="muted" style="margin-top:6px">'+(r.contact_id?"العميل: "+esc(cname(r.contact_id)):"")+(r.start_date?" · من "+r.start_date:"")+(r.end_date?" إلى "+r.end_date:"")+'</div></div><div class="grid k4" style="margin-top:12px"><div class="card kpi"><div class="l">قيمة العقد</div><div class="v">'+(p.contract?M(p.contract):"—")+'</div>'+(p.contract?'':'<small class="muted">غير محددة — حددها من «تعديل الميزانية»</small>')+'</div><div class="card kpi"><div class="l">المفوتر / المحصّل</div><div class="v">'+M(p.inv)+'</div><small class="muted">محصّل '+M(p.paid)+" · متبقي "+M(p.left)+'</small></div><div class="card kpi"><div class="l">التكلفة الفعلية</div><div class="v neg">'+M(p.cost)+'</div><small class="muted">'+(p.budget?"الميزانية "+M(p.budget):"بدون ميزانية")+'</small></div><div class="card kpi"><div class="l">الربح الحالي</div><div class="v '+(!p.contract?"":p.profit>=0?"pos":"neg")+'">'+(!p.contract?"—":M(p.profit))+"</div><small class=muted>"+(!p.contract?"مش محسوب: قيمة العقد غير محددة":p.rev?Math.round(p.profit/p.rev*100)+"% هامش":"")+'</small></div></div><div class="grid k2" style="margin-top:12px"><div class="card"><b>الميزانية مقابل الفعلي</b>'+B.map(function(b){return'<div style="margin-top:12px"><div class="rowb"><span>'+b[0]+"</span><span>"+M(b[1])+(b[2]?" / "+M(b[2]):"")+"</span></div>"+(b[2]?bar(b[1],b[2]):"")+(b[2]&&b[1]>b[2]?'<small class="neg">تجاوز الميزانية بـ '+M(b[1]-b[2])+"</small>":"")+"</div>"}).join("")+(p.mats?'<p class="muted">خامات مصروفة من المخزن: '+M(p.mats)+" (غير محسوبة في التكلفة لتفادي التكرار)</p>":"")+'</div><div class="card"><b>مقاولو الباطن</b>'+(Object.keys(subs).length?'<table>'+Object.keys(subs).map(function(k){return"<tr><td>"+esc(k)+"</td><td>"+M(subs[k])+"</td></tr>"}).join("")+'</table>':'<p class="muted" style="margin:8px 0 0">لا يوجد بعد</p>')+'</div></div><div class="card tw" style="margin-top:12px"><b>المستندات والتحصيل</b><table><tr><th>الرقم</th><th>النوع</th><th>الطرف</th><th>الإجمالي</th><th>الحالة</th></tr>'+docs_.map(function(d){var s=st(d);return"<tr class=click onclick=\"W.doc("+d.id+')"><td>'+esc(d.number)+"</td><td>"+(d.type=="invoice"?"فاتورة":d.type=="bill"?"مورد":"عرض سعر")+"</td><td>"+esc(cname(d.contact_id))+"</td><td>"+M(d.total)+'</td><td><span class="tag '+s[1]+'">'+s[0]+"</span></td></tr>"}).join("")+'</table></div><div class="grid k2" style="margin-top:12px"><div class="card tw pexp"><b>مصروفات الموقع</b><table>'+ex.slice(0,12).map(function(e){return"<tr><td>"+e.exp_date+"</td><td>"+esc(e.category)+"</td><td>"+M(e.amount)+'</td><td>'+(e.inv_path?'<button class="ghost" data-p="'+esc(e.inv_path)+'" onclick="W.inv(this.dataset.p)">📷</button>':'')+"</td></tr>"}).join("")+'</table></div><div class="card tw"><b>أجور العمال</b><table>'+wg.slice(0,12).map(function(w){return"<tr><td>"+w.wage_date+"</td><td>"+esc((by(S.wrk,w.worker_id)||{}).name||"")+"</td><td>"+M(n(w.amount)+n(w.bonus)-n(w.deduction))+"</td></tr>"}).join("")+"</table></div></div>",'<button class="btn" onclick="W.exp(\''+name.replace(/'/g,"\\'")+"')\">+ مصروف</button> <button class=\"btn sec\" onclick=\"W.newdoc('invoice',null,'"+name.replace(/'/g,"\\'")+"')\">+ فاتورة</button>")}
+ view('<div class="card"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="ghost" onclick="W.pback()">← كل المشاريع</button><h3 style="margin:0;flex:1">'+esc(name)+'</h3><span class="tag">'+esc(p.status)+'</span><button class="btn sec" onclick="W.pj('+(r.id||0)+",'"+name.replace(/'/g,"\\'")+"')\">"+(r.id?"تعديل الميزانية":"تحديد ميزانية")+'</button></div><div class="muted" style="margin-top:6px">'+(r.contact_id?"العميل: "+esc(cname(r.contact_id)):"")+(r.start_date?" · من "+r.start_date:"")+(r.end_date?" إلى "+r.end_date:"")+'</div></div><div class="grid k4" style="margin-top:12px"><div class="card kpi"><div class="l">قيمة العقد</div><div class="v">'+(p.contract?M(p.contract):"—")+'</div>'+(p.contract?'':'<small class="muted">غير محددة — حددها من «تعديل الميزانية»</small>')+'</div><div class="card kpi"><div class="l">المفوتر / المحصّل</div><div class="v">'+M(p.inv)+'</div><small class="muted">محصّل '+M(p.paid)+" · متبقي "+M(p.left)+'</small></div><div class="card kpi"><div class="l">التكلفة الفعلية</div><div class="v neg">'+M(p.cost)+'</div><small class="muted">'+(p.budget?"الميزانية "+M(p.budget):"بدون ميزانية")+'</small></div><div class="card kpi"><div class="l">الربح الحالي</div><div class="v '+(!p.contract?"":p.profit>=0?"pos":"neg")+'">'+(!p.contract?"—":M(p.profit))+"</div><small class=muted>"+(!p.contract?"مش محسوب: قيمة العقد غير محددة":p.rev?Math.round(p.profit/p.rev*100)+"% هامش":"")+'</small></div></div><div class="grid k2" style="margin-top:12px"><div class="card"><b>الميزانية مقابل الفعلي</b>'+B.map(function(b){return'<div style="margin-top:12px"><div class="rowb"><span>'+b[0]+"</span><span>"+M(b[1])+(b[2]?" / "+M(b[2]):"")+"</span></div>"+(b[2]?bar(b[1],b[2]):"")+(b[2]&&b[1]>b[2]?'<small class="neg">تجاوز الميزانية بـ '+M(b[1]-b[2])+"</small>":"")+"</div>"}).join("")+(p.mats?'<p class="muted">خامات مصروفة من المخزن: '+M(p.mats)+" (غير محسوبة في التكلفة لتفادي التكرار)</p>":"")+'</div><div class="card"><b>مقاولو الباطن</b>'+(Object.keys(subs).length?'<table>'+Object.keys(subs).map(function(k){return"<tr><td>"+esc(k)+"</td><td>"+M(subs[k])+"</td></tr>"}).join("")+'</table>':'<p class="muted" style="margin:8px 0 0">لا يوجد بعد</p>')+'</div></div><div class="card tw" style="margin-top:12px"><b>المستندات والتحصيل</b><table><tr><th>الرقم</th><th>النوع</th><th>الطرف</th><th>الإجمالي</th><th>الحالة</th></tr>'+docs_.map(function(d){var s=st(d);return"<tr class=click onclick=\"W.doc("+d.id+')"><td>'+esc(d.number)+"</td><td>"+(d.type=="invoice"?"فاتورة":d.type=="bill"?"مورد":"عرض سعر")+"</td><td>"+esc(cname(d.contact_id))+"</td><td>"+M(d.total)+'</td><td><span class="tag '+s[1]+'">'+s[0]+"</span></td></tr>"}).join("")+'</table></div><div class="grid k2" style="margin-top:12px"><div class="card tw pexp"><div class="rowb"><b>مصروفات الموقع</b><button class="ghost" onclick="W.invAll(&#39;'+esc(name)+'&#39;)">⬇️ تحميل جميع الفواتير</button></div><table>'+ex.slice(0,12).map(function(e){return"<tr><td>"+e.exp_date+"</td><td>"+esc(e.category)+"</td><td>"+M(e.amount)+'</td><td>'+(e.inv_path?'<button class="ghost" data-p="'+esc(e.inv_path)+'" onclick="W.inv(this.dataset.p)">📷</button>':'')+"</td></tr>"}).join("")+'</table></div><div class="card tw"><b>أجور العمال</b><table>'+wg.slice(0,12).map(function(w){return"<tr><td>"+w.wage_date+"</td><td>"+esc((by(S.wrk,w.worker_id)||{}).name||"")+"</td><td>"+M(n(w.amount)+n(w.bonus)-n(w.deduction))+"</td></tr>"}).join("")+"</table></div></div>",'<button class="btn" onclick="W.exp(\''+name.replace(/'/g,"\\'")+"')\">+ مصروف</button> <button class=\"btn sec\" onclick=\"W.newdoc('invoice',null,'"+name.replace(/'/g,"\\'")+"')\">+ فاتورة</button>")}
 W.pj=function(id,nm){var p=id?by(S.prj,id):{name:nm||"",status:"جاري"};modal('<h3>'+(id?"ميزانية المشروع":"مشروع")+'</h3><div class="f"><label>اسم المشروع<input id="j_n" value="'+esc(p.name||"")+'"'+(p.id||nm?" readonly":"")+'></label><label>العميل<select id="j_c"><option value="">—</option>'+opts(S.con.filter(function(c){return c.kind=="customer"}),p.contact_id,function(c){return c.name})+'</select></label><label>حساب بوابة العميل (يشوف مشروعه بس)<select id="j_u"><option value="">— غير مربوط —</option>'+(S.cli||[]).map(function(c){return'<option value="'+c.user_id+'"'+(p.client_user_id==c.user_id?" selected":"")+'>'+esc(c.name)+' ('+esc((c.login||"").replace("@clients.skyco.dpdns.org",""))+')'+(c.active?"":" - موقوف")+'</option>'}).join("")+'</select></label><label>الحالة<select id="j_s">'+["جاري","منتهي","متوقف"].map(function(x){return"<option"+(p.status==x?" selected":"")+">"+x+"</option>"}).join("")+'</select></label><label>قيمة العقد<input id="j_k" type="number" step="any" value="'+n(p.contract)+'"></label><label>البداية<input id="j_a" type="date" value="'+(p.start_date||"")+'"></label><label>التسليم<input id="j_b" type="date" value="'+(p.end_date||"")+'"></label></div><b style="display:block;margin:10px 0 4px">الميزانية التقديرية للتكلفة</b><div class="f"><label>خامات وموردين<input id="j_1" type="number" step="any" value="'+n(p.bud_mat)+'"></label><label>عمالة<input id="j_2" type="number" step="any" value="'+n(p.bud_lab)+'"></label><label>مقاولين باطن<input id="j_3" type="number" step="any" value="'+n(p.bud_sub)+'"></label><label>أخرى<input id="j_4" type="number" step="any" value="'+n(p.bud_oth)+'"></label></div><p class="err" id="jerr"></p><div class="tools" style="margin-top:10px"><button class="btn" id="jsv">حفظ</button><button class="ghost" onclick="W.close()">إلغاء</button></div>');
  $("jsv").onclick=function(){var nm2=fv("j_n").trim();if(!nm2){$("jerr").textContent="الاسم مطلوب";return}if(!id&&S.prj.some(function(x){return x.name==nm2})){$("jerr").textContent="المشروع موجود";return}save("acc_projects",id,{name:nm2,contact_id:+fv("j_c")||null,client_user_id:fv("j_u")||null,status:fv("j_s"),contract:n(fv("j_k")),start_date:fv("j_a")||null,end_date:fv("j_b")||null,bud_mat:n(fv("j_1")),bud_lab:n(fv("j_2")),bud_sub:n(fv("j_3")),bud_oth:n(fv("j_4"))},function(){W.cp=nm2;tab="prj";location.hash="prj";pdetail(nm2)})}};
 /* dashboard */
