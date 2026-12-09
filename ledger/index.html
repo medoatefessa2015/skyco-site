@@ -345,7 +345,7 @@ function home(){
   var list=visible(),s=sums(list),b=balTxt(s.bal),h='';
   h+=scopeBar();
   h+='<button class="btn" id="addExp" style="margin-bottom:12px">⬆️ إضافة مصروف</button>';
-  h+='<div class="card bal">'+(s.bal<0?'':'<small>'+b.t+'</small>')+'<div class="n '+b.k+'">'+(s.bal<0?'-':'')+fm(Math.abs(s.bal))+'</div><small>جنيه</small></div>';
+  h+='<div class="card bal">'+(s.bal<0?'<small>ليك</small>':'<small>'+b.t+'</small>')+'<div class="n '+b.k+'">'+fm(Math.abs(s.bal))+'</div><small>جنيه</small></div>';
   h+='<div class="grid"><div class="card"><b class="pos">'+fm(s.c)+'</b><span>إجمالي العهدة</span></div><div class="card"><b class="neg">'+fm(s.e)+'</b><span>إجمالي المصروف</span></div><div class="card"><b>'+fm(s.r)+'</b><span>مردود</span></div></div>';
   if(isAdmin()&&scope==='all'){
     h+='<div class="card" style="margin-top:12px"><h2>رصيد كل مهندس</h2>';
@@ -501,7 +501,7 @@ function engP(){
   h+='<button class="btn sec noprint" data-back="1" style="margin:0 0 12px">→ كل المهندسين</button>';
   var last=sorted(all)[0];
   h+='<div class="card"><div class="mem" style="padding:0;border:0"><div class="av">'+esc((m.full_name||m.username||'?').slice(0,1))+'</div><div class="m"><b style="font-size:18px">'+esc(m.full_name||m.username)+' <span class="tag '+(m.role==='admin'?'adm':'')+'">'+(m.role==='admin'?'أدمن':'مهندس')+'</span>'+(m.active?'':' <span class="tag off">موقوف</span>')+'</b><small>اسم الدخول: '+esc(m.username)+'</small><small>'+all.length+' حركة'+(last?' · آخر حركة '+dstr(last.edate):'')+'</small></div></div></div>';
-  h+='<div class="card bal">'+(s.bal<0?'':'<small>'+b.t+'</small>')+'<div class="n '+b.k+'">'+(s.bal<0?'-':'')+fm(Math.abs(s.bal))+'</div><small>جنيه</small></div>';
+  h+='<div class="card bal">'+(s.bal<0?'<small>ليك</small>':'<small>'+b.t+'</small>')+'<div class="n '+b.k+'">'+fm(Math.abs(s.bal))+'</div><small>جنيه</small></div>';
   h+='<div class="grid"><div class="card"><b class="pos">'+fm(s.c)+'</b><span>إجمالي العهدة</span></div><div class="card"><b class="neg">'+fm(s.e)+'</b><span>إجمالي المصروف</span></div><div class="card"><b>'+fm(s.r)+'</b><span>المردود</span></div></div>';
   h+='<div class="noprint" style="display:flex;gap:8px"><button class="btn" data-addfor="c" style="flex:1">⬇️ عهدة له</button><button class="btn sec" data-addfor="e" style="flex:1">⬆️ مصروف له</button><button class="btn sec" data-addfor="r" style="flex:1">↩️ مردود</button></div>';
   var by=srcBal(all).filter(function(g){return g.name});
