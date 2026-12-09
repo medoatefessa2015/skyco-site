@@ -378,7 +378,6 @@ function addP(){
     h+='<input id="f_inv_gal" type="file" accept="image/*" style="display:none">';
     h+='<div class="invprev" id="invPrev" hidden><img alt="فاتورة" src=""><button type="button" class="btn red" id="invX">مسح</button></div>';
     if(edit&&INVBY[edit])h+='<div class="mut">فيه صورة محفوظة للحركة دي، ولو اخترت صورة جديدة هتتحفظ مكانها.</div>';
-    h+='<div class="mut">الصورة بتترفع لوحدها، والفاتورة بتنزل في حساب الموقع على المحاسبي.</div>';
   }
   if(isAdmin()){
     h+='<label>العهدة دي تابعة لمين</label><select id="f_holder">'+MEMBERS.map(function(m){
