@@ -268,3 +268,7 @@ header .thbtn:hover{background:rgba(255,255,255,.28)}
  .expt td[data-l="المبلغ"]{order:-1;font-weight:700;padding-bottom:6px!important}
  .expt td[data-l="فاتورة"] button{font-size:17px;padding:6px 14px}
 }
+
+/* ===== v25: iOS never zooms into form fields (16px minimum on phones) ===== */
+@media(max-width:800px){input,select,textarea{font-size:16px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
