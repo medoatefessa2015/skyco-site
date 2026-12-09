@@ -237,3 +237,34 @@ header .gsw input{border:0;background:rgba(255,255,255,.95)}
 header .thbtn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.38);border-radius:999px;color:#fff;box-shadow:none}
 header .thbtn:hover{background:rgba(255,255,255,.28)}
 [data-t=dark] header .thbtn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
+
+/* ===== v21: projects table as phone cards (no horizontal scroll) ===== */
+@media(max-width:800px){
+ main .tw.prjw{overflow:visible}
+ .prjt{min-width:0!important;width:100%;border-collapse:collapse}
+ .prjt tr{display:block;padding:10px 2px;border-bottom:1px solid var(--b)}
+ .prjt tr:first-child{display:none}
+ .prjt tr:last-child{border-bottom:0}
+ .prjt td{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:3px 0!important;font-size:13px;position:static!important;box-shadow:none!important;background:none!important;border:0!important;white-space:normal!important;min-width:0!important}
+ .prjt td::before{content:attr(data-l);color:var(--m);font-size:12px;flex:0 0 auto}
+ .prjt td[data-l=""]{display:block;padding:0 0 6px!important}
+ .prjt td[data-l=""]::before{content:""}
+ .prjt td[data-l=""] b{font-size:15px;color:var(--t)}
+ .prjt td[data-l="الميزانية"]{display:block}
+ .prjt td[data-l="الميزانية"]::before{display:block;margin-bottom:4px}
+ .prjt td>small.muted{display:block;margin-top:2px}
+}
+
+@media(max-width:800px){
+ main .tw.prjw{overflow:visible}
+ .expt{min-width:0!important;width:100%;border-collapse:collapse}
+ .expt tr{display:flex;flex-direction:column;padding:10px 2px;border-bottom:1px solid var(--b)}
+ .expt tr:first-child{display:none}
+ .expt tr:last-child{border-bottom:0}
+ .expt td{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:3px 0!important;font-size:13px;position:static!important;box-shadow:none!important;background:none!important;border:0!important;white-space:normal!important;min-width:0!important}
+ .expt td::before{content:attr(data-l);color:var(--m);font-size:12px;flex:0 0 auto}
+ .expt td[data-l=""]{order:-2;display:block;padding:0 0 4px!important;font-size:15px;font-weight:700;color:var(--t)}
+ .expt td[data-l=""]::before{content:""}
+ .expt td[data-l="المبلغ"]{order:-1;font-weight:700;padding-bottom:6px!important}
+ .expt td[data-l="فاتورة"] button{font-size:17px;padding:6px 14px}
+}
