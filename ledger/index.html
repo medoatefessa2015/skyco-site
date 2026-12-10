@@ -476,6 +476,7 @@ function repP(){
   return h;
 }
 function teamP(){
+  if(!isAdmin())return '';
   var h='<div class="card"><h2>إضافة مهندس</h2><p class="mut">كل مهندس بيشوف عهدته ومصروفاته هو بس، وإنت بتشوف الكل.</p>';
   h+='<label>اسم المستخدم (حروف إنجليزي وأرقام)</label><input id="t_un" autocapitalize="none" spellcheck="false" placeholder="ahmed">';
   h+='<label>الاسم</label><input id="t_name" placeholder="أحمد محمد">';
@@ -751,6 +752,7 @@ function bind(){
     try{await rpc('custody_set_active',{p_user_id:id,p_active:!on});await loadAll();toast(on?'اتوقف':'اتفعّل');render()}catch(e){alert('فشل: '+e.message)}}});
 }
 function render(){
+  if(!isAdmin()&&(page==='team'||page==='eng'))page='home';
   var map={home:home,add:addP,log:logP,rep:repP,team:teamP,eng:engP,set:setP};
   $('#app').innerHTML=(map[page]||home)();
   renderNav();bindScope();bind();window.scrollTo(0,0);
