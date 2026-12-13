@@ -296,11 +296,12 @@
       var fresh = PRJ.filter(function (p) { return !p.client_user_id && new Date(p.created_at) >= new Date(AUTO_SINCE); });
       for (var i = 0; i < fresh.length; i++) { try { await createFor(fresh[i], true); } catch (e) { } }
       await load();
+      if (isCli()) draw();
     } catch (e) { }
   }
 
   /* ---------- التنقل ---------- */
-  function open() { draw(); }
+  async function open() { try { await load(); } catch (e) { } draw(); }
   function isCli() { return (location.hash || "").replace("#", "") === "cli"; }
 
   function addLink() {
@@ -327,6 +328,7 @@
 
   function boot() {
     if (started) return; started = true;
+    open();
     var v0 = document.getElementById("view");
     if (v0) new MutationObserver(ensureSoon).observe(v0, { childList: true });
     setTimeout(ensure, 800); setTimeout(ensure, 2000); setTimeout(ensure, 4000);
