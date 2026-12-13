@@ -158,12 +158,49 @@
     box.classList.toggle('exp-form', !!isExp);
   }
 
+
+  /* 8) مزامنة لحظية: أي مصروف جاي من عهدتي يظهر هنا فورًا */
+  function liveSync() {
+    if (window.__liveSync || !window.supabase || !window.supabase.createClient) return;
+    var tok = null;
+    try { tok = localStorage.getItem('sky_atok'); } catch (e) {}
+    if (!tok) return;
+    window.__liveSync = 1;
+    var sb = window.supabase.createClient(
+      'https://yyqrlkuvaqlstybqlzgd.supabase.co',
+      'sb_publishable_tE9LHc0TBZHUW70kwH2wzw_S3pTbi40',
+      { global: { headers: { Authorization: 'Bearer ' + tok } }, auth: { persistSession: false, autoRefreshToken: false } }
+    );
+    sb.channel('sky-acc-exp')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'acc_expenses' }, function (p) {
+        var row = (p && (p.new || p.old)) || {};
+        var fromCustody = String(row.note || '').indexOf('[عهدتي:') > -1;
+        if (!fromCustody) return;
+        var m = document.getElementById('modal');
+        var busyModal = m && !m.hidden;
+        var a = document.activeElement;
+        var typing = a && /^(input|textarea|select)$/i.test(a.tagName);
+        if (!busyModal && !typing) { location.reload(); return; }
+        var bar = document.getElementById('sky-live');
+        if (bar) return;
+        bar = document.createElement('div'); bar.id = 'sky-live';
+        bar.style.cssText = 'position:fixed;inset-inline:0;bottom:0;z-index:99998;display:flex;gap:10px;align-items:center;justify-content:center;padding:10px 14px;background:#0f766e;color:#fff;font:600 14px/1.4 system-ui,Tahoma,sans-serif;box-shadow:0 -4px 16px rgba(0,0,0,.25);direction:rtl';
+        bar.innerHTML = '<span>وصل مصروف جديد من عهدتي</span>';
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = 'تحديث الآن';
+        b.style.cssText = 'background:#f3bd3a;color:#1b1300;border:0;border-radius:8px;padding:8px 14px;font:700 14px system-ui,Tahoma,sans-serif;cursor:pointer';
+        b.onclick = function () { location.reload(); };
+        bar.appendChild(b); document.body.appendChild(bar);
+      })
+      .subscribe();
+  }
+
   function render() {
     try { groupNav(); } catch (e) {}
     try { addHeaderBtn(); } catch (e) {}
     try { quickStrip(); } catch (e) {}
     try { bottomBar(); } catch (e) {}
     try { tagExpenseForm(); } catch (e) {}
+    try { liveSync(); } catch (e) {}
     try { markActive(); } catch (e) {}
   }
 
