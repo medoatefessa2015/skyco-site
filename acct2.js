@@ -20,7 +20,10 @@
 
   /* 1) تجميع القائمة الجانبية في أقسام */
   function groupNav() {
-    var nav = $("#nav"); if (!nav || nav.dataset.grp === "1") return;
+    var nav = $("#nav"); if (!nav) return;
+    var links = navLinks().filter(function (a) { return keyOf(a); });
+    if (links.length < 6) return;                                   // القائمة لسه بتتحمّل
+    if (nav.dataset.grp === "1" && nav.querySelector(".navgrp")) return;  // معمولة بالفعل
     var map = {}, others = [];
     navLinks().forEach(function (a) { var k = keyOf(a); if (k) map[k] = a; else others.push(a); });
     var frag = document.createDocumentFragment();
