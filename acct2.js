@@ -228,6 +228,8 @@
   function soon() { clearTimeout(t); t = setTimeout(render, 120); }
   document.addEventListener("DOMContentLoaded", soon);
   window.addEventListener("hashchange", soon);
-  new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
+  var obs2 = new MutationObserver(soon);
+  obs2.observe(document.documentElement, { childList: true, subtree: true });
+  window.__skyAcct2Dispose = function () { try { obs2.disconnect(); } catch (e) { } };
   setTimeout(soon, 600);
 })();

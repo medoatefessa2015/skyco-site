@@ -3,11 +3,12 @@
    اللي بتشتغل بمفتاح الخدمة جوه السيرفر، فمفيش أي مفتاح سري هنا. */
 (function () {
   'use strict';
+  try { if (window.__skyClientsDispose) window.__skyClientsDispose(); } catch (e) { }
   var SB = "https://yyqrlkuvaqlstybqlzgd.supabase.co";
   var KEY = "sb_publishable_tE9LHc0TBZHUW70kwH2wzw_S3pTbi40";
   var AUTO_SINCE = "2026-12-13T21:50:00Z";     /* المواقع اللي اتضافت بعد الوقت ده بتاخد حساب تلقائي */
   var CL = [], PRJ = [], SEL = 0, NEW = false, Q = "", F = "all";
-  var FEES = {}, ws = null, wsRef = 0, hb = null, tries = 0, busy = false, started = false;
+  var FEES = {}, obsView = null, obsNav = null, pollT = null, ws = null, wsRef = 0, hb = null, tries = 0, busy = false, started = false;
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
@@ -551,7 +552,7 @@
     if (started) return; started = true;
     open();
     var v0 = document.getElementById("view");
-    if (v0) new MutationObserver(ensureSoon).observe(v0, { childList: true });
+    if (v0) { obsView = new MutationObserver(ensureSoon); obsView.observe(v0, { childList: true }); }
     setTimeout(ensure, 800); setTimeout(ensure, 2000); setTimeout(ensure, 4000);
     try {
       var op = window.W && window.W.pj;
@@ -565,12 +566,20 @@
       if (isCli()) { addLink(); open(); return; }
       if (typeof prev === "function") prev.apply(window, arguments);
     };
-    new MutationObserver(function () { addLink(); }).observe(document.documentElement, { childList: true, subtree: true });
+    obsNav = new MutationObserver(function () { addLink(); }); obsNav.observe(document.documentElement, { childList: true, subtree: true });
     if (isCli()) { addLink(); open(); }
     sweep().then(function () { loadFees(); rtStart(); });
-    setInterval(function () { sweep(); }, 20000);
+    pollT = setInterval(function () { sweep(); }, 20000);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) sweep(); });
   }
+  window.__skyClientsDispose = function () {
+    try { if (typeof obsView !== "undefined" && obsView) obsView.disconnect(); } catch (e) { }
+    try { if (typeof obsNav !== "undefined" && obsNav) obsNav.disconnect(); } catch (e) { }
+    try { clearInterval(pollT); } catch (e) { }
+    try { clearInterval(hb); } catch (e) { }
+    try { if (ws) ws.close(); } catch (e) { }
+    ws = null;
+  };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
   window.skyClients = { open: open, load: load, backfill: backfill };
