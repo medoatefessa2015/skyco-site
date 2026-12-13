@@ -139,6 +139,7 @@
   function draw() {
     var v = document.getElementById("view");
     if (!v) return;
+    if (!NEW && !SEL && PRJ.length) SEL = PRJ[0].id;
     v.innerHTML = '<div class="clwrap">' + shell() + '</div>';
     var l = document.getElementById("cl_l"); if (l) l.innerHTML = listHtml();
     var d = document.getElementById("cl_d"); if (d) d.innerHTML = detailHtml();
@@ -300,6 +301,40 @@
     } catch (e) { }
   }
 
+
+  /* كارت بوابة العميل جوه شاشة المشروع */
+  function prjCard() {
+    if ((location.hash || "").replace("#", "") !== "prj") return;
+    var v = document.getElementById("view");
+    if (!v || v.querySelector(".clmini")) return;
+    var cp = (window.W && window.W.cp) || null;
+    if (!cp) return;
+    var p = null;
+    for (var i = 0; i < PRJ.length; i++) if (PRJ[i].name === cp) { p = PRJ[i]; break; }
+    if (!p) return;
+    var c = p.client_user_id ? cli(p.client_user_id) : null;
+    var el = document.createElement("div");
+    el.className = "card clmini";
+    el.innerHTML = '<div class="clminir"><div><b>بوابة العميل</b><div class="clmut">' +
+      (c ? 'اسم الدخول: <bdi dir="ltr">' + esc(un(c)) + '</bdi> · ' + (c.active ? 'نشط' : 'موقوف') : 'لسه مفيش حساب عميل للموقع ده') +
+      '</div></div><div class="clminia">' +
+      (c ? '<button class="ghost" id="clmini_rev">إظهار كلمة المرور</button>' : '') +
+      '<a class="ghost cllnk" href="#cli">حسابات العملاء</a></div></div>' +
+      '<div id="clmini_pw" class="clpw"></div>';
+    v.insertBefore(el, v.firstChild);
+    var b = document.getElementById("clmini_rev");
+    if (b) b.onclick = async function () {
+      b.disabled = true;
+      var d = await cadmin({ action: "reveal", user_id: c.user_id });
+      b.disabled = false;
+      var e = document.getElementById("clmini_pw");
+      if (!d.ok) { e.className = "clpw"; e.textContent = d.error || "فشل"; return; }
+      if (!d.password) { e.className = "clpw"; e.textContent = d.reason === "changed" ? "العميل غيّر كلمة مروره بنفسه. اعمل كلمة جديدة من شاشة الحسابات." : "الكلمة دي مش متخزنة. اعمل كلمة جديدة من شاشة الحسابات."; return; }
+      e.className = "clpw on";
+      e.innerHTML = '<b>كلمة المرور</b><div class="clpwl"><bdi dir="ltr">' + esc(d.password) + '</bdi></div>';
+    };
+  }
+
   /* ---------- التنقل ---------- */
   async function open() { try { await load(); } catch (e) { } draw(); }
   function isCli() { return (location.hash || "").replace("#", "") === "cli"; }
@@ -324,7 +359,7 @@
     guard = true;
     try { draw(); } catch (e) { } finally { setTimeout(function () { guard = false; }, 60); }
   }
-  function ensureSoon() { clearTimeout(tEns); tEns = setTimeout(ensure, 120); }
+  function ensureSoon() { clearTimeout(tEns); tEns = setTimeout(function () { ensure(); prjCard(); }, 120); }
 
   function boot() {
     if (started) return; started = true;

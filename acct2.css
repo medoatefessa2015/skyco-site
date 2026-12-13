@@ -167,3 +167,7 @@ tbody tr:hover td{background:#fbfdfd}
 .clerr{color:var(--r);font-size:12.5px;margin-top:6px}
 .clok{color:var(--g);font-size:12.5px;margin-top:6px}
 @media(max-width:800px){.clh{grid-template-columns:repeat(2,1fr)}.clf{grid-template-columns:1fr}.cllist{grid-template-columns:1fr}}
+.clmini{margin-bottom:12px;border:1px solid var(--b);border-right:4px solid var(--acc)}
+.clminir{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.clminia{display:flex;gap:8px;flex-wrap:wrap}
+.clminia .ghost{min-width:0;width:auto;padding:8px 14px;min-height:38px;border-radius:10px}
