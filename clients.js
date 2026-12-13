@@ -318,7 +318,8 @@
           { event: "*", schema: "public", table: "acc_docs" },
           { event: "*", schema: "public", table: "acc_payments" },
           { event: "*", schema: "public", table: "acc_wages" },
-          { event: "*", schema: "public", table: "acc_stock_moves" }
+          { event: "*", schema: "public", table: "acc_stock_moves" },
+          { event: "*", schema: "public", table: "custody_contracts" }
         ] }, access_token: tok() }, ref: String(++wsRef) });
       clearInterval(hb);
       hb = setInterval(function () { wsSend({ topic: "phoenix", event: "phx_heartbeat", payload: {}, ref: String(++wsRef) }); }, 25000);
@@ -411,6 +412,31 @@
 
 
 
+  /* اتفاقيات المقاولين: بتتسجل في عهدتي وبتظهر هنا بس، ومش بتتحسب في مصروفات الموقع */
+  function prjContracts() {
+    if ((location.hash || "").replace("#", "") !== "prj") return;
+    var v = document.getElementById("view"); if (!v) return;
+    var cp = (window.W && window.W.cp) || null; if (!cp) return;
+    rest("/rest/v1/custody_contracts?select=id,site,contractor,amt,cdate,note&site=eq." + encodeURIComponent(cp) + "&order=cdate.desc,id.desc").then(function (rows) {
+      var old = document.getElementById("accContracts"); if (old) old.remove();
+      if (!rows || !rows.length) return;
+      var tot = 0;
+      rows.forEach(function (r) { tot += Number(r.amt) || 0; });
+      var el = document.createElement("div");
+      el.className = "card"; el.id = "accContracts";
+      var h = '<div style="font-weight:800;margin:0 0 4px">اتفاقيات المقاولين</div>';
+      h += '<div style="font-size:12px;color:#64748b;margin-bottom:8px">مسجلة في عهدتي · مش محسوبة في مصروفات الموقع · المصروف بيتحسب لما تتدفع للمقاول</div>';
+      h += '<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="color:#64748b;text-align:right"><th style="padding:6px 4px;font-weight:600">المقاول</th><th style="padding:6px 4px;font-weight:600">التاريخ</th><th style="padding:6px 4px;font-weight:600">القيمة</th><th style="padding:6px 4px;font-weight:600">ملاحظة</th></tr></thead><tbody>';
+      rows.forEach(function (r) {
+        h += '<tr style="border-top:1px solid #e8eef3"><td style="padding:7px 4px">' + esc(r.contractor) + '</td><td style="padding:7px 4px;direction:ltr;text-align:right">' + esc(String(r.cdate || "").slice(0, 10)) + '</td><td style="padding:7px 4px;direction:ltr;text-align:right">' + money2(r.amt) + '</td><td style="padding:7px 4px;color:#64748b">' + esc(r.note || "") + '</td></tr>';
+      });
+      h += '</tbody><tfoot><tr style="border-top:2px solid #e8eef3;font-weight:800"><td style="padding:8px 4px" colspan="2">إجمالي الاتفاقيات</td><td style="padding:8px 4px;direction:ltr;text-align:right">' + money2(tot) + '</td><td></td></tr></tfoot></table>';
+      el.innerHTML = h;
+      var anchor = v.querySelector(".clmini");
+      if (anchor && anchor.nextSibling) v.insertBefore(el, anchor.nextSibling); else v.insertBefore(el, v.firstChild);
+    }).catch(function () { });
+  }
+
   /* تحديث حي: أي حركة في أي برنامج تظهر هنا من غير refresh */
   var liveT = null, liveBusy = false, liveRetry = null;
   function typing() {
@@ -433,7 +459,7 @@
         await loadFees();
         if (isCli()) { await load(); draw(); }
         else if (window.__skyRender) window.__skyRender(); else { location.reload(); return; }
-        prjCard(); feeColumn(); feeCard();
+        prjCard(); prjContracts(); feeColumn(); feeCard();
       } catch (e) { }
       liveBusy = false;
     }, 900);
@@ -717,7 +743,7 @@
     guard = true;
     try { open(); } catch (e) { } finally { setTimeout(function () { guard = false; }, 120); }
   }
-  function ensureSoon() { clearTimeout(tEns); tEns = setTimeout(function () { ensure(); prjCard(); feeColumn(); feeCard(); }, 120); }
+  function ensureSoon() { clearTimeout(tEns); tEns = setTimeout(function () { ensure(); prjCard(); prjContracts(); feeColumn(); feeCard(); }, 120); }
 
   function boot() {
     if (started) return; started = true;
