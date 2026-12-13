@@ -572,11 +572,17 @@
     var doc = null;
     try { var rr = await rest("/rest/v1/acc_docs?select=id,number,project,contact_id,total&id=eq." + docId); doc = rr && rr[0]; } catch (e) { return; }
     if (!doc || !doc.project) return;
-    var proj = null;
-    for (var i = 0; i < PRJ.length; i++) if (PRJ[i].name === doc.project) proj = PRJ[i];
+    var proj = null, f = null;
+    try {
+      var pr = await rest("/rest/v1/acc_projects?select=id,fee_mode,fee_fixed&name=eq." + encodeURIComponent(doc.project));
+      proj = pr && pr[0];
+    } catch (e) { proj = null; }
     if (!proj || proj.fee_mode !== "fixed") return;
-    if (!Object.keys(FEES).length) { await loadFees(); }
-    var f = FEES[proj.id] || {};
+    try {
+      var feesNow = await rest("/rest/v1/rpc/project_fees", { method: "POST", body: {} });
+      (Array.isArray(feesNow) ? feesNow : []).forEach(function (x) { if (x.id === proj.id) f = x; });
+    } catch (e) { f = null; }
+    if (!f) f = FEES[proj.id] || {};
     var fixed = Number(proj.fee_fixed) || 0;
     var collected = Number(f.collected) || 0;
     var remFee = Math.max(0, fixed - collected);
