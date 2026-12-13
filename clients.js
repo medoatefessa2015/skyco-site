@@ -285,12 +285,23 @@
     try { ws = new WebSocket("wss://yyqrlkuvaqlstybqlzgd.supabase.co/realtime/v1/websocket?apikey=" + encodeURIComponent(KEY) + "&vsn=1.0.0"); }
     catch (e) { return; }
     ws.onopen = function () {
-      wsSend({ topic: "realtime:acc_projects", event: "phx_join", payload: { config: { broadcast: { self: false }, presence: { key: "" }, postgres_changes: [{ event: "INSERT", schema: "public", table: "acc_projects" }] }, access_token: tok() }, ref: String(++wsRef) });
+      wsSend({ topic: "realtime:acc_projects", event: "phx_join", payload: { config: { broadcast: { self: false }, presence: { key: "" }, postgres_changes: [
+          { event: "*", schema: "public", table: "acc_projects" },
+          { event: "*", schema: "public", table: "acc_expenses" },
+          { event: "*", schema: "public", table: "acc_docs" },
+          { event: "*", schema: "public", table: "acc_payments" },
+          { event: "*", schema: "public", table: "acc_wages" },
+          { event: "*", schema: "public", table: "acc_stock_moves" }
+        ] }, access_token: tok() }, ref: String(++wsRef) });
       clearInterval(hb); hb = setInterval(function () { wsSend({ topic: "phoenix", event: "phx_heartbeat", payload: {}, ref: String(++wsRef) }); }, 25000);
     };
     ws.onmessage = function (ev) {
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
-      if (m.event === "postgres_changes") autoFor((m.payload && m.payload.data && m.payload.data.record) || (m.payload && m.payload.record));
+      if (m.event === "postgres_changes") {
+        var pl = m.payload || {}, dt = pl.data || {};
+        if (dt.table === "acc_projects" && dt.type === "INSERT") autoFor(dt.record || pl.record);
+        liveRefresh();
+      }
     };
     ws.onclose = function () { clearInterval(hb); if (tries++ < 8) setTimeout(rtStart, Math.min(30000, 2000 * tries)); };
     ws.onerror = function () { try { ws.close(); } catch (e) { } };
@@ -351,6 +362,34 @@
     };
   }
 
+
+
+  /* تحديث حي: أي حركة في أي برنامج تظهر هنا من غير refresh */
+  var liveT = null, liveBusy = false;
+  function typing() {
+    var a = document.activeElement;
+    if (!a || !a.matches) return false;
+    if (!a.matches("input,textarea,select")) return false;
+    var v = document.getElementById("view");
+    if (!v || !v.contains(a)) return false;
+    if (a.type === "search" || a.type === "checkbox" || a.type === "radio" || a.type === "range") return false;
+    return String(a.value) !== String(a.defaultValue);
+  }
+  function liveRefresh() {
+    clearTimeout(liveT);
+    liveT = setTimeout(async function () {
+      if (liveBusy || typing()) return;
+      liveBusy = true;
+      try {
+        if (window.__skyReload) await window.__skyReload();
+        await loadFees();
+        if (isCli()) { await load(); draw(); }
+        else if (window.__skyRender) window.__skyRender();
+        prjCard(); feeColumn(); feeCard();
+      } catch (e) { }
+      liveBusy = false;
+    }, 900);
+  }
 
   /* ---------- طريقة أرباح الموقع ---------- */
   function money2(v) { return (Number(v) || 0).toLocaleString("en-US", { maximumFractionDigits: 2 }); }

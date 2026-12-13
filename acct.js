@@ -38,6 +38,7 @@ function accBal(a){var s=n(a.opening);S.pay.forEach(function(p){if(p.account_id=
 function ym(d){return(d||"").slice(0,7)}
 function set(k,d){var v=localStorage.getItem("sky_set_"+k);return v==null?d:v}
 var W={};function view(h,act){var A=act||"";$("view").innerHTML=h;$("hact").innerHTML=A+((tab=="imp"||A.indexOf("Excel")>=0)?"":' <button class="ghost" onclick="W.exportView()">⬇ Excel</button>')}
+window.__skyReload=function(){return load()};window.__skyRender=function(){try{render()}catch(e){}};
 function render(){if(tab!="dash"&&tab!="pj"&&tab!="set"&&tab!="rep"&&!NAV.some(function(x){return x[0]==tab}))tab="dash";nav();if(tab=="prj"&&W.cp){$("title").textContent="تفاصيل مشروع";pdetail(W.cp);return}var t=(NAV.filter(function(x){return x[0]==tab})[0]||NAV[0]);$("title").textContent=t[2];({dash:dash,inv:function(){docs("invoice")},quo:function(){docs("quote")},bill:function(){docs("bill")},wrk:workers,imp:imp,chq:chqs,stk:stocks,wdash:wdash,wh:whs,wcnt:wcnt,wrep:wreps,cus:function(){cons("customer")},sup:function(){cons("supplier")},itm:items,exp:exps,pay:pays,acc:accs,prj:prjs,rep:reps,par:pars,set:sets,usr:usrs}[tab]||dash)()}
 function opts(a,v,f){return a.map(function(x){return'<option value="'+x.id+'"'+(x.id==v?" selected":"")+">"+esc(f(x))+"</option>"}).join("")}
 function modal(h){$("mbox").innerHTML=h;$("modal").hidden=false}function close_(){$("modal").hidden=true}
