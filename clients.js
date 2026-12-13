@@ -676,6 +676,26 @@
     var v0 = document.getElementById("view");
     if (v0) { obsView = new MutationObserver(ensureSoon); obsView.observe(v0, { childList: true }); }
     setTimeout(ensure, 800); setTimeout(ensure, 2000); setTimeout(ensure, 4000);
+
+    try {
+      var ovx = window.W && window.W.vexp;
+      if (ovx && !ovx.__reason) {
+        window.W.vexp = async function (id) {
+          var why = prompt("سبب الإلغاء (هيوصل للمهندس اللي سجّل المصروف):", "");
+          if (why === null) return;
+          why = String(why || "").trim();
+          if (!why) { toast("اكتب سبب الإلغاء الأول"); return; }
+          if (!confirm("إلغاء المصروف؟ (يبقى ظاهر مشطوب، مفيش حذف)")) return;
+          try {
+            await rest("/rest/v1/acc_expenses?id=eq." + id, { method: "PATCH", body: { voided: true, void_reason: why } });
+            if (window.__skyReload) await window.__skyReload();
+            if (window.__skyRender) window.__skyRender();
+            toast("اتلغى · السبب اتبعت لعهدتي");
+          } catch (e) { toast("خطأ: " + e.message); }
+        };
+        window.W.vexp.__reason = 1;
+      }
+    } catch (e) { }
     try {
       var oap = window.W && window.W.addpay;
       if (oap && !oap.__split) {
