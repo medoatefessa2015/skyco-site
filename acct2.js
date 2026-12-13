@@ -150,11 +150,20 @@
   }
 
 
+
+  function tagExpenseForm() {
+    var box = document.getElementById('mbox'); if (!box) return;
+    var h = box.querySelector('h3, h2');
+    var isExp = h && /مصروف/.test(h.textContent || '');
+    box.classList.toggle('exp-form', !!isExp);
+  }
+
   function render() {
     try { groupNav(); } catch (e) {}
     try { addHeaderBtn(); } catch (e) {}
     try { quickStrip(); } catch (e) {}
     try { bottomBar(); } catch (e) {}
+    try { tagExpenseForm(); } catch (e) {}
     try { markActive(); } catch (e) {}
   }
 

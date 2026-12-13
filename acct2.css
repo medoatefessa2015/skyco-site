@@ -109,3 +109,16 @@ tbody tr:hover td{background:#fbfdfd}
 .fx-top{margin-bottom:4px}
 .fx-more{border-top:1px dashed var(--b);margin-top:8px;padding-top:8px}
 .fx-tgl{margin-top:10px;width:100%}
+
+/* إدخال مصروف: المبلغ أول حقل وبخط كبير */
+.exp-form .f > label:nth-child(3){order:1;grid-column:1/-1}
+.exp-form .f > label:nth-child(3) input{font-size:26px!important;font-weight:800!important;min-height:58px!important;text-align:center;letter-spacing:.5px}
+.exp-form .f > label:nth-child(2){order:2}
+.exp-form .f > label:nth-child(1){order:3}
+.exp-form .f > label:nth-child(4){order:4}
+.exp-form .f > label:nth-child(5){order:5}
+.exp-form .f > label:nth-child(6){order:6}
+.exp-form .f > label:nth-child(7){order:7}
+.exp-form .f > label:nth-child(8){order:8}
+.exp-form .tools{position:sticky;bottom:0;background:#fff;padding-top:10px;border-top:1px solid var(--b)}
+.exp-form .tools .btn{min-height:48px;font-size:15px}
