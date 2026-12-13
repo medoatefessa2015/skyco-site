@@ -279,7 +279,7 @@
   }
 
   /* ---------- مزامنة: أي موقع جديد ياخد حساب على طول ---------- */
-  var wsOk = false, lastMsg = 0, fallbackT = null, dotEl = null, wdT = null;
+  var wsOk = false, joinOk = false, lastMsg = 0, fallbackT = null, slowT = null, dotEl = null, wdT = null, joinT = null;
   function wsSend(o) { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); } catch (e) { } }
 
   function dot() {
@@ -289,6 +289,8 @@
     dotEl.style.cssText = "position:fixed;bottom:10px;left:10px;z-index:9998;width:10px;height:10px;border-radius:50%;" +
       "background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.18);transition:background .3s,box-shadow .3s";
     dotEl.title = "التحديث المباشر متصل";
+    dotEl.style.cursor = "pointer";
+    dotEl.onclick = function () { toast(wsOk && joinOk ? "التحديث المباشر متصل ✔" : "التحديث المباشر واقف — الشاشة بتتحدّث كل ٢٠ ثانية"); liveRefresh(); };
     document.body.appendChild(dotEl);
     return dotEl;
   }
@@ -300,6 +302,7 @@
     d.title = ok ? "التحديث المباشر متصل" : "التحديث المباشر واقف — بيحاول يتصل، والبيانات بتتحدّث كل ٢٠ ثانية";
     if (ok) { if (fallbackT) { clearInterval(fallbackT); fallbackT = null; } }
     else if (!fallbackT) { fallbackT = setInterval(function () { liveRefresh(); }, 20000); }
+    if (!slowT) slowT = setInterval(function () { liveRefresh(); }, 60000);
   }
 
   function rtStart() {
@@ -323,7 +326,12 @@
     ws.onmessage = function (ev) {
       lastMsg = Date.now();
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
-      if (m.event === "phx_reply" && m.payload && m.payload.status === "ok") { tries = 0; setWs(true); return; }
+      if (m.event === "phx_reply") {
+        if (String(m.topic || "").indexOf("realtime:") === 0) { var _ok = !!(m.payload && m.payload.status === "ok"); joinOk = _ok; if (_ok) tries = 0; setWs(_ok); if (!_ok) { clearTimeout(joinT); joinT = setTimeout(function () { try { ws.close(); } catch (e) { } }, 4000); } }
+        return;
+      }
+      if (m.event === "system" && m.payload && m.payload.extension === "postgres_changes") { joinOk = (m.payload.status === "ok"); setWs(joinOk); return; }
+      if (m.event === "phx_error") { joinOk = false; setWs(false); return; }
       if (m.event === "postgres_changes") {
         var pl = m.payload || {}, dt = pl.data || {};
         if (dt.table === "acc_projects" && dt.type === "INSERT") autoFor(dt.record || pl.record);
@@ -404,7 +412,7 @@
 
 
   /* تحديث حي: أي حركة في أي برنامج تظهر هنا من غير refresh */
-  var liveT = null, liveBusy = false;
+  var liveT = null, liveBusy = false, liveRetry = null;
   function typing() {
     var a = document.activeElement;
     if (!a || !a.matches) return false;
@@ -417,13 +425,14 @@
   function liveRefresh() {
     clearTimeout(liveT);
     liveT = setTimeout(async function () {
-      if (liveBusy || typing()) return;
+      if (liveBusy) return;
+      if (typing()) { if (!window.__liveBlur) { window.__liveBlur = 1; document.addEventListener("blur", function () { setTimeout(function () { if (!typing()) liveRefresh(); }, 400); }, true); } clearTimeout(liveRetry); liveRetry = setTimeout(liveRefresh, 2500); return; }
       liveBusy = true;
       try {
         if (window.__skyReload) await window.__skyReload();
         await loadFees();
         if (isCli()) { await load(); draw(); }
-        else if (window.__skyRender) window.__skyRender();
+        else if (window.__skyRender) window.__skyRender(); else { location.reload(); return; }
         prjCard(); feeColumn(); feeCard();
       } catch (e) { }
       liveBusy = false;
@@ -758,7 +767,7 @@
     if (isCli()) { addLink(); open(); }
     sweep().then(function () { loadFees(); rtStart(); });
     pollT = setInterval(function () { sweep(); }, 20000);
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) sweep(); });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) return; sweep(); try { if (ws && ws.readyState !== 1) rtStart(); } catch (e) { } liveRefresh(); });
   }
   window.__skyClientsDispose = function () {
     try { if (typeof obsView !== "undefined" && obsView) obsView.disconnect(); } catch (e) { }
