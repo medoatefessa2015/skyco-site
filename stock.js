@@ -17,9 +17,9 @@
       if (t) a.innerHTML = "<i>" + t[0] + "</i>" + t[1];
     });
     // شيل عناوين الأقسام الفاضية
-    $$(".navgrp", nav).forEach(function (h) {
+    $$(".gt, .navgrp", nav).forEach(function (h) {
       var n = h.nextElementSibling;
-      if (!n || n.classList.contains("navgrp")) h.remove();
+      if (!n || n.tagName !== "A") h.remove();
     });
     // شيل أي أزرار إضافة بتاعة المحاسبي
     $$("main>header button, main>header a.btn").forEach(function (b) {
