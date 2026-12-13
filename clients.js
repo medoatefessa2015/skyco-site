@@ -561,6 +561,84 @@
     v.insertBefore(el, v.children[1] || v.firstChild);
   }
 
+
+  /* ---------- تقسيم دفعة العميل في طريقة المبلغ الثابت ---------- */
+  async function paySplit(docId, dir) {
+    if (!docId || dir === "out") return;
+    var m = document.getElementById("modal");
+    if (!m || m.hidden || document.getElementById("cl_fee_split")) return;
+    var amtEl = document.getElementById("p_a");
+    if (!amtEl) return;
+    var doc = null;
+    try { var rr = await rest("/rest/v1/acc_docs?select=id,number,project,contact_id,total&id=eq." + docId); doc = rr && rr[0]; } catch (e) { return; }
+    if (!doc || !doc.project) return;
+    var proj = null;
+    for (var i = 0; i < PRJ.length; i++) if (PRJ[i].name === doc.project) proj = PRJ[i];
+    if (!proj || proj.fee_mode !== "fixed") return;
+    if (!Object.keys(FEES).length) { await loadFees(); }
+    var f = FEES[proj.id] || {};
+    var fixed = Number(proj.fee_fixed) || 0;
+    var collected = Number(f.collected) || 0;
+    var remFee = Math.max(0, fixed - collected);
+    var amt = Number(amtEl.value) || 0;
+    var defFee = Math.min(remFee, amt), defSite = Math.max(0, amt - defFee);
+
+    var box = document.createElement("div");
+    box.className = "clsec";
+    box.id = "cl_fee_split";
+    box.innerHTML = '<h4>تقسيم الدفعة — الموقع ده أتعابه مبلغ ثابت</h4>' +
+      '<p class="clmut">الأتعاب المتفق عليها ' + money2(fixed) + ' ج.م · اتحصّل ' + money2(collected) + ' · المتبقي ' + money2(remFee) + ' ج.م</p>' +
+      '<div class="clf"><label>أتعاب الشركة<input id="cl_fee_part" type="number" step="any" min="0" value="' + defFee + '"></label>' +
+      '<label>الباقي للموقع<input id="cl_site_part" type="number" step="any" min="0" value="' + defSite + '"></label></div>' +
+      '<p class="clmut" id="cl_split_msg"></p>';
+    var tools = m.querySelector(".tools");
+    if (tools && tools.parentNode) tools.parentNode.insertBefore(box, tools); else m.appendChild(box);
+
+    var feeEl = document.getElementById("cl_fee_part"), siteEl = document.getElementById("cl_site_part");
+    function syncFrom(src) {
+      var a = Number(amtEl.value) || 0;
+      var v = Math.max(0, Number(src.value) || 0);
+      if (src === feeEl) siteEl.value = Math.max(0, a - v).toFixed(2);
+      else feeEl.value = Math.max(0, a - v).toFixed(2);
+      var msg = document.getElementById("cl_split_msg");
+      var sum = (Number(feeEl.value) || 0) + (Number(siteEl.value) || 0);
+      msg.textContent = Math.abs(sum - a) > 0.01 ? "المجموع لازم يساوي مبلغ الدفعة (" + money2(a) + ")" : "";
+    }
+    feeEl.oninput = function () { syncFrom(feeEl); };
+    siteEl.oninput = function () { syncFrom(siteEl); };
+    amtEl.oninput = function () { feeEl.value = Math.min(remFee, Number(amtEl.value) || 0).toFixed(2); syncFrom(feeEl); };
+
+    var btn = document.getElementById("psv");
+    if (!btn) return;
+    btn.onclick = async function () {
+      var a = Number(amtEl.value) || 0;
+      var err = document.getElementById("perr");
+      if (a <= 0) { if (err) err.textContent = "مبلغ غير صحيح"; return; }
+      var fee = Math.max(0, Number(feeEl.value) || 0), site = Math.max(0, Number(siteEl.value) || 0);
+      if (Math.abs(fee + site - a) > 0.01) { if (err) err.textContent = "المجموع لازم يساوي مبلغ الدفعة"; return; }
+      if (fee > remFee + 0.01 && !confirm("الأتعاب أكتر من المتبقي (" + money2(remFee) + "). نكمل؟")) return;
+      btn.disabled = true;
+      try {
+        await rest("/rest/v1/acc_payments", { method: "POST", body: {
+          doc_id: doc.id, contact_id: doc.contact_id, amount: a,
+          pay_date: document.getElementById("p_d").value,
+          method: document.getElementById("p_m").value,
+          account_id: +document.getElementById("p_ac").value || null,
+          note: document.getElementById("p_n").value,
+          direction: "in", fee_part: fee, site_part: site
+        } });
+        if (window.W && window.W.close) window.W.close();
+        if (window.__skyReload) await window.__skyReload();
+        await loadFees();
+        if (window.__skyRender) window.__skyRender();
+        toast("اتسجلت الدفعة · أتعاب " + money2(fee) + " · للموقع " + money2(site));
+      } catch (e) {
+        if (err) err.textContent = e.message || "فشل الحفظ";
+        btn.disabled = false;
+      }
+    };
+  }
+
   /* ---------- التنقل ---------- */
   async function open() { try { await load(); } catch (e) { } draw(); }
   function isCli() { return (location.hash || "").replace("#", "") === "cli"; }
@@ -592,6 +670,13 @@
     var v0 = document.getElementById("view");
     if (v0) { obsView = new MutationObserver(ensureSoon); obsView.observe(v0, { childList: true }); }
     setTimeout(ensure, 800); setTimeout(ensure, 2000); setTimeout(ensure, 4000);
+    try {
+      var oap = window.W && window.W.addpay;
+      if (oap && !oap.__split) {
+        window.W.addpay = function (id, dir) { var r = oap.apply(window.W, arguments); setTimeout(function () { paySplit(id, dir); }, 80); return r; };
+        window.W.addpay.__split = 1;
+      }
+    } catch (e) { }
     try {
       var op = window.W && window.W.pj;
       if (op && !op.__fee) {
