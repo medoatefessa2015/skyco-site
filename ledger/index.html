@@ -388,16 +388,18 @@ function balTxt(b){b=Math.round(b*100)/100;if(b>0)return{t:'باقي معاك',k
 function sorted(l){return l.slice().sort(function(a,b){return a.edate<b.edate?1:a.edate>b.edate?-1:0})}
 function scopeBar(){
   if(!isAdmin())return '';
-  var h='<div class="chips">';
-  h+='<button data-sc="all"'+(scope==='all'?' class="on"':'')+'>كل الفريق</button>';
+  var h='<div class="chips" id="scbar">';
   MEMBERS.forEach(function(m){
-    h+='<button data-sc="'+esc(m.user_id)+'"'+(scope===m.user_id?' class="on"':'')+'>'+esc(m.full_name||m.username)+(m.user_id===S.uid?' (أنا)':'')+'</button>';
+    h+='<button data-eng="'+esc(m.user_id)+'" style="cursor:pointer">'+esc(m.full_name||m.username)+(m.user_id===S.uid?' (أنا)':'')+'</button>';
   });
   return h+'</div>';
 }
 function bindScope(){
   var c=$('#scbar');if(!c)return;
-  Array.prototype.forEach.call(c.querySelectorAll('button'),function(b){b.onclick=function(){scope=b.dataset.sc;render()}});
+  Array.prototype.forEach.call(c.querySelectorAll('button'),function(b){
+    if(b.dataset.eng){b.onclick=function(ev){ev.stopPropagation();openEng(b.dataset.eng)};return}
+    b.onclick=function(){scope=b.dataset.sc;render()}
+  });
 }
 function rowH(x){
   var fee=feeOf(x),tot=x.amt+fee;
@@ -996,5 +998,5 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.addEventListener("load",watch);
 })();
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a698c6ea8ad83895',t:'MTc5NzIwNDg0MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a698c6ea8ad83895',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
