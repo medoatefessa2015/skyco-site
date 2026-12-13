@@ -14,6 +14,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function tok() { return localStorage.getItem("sky_atok"); }
   function money(v) { return (Number(v) || 0).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " ج.م"; }
+  function ts(v) { var t = Date.parse(String(v || "").replace(/(\.\d{3})\d+/, "$1")); return isNaN(t) ? 0 : t; }
   function un(c) { return String((c && c.login) || "").replace("@clients.skyco.dpdns.org", ""); }
   function toast(m) { var t = document.getElementById("toast"); if (!t) return; t.textContent = m; t.className = "toast on"; setTimeout(function () { t.className = "toast"; }, 2600); }
 
@@ -250,7 +251,7 @@
 
   /* ---------- تجهيز حسابات المواقع القديمة (بموافقته، بزر) ---------- */
   async function backfill() {
-    var old = PRJ.filter(function (p) { return !p.client_user_id && new Date(p.created_at) < new Date(AUTO_SINCE); });
+    var old = PRJ.filter(function (p) { return !p.client_user_id && ts(p.created_at) < ts(AUTO_SINCE); });
     if (!old.length) return toast("مفيش مواقع محتاجة حساب");
     if (!confirm("هيتعمل حساب عميل لـ " + old.length + " موقع. تقدر توقف أي حساب بعد كده. نكمل؟")) return;
     var done = 0, fail = 0;
@@ -281,7 +282,7 @@
   }
   async function autoFor(rec) {
     if (!rec || rec.client_user_id || busy) return;
-    if (new Date(rec.created_at || 0) < new Date(AUTO_SINCE)) return;
+    if (ts(rec.created_at) < ts(AUTO_SINCE)) return;
     busy = true;
     try {
       await createFor({ id: rec.id, name: rec.name }, false);
@@ -294,7 +295,7 @@
     if (!tok()) return;
     try {
       await load();
-      var fresh = PRJ.filter(function (p) { return !p.client_user_id && new Date(p.created_at) >= new Date(AUTO_SINCE); });
+      var fresh = PRJ.filter(function (p) { return !p.client_user_id && ts(p.created_at) >= ts(AUTO_SINCE); });
       for (var i = 0; i < fresh.length; i++) { try { await createFor(fresh[i], true); } catch (e) { } }
       await load();
       if (isCli()) draw();
