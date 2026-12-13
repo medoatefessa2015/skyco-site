@@ -132,6 +132,10 @@
       '<label class="cllbl">نسبة التقدم: <b id="cl_pv">' + g + '</b>%<input id="cl_prog" type="range" min="0" max="100" step="5" value="' + g + '"></label>' +
       '<label class="cllbl">ملاحظات للعميل<textarea id="cl_notes" rows="2">' + esc(c.notes) + '</textarea></label>' +
       '<div class="clacts"><button class="btn" id="cl_sv">حفظ</button></div><div id="cl_m2" class="clok"></div></div>' +
+      '<div class="clsec"><h4>المستندات اللي العميل بيشوفها</h4><div id="cl_docs">' + docsList(c) + '</div>' +
+      '<div class="clacts"><button class="ghost" id="cl_up">+ رفع مستند</button></div>' +
+      '<input type="file" id="cl_file" multiple style="display:none">' +
+      '<div id="cl_dm" class="clok"></div></div>' +
       '<div class="clsec"><h4>الحساب</h4><div class="clacts">' +
       '<button class="ghost" id="cl_act">' + (c.active ? "إيقاف الحساب" : "تفعيل الحساب") + '</button>' +
       '<a class="ghost cllnk" href="https://skyco.dpdns.org/client.html" target="_blank" rel="noopener">فتح صفحة العميل</a></div></div>';
@@ -227,6 +231,16 @@
         await load(); msg("cl_m2", "اتحفظ ✔", 0); redrawList();
       } catch (e) { msg("cl_m2", e.message, 1); }
       s2.disabled = false;
+    };
+    var up = document.getElementById("cl_up");
+    if (up) up.onclick = function () { var f = document.getElementById("cl_file"); if (f) f.click(); };
+    var fi = document.getElementById("cl_file");
+    if (fi) fi.onchange = function () {
+      var c = cli(sel().client_user_id);
+      if (!c || !this.files || !this.files.length) return;
+      var files = [].slice.call(this.files);
+      this.value = "";
+      uploadDocs(files, c);
     };
     var ac = document.getElementById("cl_act");
     if (ac) ac.onclick = async function () {
@@ -352,6 +366,45 @@
     if (f.mode === "pct") return '<span class="clb on">إشراف ' + money2(f.pct) + '%</span><br><small>مستحق ' + money2(f.accrued) + '</small>';
     var left = Math.max(0, (Number(f.fixed) || 0) - (Number(f.collected) || 0));
     return '<span class="clb on">ثابت ' + money2(f.fixed) + '</span><br><small>محصّل ' + money2(f.collected) + ' · باقي ' + money2(left) + '</small>';
+  }
+
+
+  function docsList(c) {
+    var dl = Array.isArray(c.docs) ? c.docs : [];
+    if (!dl.length) return '<p class="clmut">لسه مفيش مستندات. ارفع عقد أو مخطط أو أي ورقة، والعميل هيشوفها في بوابته.</p>';
+    return dl.map(function (x) {
+      var label = esc((x && x.t) || "مستند");
+      var kind = x && x.p ? "ملف" : (x && x.u ? "رابط" : "");
+      return '<div class="clrow2"><span>📄 ' + label + '</span><small>' + kind + '</small></div>';
+    }).join("");
+  }
+
+  async function uploadDocs(files, c) {
+    var dm = document.getElementById("cl_dm");
+    var dl = Array.isArray(c.docs) ? c.docs.slice() : [];
+    var done = 0, fail = 0;
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      var safe = String(f.name || "file").replace(/[^\w.\-]+/g, "_").slice(-80);
+      var path = c.user_id + "/" + Date.now() + "-" + safe;
+      try {
+        var r = await fetch(SB + "/storage/v1/object/client-docs/" + path, {
+          method: "POST",
+          headers: { apikey: KEY, Authorization: "Bearer " + tok(), "x-upsert": "true", "Content-Type": f.type || "application/octet-stream" },
+          body: f
+        });
+        if (!r.ok) throw new Error("فشل الرفع (" + r.status + ")");
+        dl.push({ t: f.name, p: path });
+        done++;
+      } catch (e) { fail++; }
+      if (dm) dm.textContent = "اترفع " + done + " من " + files.length + (fail ? " · فشل " + fail : "");
+    }
+    await rest("/rest/v1/client_info?user_id=eq." + c.user_id, { method: "PATCH", body: { docs: dl, updated_at: new Date().toISOString() } });
+    await load();
+    var p2 = sel(), c2 = p2 && p2.client_user_id ? cli(p2.client_user_id) : null;
+    var box = document.getElementById("cl_docs");
+    if (box && c2) box.innerHTML = docsList(c2);
+    if (dm) dm.textContent = done ? ("اترفع " + done + " مستند ✔" + (fail ? " · فشل " + fail : "")) : ("فشل الرفع");
   }
 
   function feeBlock() {
