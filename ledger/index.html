@@ -213,6 +213,8 @@ var DOM='@ledger.skyco.dpdns.org';
 var SS='custody_sess_v2',TK='custody_theme';
 var S=null,ME=null,MEMBERS=[],E=[],page='home',engId=null,addHolder=null,inEng=false,ef={t:'',m:''},scope='all',addType='e',edit=null,filt={q:'',t:'',m:''};
 var ICON={c:'⬇️',e:'⬆️',r:'↩️'},LBL={c:'عهدة مستلمة',e:'مصروف',r:'رديت فلوس'};
+var CATS=['فاتورة','دفعة مقاول','عمالة','مشتريات بدون فاتورة'];
+var C=[];
 
 function $(s,r){return (r||document).querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -300,7 +302,7 @@ function rtStart(){
   try{ws=new WebSocket('wss://yyqrlkuvaqlstybqlzgd.supabase.co/realtime/v1/websocket?apikey='+encodeURIComponent(KEY)+'&vsn=1.0.0')}catch(e){rtPollStart();return}
   RT.ws=ws;
   ws.onopen=function(){
-    rtSend({topic:'realtime:custody_site_feed',event:'phx_join',payload:{config:{broadcast:{self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'custody_site_feed'},{event:'*',schema:'public',table:'custody_entries'}]},access_token:S.at},ref:String(++RT.ref)});
+    rtSend({topic:'realtime:custody_site_feed',event:'phx_join',payload:{config:{broadcast:{self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'custody_site_feed'},{event:'*',schema:'public',table:'custody_entries'},{event:'*',schema:'public',table:'custody_contracts'}]},access_token:S.at},ref:String(++RT.ref)});
     clearInterval(RT.hb);
     RT.hb=setInterval(function(){rtSend({topic:'phoenix',event:'phx_heartbeat',payload:{},ref:String(++RT.ref)})},25000);
   };
@@ -309,7 +311,7 @@ function rtStart(){
     if(m.event==='phx_reply'&&m.payload&&m.payload.status==='ok'){RT.tries=0;rtPollStop();return}
     if(m.event==='postgres_changes'||(m.event==='phx_reply'&&m.payload&&m.payload.response&&m.payload.response.postgres_changes)){
       var tb=m.payload&&m.payload.data&&m.payload.data.table;
-      if(tb==='custody_entries'){rtEntries();}else{rtPull();}
+      if(tb==='custody_entries'||tb==='custody_contracts'){rtEntries();}else{rtPull();}
       return}
     if(m.event==='system'&&m.payload&&m.payload.status==='error'){rtPollStart()}
   };
@@ -339,10 +341,11 @@ async function signIn(un,pw){
 async function loadAll(){
   if(isAdmin())MEMBERS=await api('/rest/v1/custody_members?select=user_id,email,username,full_name,role,active&order=created_at.asc')||[];
   else MEMBERS=[ME];
-  E=await api('/rest/v1/custody_entries?select=id,holder_id,created_by,type,amt,fee,pm,edate,src,cat,site,note,acc_voided,acc_void_reason&order=edate.desc,created_at.desc&limit=20000')||[];
+  E=await api('/rest/v1/custody_entries?select=id,holder_id,created_by,type,amt,fee,pm,edate,src,cat,site,note,contractor,acc_voided,acc_void_reason&order=edate.desc,created_at.desc&limit=20000')||[];
   E.forEach(function(x){x.amt=+x.amt||0;x.fee=+x.fee||0});
   try{var st=await rpc('custody_sites')||[];SITES=(st||[]).map(function(r){return r&&r.name}).filter(Boolean)}catch(e){SITES=[]}
   try{var iv=await api('/rest/v1/custody_invoices?select=entry_id,path&limit=20000')||[];INVBY={};iv.forEach(function(i){if(i&&i.entry_id)INVBY[i.entry_id]=i.path})}catch(e){INVBY={}}
+  try{C=await api('/rest/v1/custody_contracts?select=id,site,contractor,amt,cdate,note&order=cdate.desc,id.desc&limit=5000')||[]}catch(e){C=[]}
 }
 async function boot(){
   var rows=await api('/rest/v1/custody_members?select=user_id,email,username,full_name,role,active&user_id=eq.'+S.uid);
@@ -372,6 +375,7 @@ function logout(){
 }
 function renderNav(){
   var items=[['home','🏠','الرئيسية'],['add','➕','إضافة'],['log','📋','السجل'],['rep','📊','تقارير']];
+  items.push(['con','📝','اتفاقيات المقاولين']);
   if(isAdmin())items.push(['team','👷','المهندسين']);
   items.push(['set','⚙️','إعدادات']);
   $('#nav').innerHTML=items.map(function(i){return '<button data-p="'+i[0]+'"'+((page===i[0]||(page==='eng'&&i[0]==='team'))?' class="on"':'')+'><i>'+i[1]+'</i>'+i[2]+'</button>'}).join('');
@@ -465,7 +469,11 @@ function addP(){
   h+='<label>التاريخ</label><input id="f_date" type="date" value="'+esc(String(d.edate).slice(0,10))+'">';
   h+='<label>'+(addType==='c'?'استلمتها من مين':addType==='r'?'رديتها لمين':'من أي عهدة (اختياري)')+'</label><input id="f_src" list="dl_src" value="'+esc(d.src)+'" placeholder="'+(addType==='e'?'سيبه فاضي لو مش مهم':'اسم المهندس أو الشخص')+'">'+dl('dl_src',uniq(E,'src'));
   if(addType==='e'){
-    h+='<label>نوع المصروف</label><input id="f_cat" list="dl_cat" value="'+esc(d.cat)+'" placeholder="مواد، عمالة، نقل...">'+dl('dl_cat',uniq(E,'cat'));
+    var curCat=d.cat||'';
+    var catOpts=CATS.map(function(c){return '<option value="'+esc(c)+'"'+(curCat===c?' selected':'')+'>'+esc(c)+'</option>'}).join('');
+    if(curCat&&CATS.indexOf(curCat)<0)catOpts='<option value="'+esc(curCat)+'" selected>'+esc(curCat)+'</option>'+catOpts;
+    h+='<label>نوع المصروف</label><select id="f_cat">'+catOpts+'</select>';
+    h+='<div id="cbox"'+(curCat==='دفعة مقاول'?'':' hidden')+'><label>المقاول</label><select id="f_contractor">'+conOpts(d.contractor||'')+'</select><div class="mut" id="cpay" style="margin-top:6px"></div></div>';
     h+='<label>الموقع أو المشروع</label><select id="f_site">'+siteOpts(d.site)+'</select>';
   }
   h+='<label>ملاحظة (اختياري)</label><input id="f_note" value="'+esc(d.note)+'" placeholder="'+(addType==='e'?'اشتريت إيه ولمين':'')+'">';
@@ -513,10 +521,13 @@ async function saveItem(){
   var fee=(addType==='e'&&PM==='tr')?instaFee(amt):0;
   var o={holder_id:holder,created_by:S.uid,type:addType,amt:Math.round(amt*100)/100,edate:date,src:src,pm:(addType==='e'&&PM==='tr'?'tr':'cash'),fee:fee,
     cat:addType==='e'?($('#f_cat').value||'').trim():'',
+    contractor:addType==='e'?((($('#f_contractor')||{}).value||'').trim()):'',
     site:addType==='e'?($('#f_site').value||'').trim():'',
     note:($('#f_note').value||'').trim()};
   var btn=$('#saveBtn');if(btn){btn.disabled=true;btn.textContent='بيتحفظ...'}
   if(INVPICK&&!o.site){if(btn){btn.disabled=false;btn.textContent='حفظ'}alert('اختار الموقع الأول عشان الفاتورة تنزل في حسابه');return}
+  if(o.cat==='فاتورة'&&!INVPICK&&!(edit&&INVBY[edit])){if(btn){btn.disabled=false;btn.textContent='حفظ'}alert('نوع «فاتورة» لازم معاه صورة الفاتورة. صوّرها أو اختارها من المعرض الأول.');return}
+  if(o.cat==='دفعة مقاول'&&!o.contractor){if(btn){btn.disabled=false;btn.textContent='حفظ'}alert('اختار المقاول اللي الدفعة ليه.');return}
   try{
     var id=edit;
     if(edit){
@@ -737,6 +748,9 @@ function bind(){
     if($('#f_cat'))$('#f_cat').value=keep.cat;if($('#f_site'))$('#f_site').value=keep.site;};
   var pms=$('#pmseg');if(pms)pms.onclick=function(e){var b=e.target.closest?e.target.closest('button[data-p]'):null;if(!b)return;PM=b.dataset.p;Array.prototype.forEach.call(pms.querySelectorAll('button'),function(x){x.className=(x===b?'on':'')});renderFee()};
   var fa=$('#f_amt');if(fa)fa.oninput=function(){renderFee()};
+  var fcat=$('#f_cat');if(fcat)fcat.onchange=function(){var b=$('#cbox');if(b)b.hidden=(fcat.value!=='دفعة مقاول');conPay()};
+  var fcon=$('#f_contractor');if(fcon)fcon.onchange=conPay;
+  var fsite=$('#f_site');if(fsite)fsite.onchange=conPay;
   if($('#feeBox'))renderFee();
   Array.prototype.forEach.call(document.querySelectorAll('[data-inv]'),function(b){b.onclick=function(e){e.stopPropagation();showInv(b.dataset.inv)}});
   var bc=$('#invCam');if(bc)bc.onclick=function(){var f=$('#f_inv_cam');if(f)f.click()};
@@ -829,6 +843,8 @@ function bind(){
       if(m.indexOf('has_entries')>-1)alert('المهندس ده عنده حركات مسجلة. امسح حركاته الأول من تاب السجل، وبعدين احذفه.');
       else if(m.indexOf('admin_protected')>-1)alert('مش هينفع تحذف حساب أدمن.');
       else alert('مش اتحذف: '+m)}}});
+  var ks=$('#k_save');if(ks)ks.onclick=conSave;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-condel]'),function(b){b.onclick=function(){conDel(b.dataset.condel)}});
   var efh=$('#engFilter');if(efh)efh.onchange=function(){scope=efh.value;render()};
   var ech=$('#engClear');if(ech)ech.onclick=function(){scope='all';render()};
   Array.prototype.forEach.call(document.querySelectorAll('[data-act]'),function(b){b.onclick=async function(){
@@ -836,9 +852,67 @@ function bind(){
     if(!confirm(on?'توقف دخول المهندس ده؟ بياناته هتفضل محفوظة.':'ترجّع دخول المهندس ده؟'))return;
     try{await rpc('custody_set_active',{p_user_id:id,p_active:!on});await loadAll();toast(on?'اتوقف':'اتفعّل');render()}catch(e){alert('فشل: '+e.message)}}});
 }
+function conNames(){var m={};C.forEach(function(k){if(k.contractor)m[k.contractor]=1});E.forEach(function(x){if(x.contractor)m[x.contractor]=1});return Object.keys(m)}
+function conOpts(sel){
+  var names=conNames(),h='<option value="">اختار المقاول</option>';
+  names.forEach(function(n){h+='<option value="'+esc(n)+'"'+(sel===n?' selected':'')+'>'+esc(n)+'</option>'});
+  if(sel&&names.indexOf(sel)<0)h+='<option value="'+esc(sel)+'" selected>'+esc(sel)+'</option>';
+  return h;
+}
+function conAgree(site,name){for(var i=0;i<C.length;i++){if(C[i].site===site&&C[i].contractor===name)return C[i]}return null}
+function paidTo(site,name){var t=0;E.forEach(function(x){if(x.type==='e'&&x.site===site&&x.contractor===name&&!x.acc_voided)t+=x.amt+(+x.fee||0)});return t}
+function conPay(){
+  var box=$('#cpay');if(!box)return;
+  var site=($('#f_site')||{}).value||'',name=($('#f_contractor')||{}).value||'';
+  if(!name){box.textContent='';return}
+  var a=conAgree(site,name);
+  box.textContent=a?('اتفاقية: '+fm(a.amt)+' ج.م · مدفوع له '+fm(paidTo(site,name))+' ج.م'):'مفيش اتفاقية مسجلة للمقاول ده على الموقع ده. المبلغ هيتحسب مصروف عادي.';
+}
+function conP(){
+  var h='';
+  h+='<div class="card"><h2>اتفاقية مقاول جديدة</h2>';
+  h+='<label>الموقع أو المشروع</label><select id="k_site">'+siteOpts('')+'</select>';
+  h+='<label>اسم المقاول</label><input id="k_name" list="dl_con" placeholder="اسم المقاول">'+dl('dl_con',conNames());
+  h+='<label>قيمة الاتفاقية (جنيه)</label><input id="k_amt" type="number" inputmode="decimal" step="any" min="0" placeholder="0">';
+  h+='<label>تاريخ الاتفاقية</label><input id="k_date" type="date" value="'+today()+'">';
+  h+='<label>ملاحظة (اختياري)</label><input id="k_note" placeholder="بنود أو مراحل أو ملاحظات">';
+  h+='<button class="btn" id="k_save">حفظ الاتفاقية</button>';
+  h+='<div class="mut" style="margin-top:8px">الاتفاقية بتظهر في صفحة الموقع جوه البرنامج المحاسبي، ومش بتتحسب مصروف. المصروف بيتحسب بس لما تضيف «دفعة مقاول» في المصروفات.</div></div>';
+  h+='<div class="card" style="margin-top:12px"><h2>الاتفاقيات ('+C.length+')</h2>';
+  if(!C.length){h+='<div class="empty">مفيش اتفاقيات مسجلة لسه.</div>'}
+  else{
+    var bySite={};C.forEach(function(k){var s=k.site||'غير محدد';(bySite[s]=bySite[s]||[]).push(k)});
+    Object.keys(bySite).forEach(function(s){
+      h+='<div class="mut" style="margin:10px 0 2px;font-weight:700">'+esc(s)+'</div>';
+      bySite[s].forEach(function(k){
+        var paid=paidTo(k.site,k.contractor);
+        h+='<div class="tt row"><span>'+esc(k.contractor)+(k.note?' <span class="mut">· '+esc(k.note)+'</span>':'')+'<br><span class="mut">'+dstr(k.cdate)+' · مدفوع '+fm(paid)+' من '+fm(k.amt)+'</span></span><b style="direction:ltr">'+fm(k.amt)+'</b></div>';
+        h+='<div class="acts" style="margin:0 0 10px"><button class="del" data-condel="'+esc(k.id)+'">حذف</button></div>';
+      });
+    });
+  }
+  return h+'</div>';
+}
+async function conSave(){
+  var site=($('#k_site')||{}).value||'',name=(($('#k_name')||{}).value||'').trim(),amt=parseFloat(($('#k_amt')||{}).value),dt=($('#k_date')||{}).value,note=(($('#k_note')||{}).value||'').trim();
+  if(!site){alert('اختار الموقع');return}
+  if(!name){alert('اكتب اسم المقاول');return}
+  if(!(amt>0)){alert('اكتب قيمة الاتفاقية');return}
+  if(!dt){alert('اختار التاريخ');return}
+  var b=$('#k_save');if(b){b.disabled=true;b.textContent='بيتحفظ...'}
+  try{
+    await api('/rest/v1/custody_contracts',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify({site:site,contractor:name,amt:amt,cdate:dt,note:note})});
+    await loadAll();toast('الاتفاقية اتحفظت ✔');render();
+  }catch(e){if(b){b.disabled=false;b.textContent='حفظ الاتفاقية'}alert('مش اتحفظت: '+e.message)}
+}
+async function conDel(id){
+  if(!confirm('تحذف الاتفاقية دي؟ الحركات اللي اتدفعت للمقاول مش هتتأثر.'))return;
+  try{await api('/rest/v1/custody_contracts?id=eq.'+encodeURIComponent(id),{method:'DELETE'});await loadAll();toast('اتحذفت');render()}
+  catch(e){alert('مش اتحذفت: '+e.message)}
+}
 function render(){
   if(!isAdmin()&&(page==='team'||page==='eng'))page='home';
-  var map={home:home,add:addP,log:logP,rep:repP,team:teamP,eng:engP,set:setP};
+  var map={home:home,add:addP,log:logP,rep:repP,team:teamP,eng:engP,set:setP,con:conP};
   $('#app').innerHTML=(map[page]||home)();
   renderNav();bindScope();bind();window.scrollTo(0,0);
 }
@@ -1004,5 +1078,5 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.addEventListener("load",watch);
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a698c6ea8ad83895',t:'MTc5NzIwNDg0MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a698c6ea8ad83895',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a698cac21d62c987',t:'MTc5NzIwNDk5Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a698cac21d62c987',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a698cc622b0ec987',t:'MTc5NzIwNTA2NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a698cc622b0ec987',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a698c6ea8ad83895',t:'MTc5NzIwNDg0MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a698c6ea8ad83895',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a698cac21d62c987',t:'MTc5NzIwNDk5Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a698cac21d62c987',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a698cc622b0ec987',t:'MTc5NzIwNTA2NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a698cc622b0ec987',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a698d7a04d43e5ff',t:'MTc5NzIwNTUyNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a698d7a04d43e5ff',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
