@@ -128,7 +128,7 @@
 
   function stockRedirect() {
     var k = (location.hash || '').replace(/^#/, '');
-    if (STOCK_KEYS.indexOf(k) > -1) location.replace(STOCK_URL + '#' + k);
+    if (STOCK_KEYS.indexOf(k) > -1) location.href = STOCK_URL;
   }
 
   function quickStrip() {

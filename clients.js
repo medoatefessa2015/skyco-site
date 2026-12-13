@@ -1,0 +1,331 @@
+/* حسابات العملاء — شاشة جوه البرنامج المحاسبي، مربوطة بالمواقع نفسها.
+   كل موقع ليه حساب عميل واحد بس. الإنشاء والتغيير بيمر على خدمة client-admin
+   اللي بتشتغل بمفتاح الخدمة جوه السيرفر، فمفيش أي مفتاح سري هنا. */
+(function () {
+  'use strict';
+  var SB = "https://yyqrlkuvaqlstybqlzgd.supabase.co";
+  var KEY = "sb_publishable_tE9LHc0TBZHUW70kwH2wzw_S3pTbi40";
+  var AUTO_SINCE = "2026-12-13T21:50:00Z";     /* المواقع اللي اتضافت بعد الوقت ده بتاخد حساب تلقائي */
+  var CL = [], PRJ = [], SEL = 0, NEW = false, Q = "", F = "all";
+  var ws = null, wsRef = 0, hb = null, tries = 0, busy = false, started = false;
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function tok() { return localStorage.getItem("sky_atok"); }
+  function money(v) { return (Number(v) || 0).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " ج.م"; }
+  function un(c) { return String((c && c.login) || "").replace("@clients.skyco.dpdns.org", ""); }
+  function toast(m) { var t = document.getElementById("toast"); if (!t) return; t.textContent = m; t.className = "toast on"; setTimeout(function () { t.className = "toast"; }, 2600); }
+
+  function hdr() { return { apikey: KEY, Authorization: "Bearer " + tok(), "Content-Type": "application/json", Prefer: "return=representation" }; }
+  async function rest(path, opt) {
+    opt = opt || {};
+    var r = await fetch(SB + path, { method: opt.method || "GET", headers: hdr(), body: opt.body ? JSON.stringify(opt.body) : undefined });
+    var j = null; try { j = await r.json(); } catch (e) { j = null; }
+    if (!r.ok) throw new Error((j && (j.message || j.msg || j.error)) || ("خطأ " + r.status));
+    return j;
+  }
+  async function cadmin(body) {
+    var r = await fetch(SB + "/functions/v1/client-admin", { method: "POST", headers: hdr(), body: JSON.stringify(body) });
+    var d = {}; try { d = await r.json(); } catch (e) { d = {}; }
+    if (!r.ok && !d.error) d.error = "فشل الطلب (" + r.status + ")";
+    return d;
+  }
+
+  /* ---------- البيانات ---------- */
+  async function load() {
+    var a = await rest("/rest/v1/acc_projects?select=id,name,status,client_user_id,created_at&order=id.desc");
+    var b = await rest("/rest/v1/client_info?select=*&order=created_at.desc");
+    PRJ = Array.isArray(a) ? a : [];
+    CL = Array.isArray(b) ? b : [];
+  }
+  function cli(uid) { for (var i = 0; i < CL.length; i++) if (CL[i].user_id === uid) return CL[i]; return null; }
+  function projOf(uid) { for (var i = 0; i < PRJ.length; i++) if (PRJ[i].client_user_id === uid) return PRJ[i]; return null; }
+  function sel() { for (var i = 0; i < PRJ.length; i++) if (PRJ[i].id === SEL) return PRJ[i]; return null; }
+
+  /* ---------- إنشاء حساب لموقع ---------- */
+  async function createFor(p, quiet) {
+    if (!p || p.client_user_id) return null;
+    var login = "site" + p.id;
+    var d = await cadmin({ action: "create", login: login, name: p.name, phone: "", project: p.name });
+    if (!d.ok || !d.user_id) throw new Error(d.error || "فشل إنشاء الحساب");
+    await rest("/rest/v1/acc_projects?id=eq." + p.id, { method: "PATCH", body: { client_user_id: d.user_id } });
+    if (!quiet) toast("اتعمل حساب للعميل: " + login);
+    return d;
+  }
+
+  /* ---------- الرسم ---------- */
+  function shell() {
+    var st = { all: PRJ.length, on: 0, off: 0, none: 0 };
+    PRJ.forEach(function (p) {
+      if (!p.client_user_id) { st.none++; return; }
+      var c = cli(p.client_user_id);
+      if (c && c.active) st.on++; else st.off++;
+    });
+    var h = '<div class="clh"><div class="clk"><b>' + st.all + '</b><span>المواقع</span></div>' +
+      '<div class="clk"><b>' + st.on + '</b><span>حساب نشط</span></div>' +
+      '<div class="clk"><b>' + st.none + '</b><span>بدون حساب</span></div>' +
+      '<div class="clk"><b>' + st.off + '</b><span>موقوف</span></div></div>' +
+      '<div class="clbar"><input id="cl_q" type="search" placeholder="ابحث باسم الموقع أو اسم الدخول" value="' + esc(Q) + '">' +
+      '<button class="ghost" id="cl_back">تجهيز حسابات المواقع القديمة</button></div>' +
+      '<div class="cllist" id="cl_l"></div>' +
+      '<div id="cl_d" class="cld"></div>';
+    return h;
+  }
+
+  function listHtml() {
+    var q = Q.trim().toLowerCase();
+    var rows = PRJ.filter(function (p) {
+      var c = p.client_user_id ? cli(p.client_user_id) : null;
+      if (F === "on" && !(c && c.active)) return false;
+      if (F === "off" && !(c && !c.active)) return false;
+      if (F === "none" && c) return false;
+      if (!q) return true;
+      return (p.name + " " + (c ? un(c) : "") + " " + (c ? (c.phone || "") : "")).toLowerCase().indexOf(q) >= 0;
+    });
+    if (!rows.length) return '<div class="clnone">مفيش نتايج</div>';
+    return rows.map(function (p) {
+      var c = p.client_user_id ? cli(p.client_user_id) : null;
+      var g = c ? Math.max(0, Math.min(100, +c.progress || 0)) : 0;
+      var badge = !c ? '<span class="clb none">بدون حساب</span>' : (c.active ? '<span class="clb on">نشط</span>' : '<span class="clb off">موقوف</span>');
+      return '<button class="clrow' + (p.id === SEL ? ' sel' : '') + '" data-id="' + p.id + '">' +
+        '<div class="clav">' + esc((p.name || "?").trim().charAt(0)) + '</div>' +
+        '<div class="clin"><b>' + esc(p.name) + '</b><small>' + (c ? '<bdi dir="ltr">' + esc(un(c)) + '</bdi>' : 'لسه مفيش حساب عميل') + '</small>' +
+        (c ? '<div class="clbar2"><i style="width:' + g + '%"></i></div>' : '') + '</div>' +
+        '<div class="clend">' + badge + (c ? '<small>' + g + '%</small>' : '') + '</div></button>';
+    }).join("");
+  }
+
+  function detailHtml() {
+    var p = sel();
+    if (NEW || !p) {
+      var free = PRJ.filter(function (x) { return !x.client_user_id; });
+      return '<div class="cldhead"><b>حساب جديد</b></div>' +
+        '<p class="clmut">اختار الموقع، وهيتعمل له حساب عميل باسم الموقع على طول.</p>' +
+        (free.length ? '<div class="clf"><label>الموقع<select id="cl_newp">' + free.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + '</option>'; }).join("") + '</select></label>' +
+          '<label>اسم الدخول<input id="cl_newu" dir="ltr" value="site' + free[0].id + '"></label></div>' +
+          '<div class="clacts"><button class="btn" id="cl_do">إنشاء الحساب</button></div><div id="cl_msg" class="clerr"></div>'
+          : '<div class="clnone">كل المواقع عندها حسابات خلاص</div>');
+    }
+    var c = p.client_user_id ? cli(p.client_user_id) : null;
+    if (!c) {
+      return '<div class="cldhead"><b>' + esc(p.name) + '</b></div>' +
+        '<p class="clmut">الموقع ده لسه مفيش له حساب عميل.</p>' +
+        '<div class="clacts"><button class="btn" id="cl_mk">إنشاء حساب للعميل</button></div><div id="cl_msg" class="clerr"></div>';
+    }
+    var g = Math.max(0, Math.min(100, +c.progress || 0));
+    return '<div class="cldhead"><div><b>' + esc(c.name || p.name) + '</b><br><small>اسم الدخول: <bdi dir="ltr">' + esc(un(c)) + '</bdi></small></div>' +
+      (c.active ? '<span class="clb on">نشط</span>' : '<span class="clb off">موقوف</span>') + '</div>' +
+      '<div class="clsec"><h4>كلمة المرور</h4>' +
+      '<div class="clacts"><button class="ghost" id="cl_rev">إظهار كلمة المرور</button>' +
+      '<button class="ghost" id="cl_gen">كلمة مرور جديدة</button></div>' +
+      '<div class="clf" style="margin-top:8px"><label>أو حدّد كلمة مرور بنفسك<input id="cl_set" type="text" dir="ltr" placeholder="8 أحرف على الأقل" autocomplete="off"></label></div>' +
+      '<div class="clacts"><button class="ghost" id="cl_save">تعيين كلمة المرور دي</button></div>' +
+      '<div id="cl_pw" class="clpw"></div></div>' +
+      '<div class="clsec"><h4>البيانات</h4><div class="clf">' +
+      '<label>الاسم<input id="cl_name" value="' + esc(c.name) + '"></label>' +
+      '<label>الموبايل<input id="cl_phone" dir="ltr" value="' + esc(c.phone) + '"></label></div></div>' +
+      '<div class="clsec"><h4>اللي العميل بيشوفه</h4><div class="clf">' +
+      '<label>المرحلة (نص)<input id="cl_stage" value="' + esc(c.stage) + '"></label>' +
+      '<label>خطة المشروع<select id="cl_no">' + ["لسه مبدأناش", "خلصنا الاستلام والمعاينة", "خلصنا التصميم والاعتماد", "خلصنا التنفيذ", "خلصنا التشطيبات النهائية", "تم التسليم"].map(function (o, k) { return '<option value="' + k + '"' + ((+c.stage_no || 0) === k ? " selected" : "") + '>' + k + ' · ' + o + '</option>'; }).join("") + '</select></label></div>' +
+      '<label class="cllbl">نسبة التقدم: <b id="cl_pv">' + g + '</b>%<input id="cl_prog" type="range" min="0" max="100" step="5" value="' + g + '"></label>' +
+      '<label class="cllbl">ملاحظات للعميل<textarea id="cl_notes" rows="2">' + esc(c.notes) + '</textarea></label>' +
+      '<div class="clacts"><button class="btn" id="cl_sv">حفظ</button></div><div id="cl_m2" class="clok"></div></div>' +
+      '<div class="clsec"><h4>الحساب</h4><div class="clacts">' +
+      '<button class="ghost" id="cl_act">' + (c.active ? "إيقاف الحساب" : "تفعيل الحساب") + '</button>' +
+      '<a class="ghost cllnk" href="https://skyco.dpdns.org/client.html" target="_blank" rel="noopener">فتح صفحة العميل</a></div></div>';
+  }
+
+  function draw() {
+    var v = document.getElementById("view");
+    if (!v) return;
+    v.innerHTML = '<div class="clwrap">' + shell() + '</div>';
+    var l = document.getElementById("cl_l"); if (l) l.innerHTML = listHtml();
+    var d = document.getElementById("cl_d"); if (d) d.innerHTML = detailHtml();
+    bind();
+  }
+  function redrawList() { var l = document.getElementById("cl_l"); if (l) l.innerHTML = listHtml(); }
+
+  function bind() {
+    var q = document.getElementById("cl_q");
+    if (q) q.oninput = function () { Q = this.value; redrawList(); };
+    var b = document.getElementById("cl_back");
+    if (b) b.onclick = backfill;
+    $$(".clrow").forEach(function (r) { r.onclick = function () { SEL = +r.dataset.id; NEW = false; redrawList(); var d = document.getElementById("cl_d"); if (d) { d.innerHTML = detailHtml(); bind(); } }; });
+    var doNew = document.getElementById("cl_do");
+    if (doNew) doNew.onclick = async function () {
+      var sel1 = +document.getElementById("cl_newp").value, login = (document.getElementById("cl_newu").value || "").trim();
+      var p = PRJ.filter(function (x) { return x.id === sel1; })[0];
+      if (!p) return;
+      doNew.disabled = true;
+      try {
+        var d = await cadmin({ action: "create", login: login || ("site" + p.id), name: p.name, phone: "", project: p.name });
+        if (!d.ok) throw new Error(d.error || "فشل");
+        await rest("/rest/v1/acc_projects?id=eq." + p.id, { method: "PATCH", body: { client_user_id: d.user_id } });
+        await load(); SEL = p.id; NEW = false; draw();
+        pw("اتعمل الحساب. اسم الدخول: " + login, d.password);
+      } catch (e) { msg("cl_msg", e.message, 1); doNew.disabled = false; }
+    };
+    var mk = document.getElementById("cl_mk");
+    if (mk) mk.onclick = async function () {
+      var p = sel(); if (!p) return;
+      mk.disabled = true;
+      try { var d = await createFor(p, true); await load(); draw(); pw("اتعمل الحساب", d && d.password); }
+      catch (e) { msg("cl_msg", e.message, 1); mk.disabled = false; }
+    };
+    var rev = document.getElementById("cl_rev");
+    if (rev) rev.onclick = async function () {
+      var c = cli(sel().client_user_id); if (!c) return;
+      rev.disabled = true;
+      var d = await cadmin({ action: "reveal", user_id: c.user_id });
+      rev.disabled = false;
+      if (!d.ok) return msg("cl_pw", d.error || "فشل", 1);
+      if (!d.password) return msg("cl_pw", d.reason === "changed" ? "العميل غيّر كلمة مروره بنفسه، فالمحفوظة مبقتش صح. اعمل كلمة جديدة." : "الكلمة دي اتعملت قبل تفعيل الحفظ. اعمل كلمة جديدة.", 0);
+      pw("كلمة المرور الحالية", d.password);
+    };
+    var gen = document.getElementById("cl_gen");
+    if (gen) gen.onclick = async function () {
+      var c = cli(sel().client_user_id); if (!c) return;
+      if (!confirm("توليد كلمة مرور جديدة؟ الكلمة القديمة هتتوقف.")) return;
+      gen.disabled = true;
+      var d = await cadmin({ action: "reset", user_id: c.user_id });
+      gen.disabled = false;
+      if (!d.ok) return msg("cl_pw", d.error || "فشل", 1);
+      pw("كلمة المرور الجديدة", d.password);
+    };
+    var sv = document.getElementById("cl_save");
+    if (sv) sv.onclick = async function () {
+      var c = cli(sel().client_user_id), v = (document.getElementById("cl_set").value || "").trim();
+      if (!c) return;
+      if (v.length < 8) return msg("cl_pw", "كلمة المرور لازم 8 أحرف على الأقل", 1);
+      if (!confirm("تعيين كلمة المرور دي؟ القديمة هتتوقف.")) return;
+      sv.disabled = true;
+      var d = await cadmin({ action: "reset", user_id: c.user_id, password: v });
+      sv.disabled = false;
+      if (!d.ok) return msg("cl_pw", d.error || "فشل", 1);
+      document.getElementById("cl_set").value = "";
+      pw("كلمة المرور اتحفظت", v);
+    };
+    var pr = document.getElementById("cl_prog");
+    if (pr) pr.oninput = function () { var e = document.getElementById("cl_pv"); if (e) e.textContent = this.value; };
+    var s2 = document.getElementById("cl_sv");
+    if (s2) s2.onclick = async function () {
+      var p = sel(), c = cli(p.client_user_id); if (!c) return;
+      s2.disabled = true;
+      try {
+        await rest("/rest/v1/client_info?user_id=eq." + c.user_id, { method: "PATCH", body: {
+          name: (document.getElementById("cl_name").value || "").trim(),
+          phone: (document.getElementById("cl_phone").value || "").trim(),
+          stage: document.getElementById("cl_stage").value,
+          stage_no: +document.getElementById("cl_no").value || 0,
+          progress: Math.max(0, Math.min(100, +document.getElementById("cl_prog").value || 0)),
+          notes: document.getElementById("cl_notes").value,
+          updated_at: new Date().toISOString()
+        } });
+        await load(); msg("cl_m2", "اتحفظ ✔", 0); redrawList();
+      } catch (e) { msg("cl_m2", e.message, 1); }
+      s2.disabled = false;
+    };
+    var ac = document.getElementById("cl_act");
+    if (ac) ac.onclick = async function () {
+      var p = sel(), c = cli(p.client_user_id); if (!c) return;
+      if (!confirm(c.active ? "إيقاف دخول العميل؟ البيانات بتفضل محفوظة." : "تفعيل الحساب؟")) return;
+      var d = await cadmin({ action: "active", user_id: c.user_id, active: !c.active });
+      if (!d.ok) return msg("cl_m2", d.error || "فشل", 1);
+      await load(); draw();
+    };
+  }
+
+  function msg(id, t, bad) { var e = document.getElementById(id); if (!e) return; e.textContent = t; e.className = bad ? "clerr" : "clok"; }
+  function pw(title, password) {
+    var e = document.getElementById("cl_pw"); if (!e) return;
+    e.className = "clpw on";
+    e.innerHTML = '<b>' + esc(title) + '</b><div class="clpwl"><bdi dir="ltr">' + esc(password) + '</bdi>' +
+      '<button class="ghost" id="cl_cp">نسخ</button></div>' +
+      '<small>الكلمة دي متخزنة مشفرة وتظهر للأدمن بس. تقدر ترجّعها من هنا في أي وقت.</small>';
+    var b = document.getElementById("cl_cp");
+    if (b) b.onclick = function () { try { navigator.clipboard.writeText(password); b.textContent = "تم النسخ"; } catch (x) { } };
+  }
+
+  /* ---------- تجهيز حسابات المواقع القديمة (بموافقته، بزر) ---------- */
+  async function backfill() {
+    var old = PRJ.filter(function (p) { return !p.client_user_id && new Date(p.created_at) < new Date(AUTO_SINCE); });
+    if (!old.length) return toast("مفيش مواقع محتاجة حساب");
+    if (!confirm("هيتعمل حساب عميل لـ " + old.length + " موقع. تقدر توقف أي حساب بعد كده. نكمل؟")) return;
+    var done = 0, fail = 0;
+    for (var i = 0; i < old.length; i++) {
+      try { await createFor(old[i], true); done++; } catch (e) { fail++; }
+      toast("اتعمل " + done + " من " + old.length);
+    }
+    await load(); draw();
+    toast("خلص: " + done + " حساب" + (fail ? " · فشل " + fail : ""));
+  }
+
+  /* ---------- مزامنة: أي موقع جديد ياخد حساب على طول ---------- */
+  function wsSend(o) { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); } catch (e) { } }
+  function rtStart() {
+    if (!tok()) return;
+    try { ws = new WebSocket("wss://yyqrlkuvaqlstybqlzgd.supabase.co/realtime/v1/websocket?apikey=" + encodeURIComponent(KEY) + "&vsn=1.0.0"); }
+    catch (e) { return; }
+    ws.onopen = function () {
+      wsSend({ topic: "realtime:acc_projects", event: "phx_join", payload: { config: { broadcast: { self: false }, presence: { key: "" }, postgres_changes: [{ event: "INSERT", schema: "public", table: "acc_projects" }] }, access_token: tok() }, ref: String(++wsRef) });
+      clearInterval(hb); hb = setInterval(function () { wsSend({ topic: "phoenix", event: "phx_heartbeat", payload: {}, ref: String(++wsRef) }); }, 25000);
+    };
+    ws.onmessage = function (ev) {
+      var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.event === "postgres_changes") autoFor(m.payload && m.payload.data && m.payload.data.record);
+    };
+    ws.onclose = function () { clearInterval(hb); if (tries++ < 8) setTimeout(rtStart, Math.min(30000, 2000 * tries)); };
+    ws.onerror = function () { try { ws.close(); } catch (e) { } };
+  }
+  async function autoFor(rec) {
+    if (!rec || rec.client_user_id || busy) return;
+    if (new Date(rec.created_at || 0) < new Date(AUTO_SINCE)) return;
+    busy = true;
+    try {
+      await createFor({ id: rec.id, name: rec.name }, false);
+      await load();
+      if ((location.hash || "").replace("#", "") === "cli") draw();
+    } catch (e) { toast("الموقع اتضاف بس الحساب مش متعمل: " + e.message); }
+    busy = false;
+  }
+  async function sweep() {
+    if (!tok()) return;
+    try {
+      await load();
+      var fresh = PRJ.filter(function (p) { return !p.client_user_id && new Date(p.created_at) >= new Date(AUTO_SINCE); });
+      for (var i = 0; i < fresh.length; i++) { try { await createFor(fresh[i], true); } catch (e) { } }
+      await load();
+    } catch (e) { }
+  }
+
+  /* ---------- التنقل ---------- */
+  function open() { draw(); }
+  function isCli() { return (location.hash || "").replace("#", "") === "cli"; }
+
+  function addLink() {
+    var nav = document.getElementById("nav"); if (!nav || !nav.children.length) return;
+    if (nav.querySelector('a[href="#cli"]')) return;
+    var a = document.createElement("a");
+    a.href = "#cli"; a.innerHTML = '<span class="ic">🔑</span>حسابات العملاء';
+    var prj = nav.querySelector('a[href="#prj"]');
+    if (prj && prj.parentNode === nav) prj.parentNode.insertBefore(a, prj.nextSibling);
+    else nav.appendChild(a);
+    if (isCli()) a.classList.add("on");
+  }
+
+  function boot() {
+    if (started) return; started = true;
+    var prev = window.onhashchange;
+    window.onhashchange = function (e) {
+      if (isCli()) { addLink(); open(); return; }
+      if (typeof prev === "function") prev.apply(window, arguments);
+    };
+    new MutationObserver(function () { addLink(); }).observe(document.documentElement, { childList: true, subtree: true });
+    if (isCli()) { addLink(); open(); }
+    sweep().then(function () { rtStart(); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+  window.skyClients = { open: open, load: load, backfill: backfill };
+})();
