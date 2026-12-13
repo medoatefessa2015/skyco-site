@@ -279,13 +279,37 @@
   }
 
   /* ---------- مزامنة: أي موقع جديد ياخد حساب على طول ---------- */
+  var wsOk = false, lastMsg = 0, fallbackT = null, dotEl = null, wdT = null;
   function wsSend(o) { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); } catch (e) { } }
+
+  function dot() {
+    if (dotEl && dotEl.isConnected) return dotEl;
+    dotEl = document.createElement("div");
+    dotEl.id = "cl_ws_dot";
+    dotEl.style.cssText = "position:fixed;bottom:10px;left:10px;z-index:9998;width:10px;height:10px;border-radius:50%;" +
+      "background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.18);transition:background .3s,box-shadow .3s";
+    dotEl.title = "التحديث المباشر متصل";
+    document.body.appendChild(dotEl);
+    return dotEl;
+  }
+  function setWs(ok) {
+    wsOk = ok;
+    var d = dot();
+    d.style.background = ok ? "#16a34a" : "#f59e0b";
+    d.style.boxShadow = ok ? "0 0 0 3px rgba(22,163,74,.18)" : "0 0 0 3px rgba(245,158,11,.25)";
+    d.title = ok ? "التحديث المباشر متصل" : "التحديث المباشر واقف — بيحاول يتصل، والبيانات بتتحدّث كل ٢٠ ثانية";
+    if (ok) { if (fallbackT) { clearInterval(fallbackT); fallbackT = null; } }
+    else if (!fallbackT) { fallbackT = setInterval(function () { liveRefresh(); }, 20000); }
+  }
+
   function rtStart() {
     if (!tok()) return;
-    try { ws = new WebSocket("wss://yyqrlkuvaqlstybqlzgd.supabase.co/realtime/v1/websocket?apikey=" + encodeURIComponent(KEY) + "&vsn=1.0.0"); }
-    catch (e) { return; }
+    try {
+      ws = new WebSocket("wss://yyqrlkuvaqlstybqlzgd.supabase.co/realtime/v1/websocket?apikey=" + encodeURIComponent(KEY) + "&vsn=1.0.0");
+    } catch (e) { setWs(false); setTimeout(rtStart, 15000); return; }
     ws.onopen = function () {
-      wsSend({ topic: "realtime:acc_projects", event: "phx_join", payload: { config: { broadcast: { self: false }, presence: { key: "" }, postgres_changes: [
+      lastMsg = Date.now();
+      wsSend({ topic: "realtime:acc_expenses", event: "phx_join", payload: { config: { broadcast: { self: false }, presence: { key: "" }, postgres_changes: [
           { event: "*", schema: "public", table: "acc_projects" },
           { event: "*", schema: "public", table: "acc_expenses" },
           { event: "*", schema: "public", table: "acc_docs" },
@@ -293,19 +317,34 @@
           { event: "*", schema: "public", table: "acc_wages" },
           { event: "*", schema: "public", table: "acc_stock_moves" }
         ] }, access_token: tok() }, ref: String(++wsRef) });
-      clearInterval(hb); hb = setInterval(function () { wsSend({ topic: "phoenix", event: "phx_heartbeat", payload: {}, ref: String(++wsRef) }); }, 25000);
+      clearInterval(hb);
+      hb = setInterval(function () { wsSend({ topic: "phoenix", event: "phx_heartbeat", payload: {}, ref: String(++wsRef) }); }, 25000);
     };
     ws.onmessage = function (ev) {
+      lastMsg = Date.now();
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.event === "phx_reply" && m.payload && m.payload.status === "ok") { tries = 0; setWs(true); return; }
       if (m.event === "postgres_changes") {
         var pl = m.payload || {}, dt = pl.data || {};
         if (dt.table === "acc_projects" && dt.type === "INSERT") autoFor(dt.record || pl.record);
         liveRefresh();
       }
     };
-    ws.onclose = function () { clearInterval(hb); if (tries++ < 8) setTimeout(rtStart, Math.min(30000, 2000 * tries)); };
+    ws.onclose = function () {
+      clearInterval(hb);
+      setWs(false);
+      tries++;
+      var wait = Math.min(30000, 1500 * Math.pow(1.6, Math.min(tries, 8)));
+      setTimeout(rtStart, wait);
+    };
     ws.onerror = function () { try { ws.close(); } catch (e) { } };
+    if (!wdT) {
+      wdT = setInterval(function () {
+        if (ws && ws.readyState === 1 && Date.now() - lastMsg > 80000) { try { ws.close(); } catch (e) { } }
+      }, 20000);
+    }
   }
+
   async function autoFor(rec) {
     if (!rec || rec.client_user_id || busy) return;
     if (ts(rec.created_at) < ts(AUTO_SINCE)) return;
@@ -727,6 +766,7 @@
     try { clearInterval(pollT); } catch (e) { }
     try { clearInterval(hb); } catch (e) { }
     try { if (ws) ws.close(); } catch (e) { }
+    try { clearInterval(fallbackT); clearInterval(wdT); } catch (e) { }
     ws = null;
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
