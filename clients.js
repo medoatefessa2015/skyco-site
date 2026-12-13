@@ -314,8 +314,22 @@
     if (isCli()) a.classList.add("on");
   }
 
+  var guard = false, tEns = null;
+  function ensure() {
+    if (!isCli()) return;
+    var v = document.getElementById("view");
+    if (!v || v.querySelector(".clwrap")) return;
+    if (guard) return;
+    guard = true;
+    try { draw(); } catch (e) { } finally { setTimeout(function () { guard = false; }, 60); }
+  }
+  function ensureSoon() { clearTimeout(tEns); tEns = setTimeout(ensure, 120); }
+
   function boot() {
     if (started) return; started = true;
+    var v0 = document.getElementById("view");
+    if (v0) new MutationObserver(ensureSoon).observe(v0, { childList: true });
+    setTimeout(ensure, 800); setTimeout(ensure, 2000); setTimeout(ensure, 4000);
     var prev = window.onhashchange;
     window.onhashchange = function (e) {
       if (isCli()) { addLink(); open(); return; }
