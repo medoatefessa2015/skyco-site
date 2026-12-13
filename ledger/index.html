@@ -266,7 +266,8 @@ async function rtPull(){
     if(changed){
       var sel=document.getElementById('f_site');
       if(sel){var cur=sel.value;sel.innerHTML=siteOpts(cur)}
-      if(added.length)toast('موقع جديد اتضاف: '+added[added.length-1]);
+      if(added.length&&gone.length)toast('الموقع اتغيّر اسمه: '+added[added.length-1]);
+      else if(added.length)toast('موقع جديد اتضاف: '+added[added.length-1]);
     }
   }catch(e){}
   RT.busy=false;
