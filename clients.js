@@ -274,7 +274,7 @@
     };
     ws.onmessage = function (ev) {
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
-      if (m.event === "postgres_changes") autoFor(m.payload && m.payload.data && m.payload.data.record);
+      if (m.event === "postgres_changes") autoFor((m.payload && m.payload.data && m.payload.data.record) || (m.payload && m.payload.record));
     };
     ws.onclose = function () { clearInterval(hb); if (tries++ < 8) setTimeout(rtStart, Math.min(30000, 2000 * tries)); };
     ws.onerror = function () { try { ws.close(); } catch (e) { } };
@@ -375,6 +375,8 @@
     new MutationObserver(function () { addLink(); }).observe(document.documentElement, { childList: true, subtree: true });
     if (isCli()) { addLink(); open(); }
     sweep().then(function () { rtStart(); });
+    setInterval(function () { sweep(); }, 20000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) sweep(); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
