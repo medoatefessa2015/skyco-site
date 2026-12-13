@@ -501,7 +501,7 @@ async function saveItem(){
       await api('/rest/v1/custody_invoices',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({entry_id:id,holder_id:o.holder_id,site:o.site,path:ipath,amount:o.amt})});
       INVBY[id]=ipath;INVPICK=null;
     }
-    if(id&&o.type==='e'&&o.site&&INVBY[id]){
+    if(id&&o.type==='e'&&o.site){
       try{await rpc('custody_push_invoice',{p_entry:id})}
       catch(e){await loadAll();edit=null;if(engId&&addHolder){addHolder=null;go('eng')}else go('home');toast('اتحفظت، بس مادخلتش المحاسبي: '+e.message);return}
     }
