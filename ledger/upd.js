@@ -1,11 +1,11 @@
-/* تحديث ذاتي: يسجّل الـservice worker، ويتأكد من نسخة السيرفر كل دقيقة،
-   ولو فيه نسخة أحدث بيظهر شريط صغير. إعادة التحميل التلقائية بتحصل بس لما مفيش شغل في إيده:
-   مفيش حقول اتعدلت، مفيش صورة/ملف مستني، ومفيش حفظ شغال. غير كده الشريط بيفضل ظاهر
-   والتحديث بيستنى لحد ما يحفظ أو يقفل، أو يدوس "تحديث الآن". */
+/* تحديث ذاتي صامت: يسجّل الـservice worker، ويتأكد من نسخة السيرفر كل دقيقة،
+   ولو فيه نسخة أحدث بيعمل تحديث لوحده من غير أي شريط ولا رسالة.
+   إعادة التحميل بتحصل بس لما مفيش شغل في إيده: مفيش حقول اتعدلت، مفيش صورة/ملف مستني،
+   ومفيش حفظ شغال — عشان مفيش بيانات تتضيع وهو بيكتب. */
 (function () {
   var KEY = "sky_ldg_ver";
   var target = null, bar = null, barMsg = null, reloading = false, lastAction = Date.now();
-  var touched = new Set(), inflight = 0, idleMs = 45000;
+  var touched = new Set(), inflight = 0, idleMs = 20000;
 
   // عدّاد الكتابة الشغالة (أي طلب غير GET)
   try {
@@ -64,32 +64,10 @@
     try { location.reload(); } catch (e) {}
   }
 
-  function paintMsg(why) {
-    if (!barMsg) return;
-    barMsg.textContent = why
-      ? "فيه نسخة جديدة — التحديث مستني لما تخلص اللي في إيدك (أو دوس تحديث الآن)"
-      : "فيه نسخة جديدة من عهدتي — هيتحدث لوحده";
-  }
-
   function show(build) {
-    if (bar || reloading) return;
+    // صامت بالكامل: مفيش شريط ولا رسالة، بس بنسجل إن فيه نسخة جديدة
+    if (reloading) return;
     target = build;
-    bar = document.createElement("div");
-    bar.id = "sky-upd";
-    bar.style.cssText = "position:fixed;inset-inline:0;bottom:0;z-index:99999;display:flex;gap:10px;align-items:center;" +
-      "justify-content:center;flex-wrap:wrap;padding:10px 14px;background:#0f766e;color:#fff;" +
-      "font:600 14px/1.4 system-ui,Tahoma,sans-serif;box-shadow:0 -4px 16px rgba(0,0,0,.25);direction:rtl";
-    barMsg = document.createElement("span");
-    barMsg.textContent = "فيه نسخة جديدة من عهدتي — هيتحدث لوحده";
-    bar.appendChild(barMsg);
-    var b = document.createElement("button");
-    b.type = "button";
-    b.textContent = "تحديث الآن";
-    b.style.cssText = "background:#f3bd3a;color:#1b1300;border:0;border-radius:8px;padding:8px 14px;" +
-      "font:700 14px system-ui,Tahoma,sans-serif;cursor:pointer";
-    b.onclick = go;
-    bar.appendChild(b);
-    document.body.appendChild(bar);
   }
 
   function check() {
@@ -108,11 +86,9 @@
   }
 
   function maybeReload() {
-    if (!bar || reloading) return;
+    if (!target || reloading) return;
     if (!(document.hidden || Date.now() - lastAction > idleMs)) return;
-    var why = pendingWork();
-    paintMsg(why);
-    if (why) return;
+    if (pendingWork()) return;
     go();
   }
 
