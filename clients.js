@@ -7,7 +7,7 @@
   var KEY = "sb_publishable_tE9LHc0TBZHUW70kwH2wzw_S3pTbi40";
   var AUTO_SINCE = "2026-12-13T21:50:00Z";     /* المواقع اللي اتضافت بعد الوقت ده بتاخد حساب تلقائي */
   var CL = [], PRJ = [], SEL = 0, NEW = false, Q = "", F = "all";
-  var ws = null, wsRef = 0, hb = null, tries = 0, busy = false, started = false;
+  var FEES = {}, ws = null, wsRef = 0, hb = null, tries = 0, busy = false, started = false;
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
@@ -35,7 +35,7 @@
 
   /* ---------- البيانات ---------- */
   async function load() {
-    var a = await rest("/rest/v1/acc_projects?select=id,name,status,client_user_id,created_at&order=id.desc");
+    var a = await rest("/rest/v1/acc_projects?select=id,name,status,client_user_id,created_at,fee_mode,fee_pct,fee_fixed&order=id.desc");
     var b = await rest("/rest/v1/client_info?select=*&order=created_at.desc");
     PRJ = Array.isArray(a) ? a : [];
     CL = Array.isArray(b) ? b : [];
@@ -297,7 +297,7 @@
       await load();
       var fresh = PRJ.filter(function (p) { return !p.client_user_id && ts(p.created_at) >= ts(AUTO_SINCE); });
       for (var i = 0; i < fresh.length; i++) { try { await createFor(fresh[i], true); } catch (e) { } }
-      await load();
+      await load(); await loadFees();
       if (isCli()) draw();
     } catch (e) { }
   }
@@ -336,6 +336,136 @@
     };
   }
 
+
+  /* ---------- طريقة أرباح الموقع ---------- */
+  function money2(v) { return (Number(v) || 0).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
+  async function loadFees() {
+    try {
+      var d = await rest("/rest/v1/rpc/project_fees", { method: "POST", body: {} });
+      FEES = {};
+      (Array.isArray(d) ? d : []).forEach(function (x) { FEES[x.id] = x; });
+    } catch (e) { FEES = {}; }
+  }
+  function feeText(p) {
+    var f = p ? FEES[p.id] : null;
+    if (!f || !f.mode) return '<span class="clb none">غير محددة</span>';
+    if (f.mode === "pct") return '<span class="clb on">إشراف ' + money2(f.pct) + '%</span><br><small>مستحق ' + money2(f.accrued) + '</small>';
+    var left = Math.max(0, (Number(f.fixed) || 0) - (Number(f.collected) || 0));
+    return '<span class="clb on">ثابت ' + money2(f.fixed) + '</span><br><small>محصّل ' + money2(f.collected) + ' · باقي ' + money2(left) + '</small>';
+  }
+
+  function feeBlock() {
+    var m = document.getElementById("modal");
+    if (!m || m.hidden || document.getElementById("fee_mode")) return;
+    var jn = document.getElementById("j_n");
+    if (!jn) return;
+    var name = (jn.value || "").trim(), p = null;
+    for (var i = 0; i < PRJ.length; i++) if (PRJ[i].name === name) p = PRJ[i];
+    var mode = p ? (p.fee_mode || "") : "", pct = p && p.fee_pct != null ? p.fee_pct : "", fix = p && p.fee_fixed != null ? p.fee_fixed : "";
+    var box = document.createElement("div");
+    box.className = "feeb2";
+    box.innerHTML = '<b style="display:block;margin:10px 0 4px">طريقة أرباح الموقع</b><div class="clf">' +
+      '<label>الطريقة<select id="fee_mode">' +
+      '<option value=""' + (mode === "" ? " selected" : "") + '>بدون (ربح = إيراد - تكلفة)</option>' +
+      '<option value="pct"' + (mode === "pct" ? " selected" : "") + '>نسبة إشراف</option>' +
+      '<option value="fixed"' + (mode === "fixed" ? " selected" : "") + '>مبلغ ثابت</option></select></label>' +
+      '<label id="fee_pct_w" style="display:none">النسبة %<input id="fee_pct" type="number" step="any" min="0" max="100" value="' + esc(pct) + '"></label>' +
+      '<label id="fee_fix_w" style="display:none">المبلغ الثابت<input id="fee_fixed" type="number" step="any" min="0" value="' + esc(fix) + '"></label></div>' +
+      '<p class="clmut" id="fee_hint"></p>';
+    var tools = m.querySelector(".tools");
+    if (tools && tools.parentNode) tools.parentNode.insertBefore(box, tools); else m.appendChild(box);
+    var sel = document.getElementById("fee_mode");
+    function sync() {
+      document.getElementById("fee_pct_w").style.display = sel.value === "pct" ? "" : "none";
+      document.getElementById("fee_fix_w").style.display = sel.value === "fixed" ? "" : "none";
+      document.getElementById("fee_hint").textContent = sel.value === "pct"
+        ? "الربح = النسبة × كل تكلفة الموقع (مصروفات + أجور + موردين + خامات)."
+        : sel.value === "fixed" ? "بدون نسبة على المصروفات. الأتعاب بتتحقق من تقسيم دفعات العميل." : "";
+    }
+    sel.onchange = sync; sync();
+    var sv = document.getElementById("jsv");
+    if (sv) {
+      var orig = sv.onclick;
+      sv.onclick = function () {
+        var m2 = sel.value, p2 = document.getElementById("fee_pct").value, f2 = document.getElementById("fee_fixed").value;
+        var nm = (document.getElementById("j_n") || {}).value || "";
+        if (orig) orig();
+        saveFee(nm.trim(), m2, p2, f2);
+      };
+    }
+  }
+
+  async function saveFee(name, mode, pct, fix) {
+    if (!name) return;
+    for (var k = 0; k < 8; k++) {
+      try {
+        var rows = await rest("/rest/v1/acc_projects?select=id&name=eq." + encodeURIComponent(name));
+        if (rows && rows.length) {
+          await rest("/rest/v1/acc_projects?id=eq." + rows[0].id, { method: "PATCH", body: {
+            fee_mode: mode || null,
+            fee_pct: mode === "pct" && pct !== "" ? Number(pct) : null,
+            fee_fixed: mode === "fixed" && fix !== "" ? Number(fix) : null
+          } });
+          await load(); await loadFees();
+          if ((location.hash || "").replace("#", "") === "prj") { feeColumn(); }
+          return;
+        }
+      } catch (e) { }
+      await new Promise(function (r) { setTimeout(r, 600); });
+    }
+  }
+
+  function feeColumn() {
+    if ((location.hash || "").replace("#", "") !== "prj") return;
+    if (window.W && window.W.cp) return;
+    var tbl = document.querySelector("#view table.prjt");
+    if (!tbl || tbl.dataset.fee === "1") return;
+    var hr = tbl.querySelector("tr");
+    if (!hr) return;
+    tbl.dataset.fee = "1";
+    var th = document.createElement("th");
+    th.textContent = "طريقة الأرباح";
+    hr.appendChild(th);
+    [].slice.call(tbl.querySelectorAll("tr")).slice(1).forEach(function (tr) {
+      var nm = ((tr.cells[0] || {}).textContent || "").trim();
+      var p = null;
+      for (var i = 0; i < PRJ.length; i++) if (PRJ[i].name.trim() === nm) p = PRJ[i];
+      var td = document.createElement("td");
+      td.innerHTML = p ? feeText(p) : "-";
+      tr.appendChild(td);
+    });
+  }
+
+  function feeCard() {
+    if ((location.hash || "").replace("#", "") !== "prj") return;
+    var cp = (window.W && window.W.cp) || null;
+    if (!cp) return;
+    var v = document.getElementById("view");
+    if (!v || v.querySelector(".feecard")) return;
+    var p = null;
+    for (var i = 0; i < PRJ.length; i++) if (PRJ[i].name === cp) p = PRJ[i];
+    if (!p) return;
+    var f = FEES[p.id] || {};
+    var body;
+    if (f.mode === "pct") {
+      var left = 0;
+      body = '<div class="feerow"><span>النسبة</span><b>' + money2(f.pct) + '%</b></div>' +
+        '<div class="feerow"><span>قاعدة الحساب (تكلفة الموقع)</span><b>' + money2(f.cost) + ' ج.م</b></div>' +
+        '<div class="feerow"><span>أتعاب مستحقة</span><b>' + money2(f.accrued) + ' ج.م</b></div>';
+    } else if (f.mode === "fixed") {
+      var rem = Math.max(0, (Number(f.fixed) || 0) - (Number(f.collected) || 0));
+      body = '<div class="feerow"><span>المبلغ الثابت</span><b>' + money2(f.fixed) + ' ج.م</b></div>' +
+        '<div class="feerow"><span>اتحصّل من العميل</span><b>' + money2(f.collected) + ' ج.م</b></div>' +
+        '<div class="feerow"><span>المتبقي من الأتعاب</span><b>' + money2(rem) + ' ج.م</b></div>';
+    } else {
+      body = '<p class="clmut">الموقع ده لسه من غير طريقة أرباح. حدّدها من «تعديل الميزانية».</p>';
+    }
+    var el = document.createElement("div");
+    el.className = "card feecard";
+    el.innerHTML = '<b>طريقة الأرباح</b>' + body;
+    v.insertBefore(el, v.children[1] || v.firstChild);
+  }
+
   /* ---------- التنقل ---------- */
   async function open() { try { await load(); } catch (e) { } draw(); }
   function isCli() { return (location.hash || "").replace("#", "") === "cli"; }
@@ -360,7 +490,7 @@
     guard = true;
     try { draw(); } catch (e) { } finally { setTimeout(function () { guard = false; }, 60); }
   }
-  function ensureSoon() { clearTimeout(tEns); tEns = setTimeout(function () { ensure(); prjCard(); }, 120); }
+  function ensureSoon() { clearTimeout(tEns); tEns = setTimeout(function () { ensure(); prjCard(); feeColumn(); feeCard(); }, 120); }
 
   function boot() {
     if (started) return; started = true;
@@ -368,6 +498,13 @@
     var v0 = document.getElementById("view");
     if (v0) new MutationObserver(ensureSoon).observe(v0, { childList: true });
     setTimeout(ensure, 800); setTimeout(ensure, 2000); setTimeout(ensure, 4000);
+    try {
+      var op = window.W && window.W.pj;
+      if (op && !op.__fee) {
+        window.W.pj = function () { var r = op.apply(window.W, arguments); setTimeout(feeBlock, 60); return r; };
+        window.W.pj.__fee = 1;
+      }
+    } catch (e) { }
     var prev = window.onhashchange;
     window.onhashchange = function (e) {
       if (isCli()) { addLink(); open(); return; }
@@ -375,7 +512,7 @@
     };
     new MutationObserver(function () { addLink(); }).observe(document.documentElement, { childList: true, subtree: true });
     if (isCli()) { addLink(); open(); }
-    sweep().then(function () { rtStart(); });
+    sweep().then(function () { loadFees(); rtStart(); });
     setInterval(function () { sweep(); }, 20000);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) sweep(); });
   }
