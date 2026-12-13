@@ -1,11 +1,12 @@
 /* طبقة تنظيم (نموذج تجريبي) — بتشتغل فوق البرنامج الحالي من غير ما تغيّر أي منطق أو بيانات */
 (function () {
+  var STOCK_KEYS = ["wdash", "wh", "stk", "wcnt", "wrep"];
+  var STOCK_URL = "/stock-7f3a91.html";
   var GROUPS = [
     ["نظرة عامة", ["dash", "rep"]],
     ["البيع والشراء", ["inv", "quo", "bill", "cus", "sup", "itm"]],
     ["التشغيل اليومي", ["exp", "pay", "acc", "prj", "wrk", "chq"]],
-    ["المخازن", ["wdash", "wh", "stk", "wcnt", "wrep"]],
-    ["أدوات", ["par", "imp", "set"]]
+        ["أدوات", ["par", "imp", "set"]]
   ];
   var CREATE = [
     ["مصروف جديد", "مصروف"], ["فاتورة جديدة", "فاتورة"], ["عرض سعر جديد", "عرض سعر"], ["دفعة جديدة", "دفعة"]
@@ -21,6 +22,7 @@
   /* 1) تجميع القائمة الجانبية في أقسام */
   function groupNav() {
     var nav = $("#nav"); if (!nav) return;
+    navLinks().forEach(function (a) { if (STOCK_KEYS.indexOf(keyOf(a)) > -1) a.remove(); });
     var links = navLinks().filter(function (a) { return keyOf(a); });
     if (links.length < 6) return;                                   // القائمة لسه بتتحمّل
     if (nav.dataset.grp === "1" && nav.querySelector(".navgrp")) return;  // معمولة بالفعل
@@ -113,6 +115,22 @@
   });
 
   /* 5) شريط إجراءات فوق الداشبورد */
+  function hideStockCard() {
+    var v = document.getElementById('view'); if (!v) return;
+    [].slice.call(v.querySelectorAll('.card, section, div')).forEach(function (el) {
+      if (el.dataset && el.dataset.hs === '1') return;
+      var t = (el.textContent || '');
+      if (t.indexOf('برنامج المخازن') > -1 && t.length < 220) {
+        el.style.display = 'none'; el.dataset.hs = '1';
+      }
+    });
+  }
+
+  function stockRedirect() {
+    var k = (location.hash || '').replace(/^#/, '');
+    if (STOCK_KEYS.indexOf(k) > -1) location.href = STOCK_URL;
+  }
+
   function quickStrip() {
     var v = $("#view"); if (!v || v.dataset.qs === "1") return;
     if (location.hash && location.hash !== "#dash") return;
@@ -201,6 +219,8 @@
     try { bottomBar(); } catch (e) {}
     try { tagExpenseForm(); } catch (e) {}
     try { liveSync(); } catch (e) {}
+    try { hideStockCard(); } catch (e) {}
+    try { stockRedirect(); } catch (e) {}
     try { markActive(); } catch (e) {}
   }
 
