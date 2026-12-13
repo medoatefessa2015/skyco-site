@@ -1,4 +1,4 @@
-/* تحديث ذاتي: يتأكد من نسخة السيرفر كل دقيقة،
+/* تحديث ذاتي: يسجّل الـservice worker، ويتأكد من نسخة السيرفر كل دقيقة،
    ولو فيه نسخة أحدث بيظهر شريط صغير. إعادة التحميل التلقائية بتحصل بس لما مفيش شغل في إيده:
    مفيش حقول اتعدلت، مفيش صورة/ملف مستني، ومفيش حفظ شغال. غير كده الشريط بيفضل ظاهر
    والتحديث بيستنى لحد ما يحفظ أو يقفل، أو يدوس "تحديث الآن". */
@@ -46,6 +46,8 @@
       if (!el || !el.isConnected) { touched.delete(el); return; }
       if (el.type === "file") return;
       if (el.type === "search") { touched.delete(el); return; }
+      // مش ظاهر للمستخدم (زي فورم اتقفل) → مش شغل في إيده
+      if (!el.getClientRects || el.getClientRects().length === 0) return;
       var box = el.type === "checkbox" || el.type === "radio";
       var cur = box ? el.checked : String(el.value);
       var def = box ? el.defaultChecked : String(el.defaultValue);
