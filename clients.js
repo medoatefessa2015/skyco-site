@@ -420,6 +420,7 @@
     if (window.W && window.W.cp) return;
     var tbl = document.querySelector("#view table.prjt");
     if (!tbl || tbl.dataset.fee === "1") return;
+    if (!Object.keys(FEES).length) { loadFees().then(function () { var t2 = document.querySelector("#view table.prjt"); if (t2) t2.dataset.fee = ""; feeColumn(); }); return; }
     var hr = tbl.querySelector("tr");
     if (!hr) return;
     tbl.dataset.fee = "1";
@@ -445,6 +446,7 @@
     var p = null;
     for (var i = 0; i < PRJ.length; i++) if (PRJ[i].name === cp) p = PRJ[i];
     if (!p) return;
+    if (!Object.keys(FEES).length) { loadFees().then(feeCard); return; }
     var f = FEES[p.id] || {};
     var body;
     if (f.mode === "pct") {
