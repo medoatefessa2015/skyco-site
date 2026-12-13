@@ -1,7 +1,7 @@
 /* سكاي — service worker
    الفكرة: الصفحة والأصول بتتجاب من الشبكة كل مرة (بدون كاش المتصفح وبدون كاش الوسيط)،
    والكاش المحلي بيبقى للطوارئ بس لو النت قطع. كده أي تعديل بيوصل لوحده من غير ما حد يمسح كاش. */
-const CACHE = 'sky-app-20261213d';
+const CACHE = 'sky-app-20261213e';
 const OWNED = ['/sky-books-a026165e82.html', '/acct.js', '/acct.css', '/version.json'];
 
 self.addEventListener('install', function () { self.skipWaiting(); });
