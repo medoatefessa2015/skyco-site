@@ -544,13 +544,12 @@
     if (!v || v.querySelector(".clwrap")) return;
     if (guard) return;
     guard = true;
-    try { draw(); } catch (e) { } finally { setTimeout(function () { guard = false; }, 60); }
+    try { open(); } catch (e) { } finally { setTimeout(function () { guard = false; }, 120); }
   }
   function ensureSoon() { clearTimeout(tEns); tEns = setTimeout(function () { ensure(); prjCard(); feeColumn(); feeCard(); }, 120); }
 
   function boot() {
     if (started) return; started = true;
-    open();
     var v0 = document.getElementById("view");
     if (v0) { obsView = new MutationObserver(ensureSoon); obsView.observe(v0, { childList: true }); }
     setTimeout(ensure, 800); setTimeout(ensure, 2000); setTimeout(ensure, 4000);
