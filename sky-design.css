@@ -1,0 +1,117 @@
+/* =============================================================================
+   Sky design system — token layer + component polish
+   Reference: IBM Carbon (dense enterprise data product), not a marketing site.
+     - spacing scale built on 2/4/8 multiples (Carbon spacing-01..09)
+     - "productive" type sizes for data screens: 12/14/16/18/20/24/28/32
+     - layered surfaces + one border colour + one elevation step per layer
+   Applies to: sky-books (accounting) and ledger (عهدتي).
+   It changes look only: no layout structure, no logic, no data.
+   Load order: last, after acct.css / acct2.css / the ledger's inline style.
+   ============================================================================= */
+
+:root{
+  /* type */
+  --ds-font:"Cairo",Tahoma,"Segoe UI",system-ui,sans-serif;
+  --ds-fs-1:12px; --ds-fs-2:14px; --ds-fs-3:16px; --ds-fs-4:18px;
+  --ds-fs-5:20px; --ds-fs-6:24px; --ds-fs-7:28px; --ds-fs-8:32px;
+  --ds-lh-1:1.35; --ds-lh-2:1.6;
+  /* space */
+  --ds-s-1:2px; --ds-s-2:4px; --ds-s-3:8px; --ds-s-4:12px; --ds-s-5:16px;
+  --ds-s-6:24px; --ds-s-7:32px; --ds-s-8:40px; --ds-s-9:48px;
+  /* radius */
+  --ds-r-1:4px; --ds-r-2:8px; --ds-r-3:12px; --ds-r-pill:999px;
+  /* elevation */
+  --ds-e-1:0 1px 2px rgba(16,24,40,.06);
+  --ds-e-2:0 1px 3px rgba(16,24,40,.08),0 10px 24px -14px rgba(16,24,40,.22);
+  --ds-e-3:0 16px 48px -16px rgba(16,24,40,.30);
+  /* surfaces + text */
+  --ds-bg:#f2f5f9; --ds-surface:#ffffff; --ds-surface-2:#f7f9fc; --ds-surface-3:#eef2f7;
+  --ds-line:#e2e8f0; --ds-line-2:#cdd7e2;
+  --ds-text:#0f1b24; --ds-text-2:#526274; --ds-text-3:#7d8b9c;
+  /* brand + semantics */
+  --ds-brand:#0f766e; --ds-brand-2:#0d9488; --ds-brand-soft:#e7f5f2;
+  --ds-ok:#15803d; --ds-ok-soft:#e9f7ee;
+  --ds-warn:#b45309; --ds-warn-soft:#fdf4e5;
+  --ds-danger:#b91c1c; --ds-danger-soft:#fdecec;
+  --ds-ring:0 0 0 3px rgba(15,118,110,.16);
+  --ds-dur:140ms;
+}
+
+/* map the two apps' legacy variables onto the tokens so every existing rule
+   picks up the new palette without touching their stylesheets */
+:root{
+  --bg:var(--ds-bg); --c:var(--ds-surface); --t:var(--ds-text); --m:var(--ds-text-2); --b:var(--ds-line);
+  --p:var(--ds-brand); --p2:var(--ds-brand-2); --g:var(--ds-ok); --r:var(--ds-danger); --o:var(--ds-warn);
+  --r-field:var(--ds-r-2); --r-card:var(--ds-r-3); --r-btn:var(--ds-r-2);
+  --sh1:var(--ds-e-1); --sh2:var(--ds-e-2); --glow:var(--ds-ring);
+  --card:var(--ds-surface); --tx:var(--ds-text); --mut:var(--ds-text-2); --br:var(--ds-line);
+  --pri:var(--ds-brand); --pri2:var(--ds-brand-2); --in:var(--ds-ok); --out:var(--ds-danger); --warn:var(--ds-warn);
+}
+
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--ds-font);color:var(--ds-text)}
+::selection{background:var(--ds-brand-soft);color:var(--ds-brand)}
+
+/* ---------- focus: one visible ring everywhere (was missing) ---------- */
+:where(a,button,[role=button],input,select,textarea,summary):focus-visible{
+  outline:2px solid var(--ds-brand); outline-offset:2px; border-radius:var(--ds-r-1);
+}
+
+/* ---------- fields: flat surface, single border, brand focus ---------- */
+input,select,textarea{
+  border-radius:var(--ds-r-2)!important;
+  border:1px solid var(--ds-line)!important;
+  background:var(--ds-surface)!important;
+  box-shadow:none!important;
+  font-family:var(--ds-font);
+  transition:border-color var(--ds-dur),box-shadow var(--ds-dur);
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--ds-brand)!important;
+  box-shadow:var(--ds-ring)!important;
+  outline:0!important;
+}
+input::placeholder,textarea::placeholder{color:var(--ds-text-3)}
+
+/* ---------- surfaces ---------- */
+.card{border-radius:var(--ds-r-3)!important;border:1px solid var(--ds-line)!important;box-shadow:var(--ds-e-1)!important}
+.modal .card,.card.mbox,#mbox{border-radius:var(--ds-r-3)!important;box-shadow:var(--ds-e-3)!important}
+#modal{backdrop-filter:blur(2px)}
+
+/* ---------- buttons: solid, no gradients, real press state ---------- */
+.btn{border-radius:var(--ds-r-2)!important;font-weight:700;box-shadow:none!important;
+     transition:transform var(--ds-dur),background var(--ds-dur),border-color var(--ds-dur),color var(--ds-dur)}
+.btn:active{transform:translateY(1px)}
+.btn.sec{background:var(--ds-surface-2)!important;color:var(--ds-text)!important;border:1px solid var(--ds-line)!important}
+.btn.sec:hover{background:var(--ds-surface-3)!important}
+.btn.red{background:var(--ds-danger-soft)!important;color:var(--ds-danger)!important;border:1px solid #f6c9c9!important}
+
+/* ---------- navigation ---------- */
+nav#nav a{border-radius:var(--ds-r-2)!important;font-weight:600;color:var(--ds-text-2);transition:background var(--ds-dur),color var(--ds-dur)}
+nav#nav a:hover{background:var(--ds-surface-3);color:var(--ds-text)}
+nav#nav a.on{background:var(--ds-brand-soft)!important;color:var(--ds-brand)!important;
+             box-shadow:inset 3px 0 0 var(--ds-brand)!important}
+nav#nav button{font-weight:600;color:var(--ds-text-2)}
+nav#nav button.on{color:var(--ds-brand)!important}
+
+/* ---------- segmented controls + chips: flat, one active style ---------- */
+.seg{background:var(--ds-surface-3)!important;border-radius:var(--ds-r-2)!important;box-shadow:none!important}
+.seg button{border-radius:var(--ds-r-1)!important;font-weight:600;color:var(--ds-text-2)}
+.seg button.on{background:var(--ds-surface)!important;color:var(--ds-brand)!important;box-shadow:var(--ds-e-1)!important;font-weight:700}
+.chips button{border-radius:var(--ds-r-pill)!important;border:1px solid var(--ds-line)!important;
+              background:var(--ds-surface)!important;color:var(--ds-text-2)!important;box-shadow:none!important;font-weight:600}
+.chips button.on{background:var(--ds-brand)!important;color:#fff!important;border-color:var(--ds-brand)!important;box-shadow:none!important}
+
+/* ---------- tables: dense rows, aligned numbers, quiet header ---------- */
+table th{font-size:var(--ds-fs-1);font-weight:700;color:var(--ds-text-2);padding:8px;
+         border-bottom:1px solid var(--ds-line-2);background:transparent}
+table td{padding:8px;border-bottom:1px solid var(--ds-line)}
+table tbody tr:hover{background:var(--ds-surface-2)}
+table td,table th,.kpi .n,.k-b,[dir=ltr]{font-variant-numeric:tabular-nums}
+
+/* ---------- tags, toasts, headers ---------- */
+.tag{border-radius:var(--ds-r-pill)!important;font-weight:600;border:1px solid transparent}
+.toast{border-radius:var(--ds-r-2)!important;box-shadow:var(--ds-e-2)!important;font-weight:600}
+header{box-shadow:var(--ds-e-1)!important}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
