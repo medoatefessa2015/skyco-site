@@ -287,3 +287,14 @@ tr.ds-void td[data-l="المبلغ"]{opacity:.55!important}
 [data-t="dark"] .card table tr:nth-child(even) td{background:rgba(255,255,255,.02)!important}
 [data-t="dark"] .neg{color:#f87171!important}
 [data-t="dark"] .pos{color:#3ecf8e!important}
+
+/* ds-acct-dark2 : headers, bottom nav and hints on the dark theme */
+[data-t="dark"] h1,[data-t="dark"] h2,[data-t="dark"] h3,[data-t="dark"] .h1,[data-t="dark"] header h2,[data-t="dark"] main h2{color:#e9eef8!important}
+[data-t="dark"] .sub,[data-t="dark"] .hint,[data-t="dark"] .cap{color:#a4b5c8!important}
+[data-t="dark"] .bnav{background:#0f1826!important;border-top-color:#2b3a55!important}
+[data-t="dark"] .bnav button,[data-t="dark"] .bnav a{color:#a4b5c8!important}
+[data-t="dark"] .bnav button.on,[data-t="dark"] .bnav a.on{color:#f9c83d!important}
+[data-t="dark"] .bnav button.on i,[data-t="dark"] .bnav a.on i{color:#f9c83d!important}
+[data-t="dark"] .fab{box-shadow:0 6px 18px rgba(0,0,0,.5)!important}
+[data-t="dark"] .chart text,[data-t="dark"] .axis text,[data-t="dark"] svg text{fill:#a4b5c8!important}
+[data-t="dark"] .kpi .v,[data-t="dark"] .kpi .v b{color:#f4f8ff!important}
