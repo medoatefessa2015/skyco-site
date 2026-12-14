@@ -162,7 +162,7 @@ function listH(){
   if(!eng.length)return h+'<div class="cxa-empty">مفيش مهندسين مسجلين</div>';
   h+=eng.map(function(m){
     var b=bal(m.user_id),n=m.full_name||m.username||'—';
-    return '<div class="cxa-card" data-id="'+esc(m.user_id)+'"><div class="cxa-row"><div class="cxa-av">'+esc(String(n).replace(/^م\\s*\\/\\s*/,'').slice(0,2))+'</div>'+
+    return '<div class="cxa-card" data-id="'+esc(m.user_id)+'"><div class="cxa-row"><div class="cxa-av">'+esc(String(n).split('/').pop().trim().slice(0,2))+'</div>'+
     '<div class="cxa-nm">'+esc(n)+'<small>'+esc(m.username||'')+'</small></div>'+
     '<div class="cxa-am '+(b.bal<0?'neg':'pos')+'">'+(b.bal<0?'-':'')+fm(Math.abs(b.bal))+'</div></div>'+
     '<div class="cxa-mini"><span>استلم <b>'+fm(b.c)+'</b></span><span>صرف <b>'+fm(b.e)+'</b></span><span>رد <b>'+fm(b.r)+'</b></span></div></div>';
