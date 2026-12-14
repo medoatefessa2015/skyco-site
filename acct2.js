@@ -431,3 +431,22 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
  new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
  wrapDates();
 })();
+
+/* ds-dfmt-sync : keeps the dd/mm/yyyy overlay in step even when code sets the value with no event */
+;(function(){
+ if(window.__dfsync)return;window.__dfsync=1;
+ function fd(v){return v&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4):''}
+ function sync(){
+  var w=document.querySelectorAll('.dwrap');
+  for(var i=0;i<w.length;i++){
+   var inp=w[i].querySelector('input[type=date]'),s=w[i].querySelector('.dfmt');
+   if(!inp||!s)continue;
+   var t=fd(inp.value),want=t||'يوم/شهر/سنة';
+   if(s.textContent!==want){s.textContent=want;s.className='dfmt'+(t?'':' mut')}
+  }
+ }
+ setInterval(sync,300);
+ document.addEventListener('focusin',sync,true);
+ document.addEventListener('click',sync,true);
+ sync();
+})();
