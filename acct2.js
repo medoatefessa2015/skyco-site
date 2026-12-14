@@ -336,3 +336,25 @@ if(window.MutationObserver){new MutationObserver(function(){run()}).observe(docu
 (function(){var M={dash:'chart',inv:'receipt',quo:'docpen',bill:'file',wrk:'helmet',chq:'money',cus:'users',sup:'building',itm:'box',wdash:'chart',wh:'building',stk:'list',wcnt:'check',wrep:'chart',exp:'money',pay:'money',acc:'building',prj:'helmet',rep:'chart',par:'users',imp:'download',set:'gear',usr:'users'};
 function fix(){var L=document.querySelectorAll('#nav a[href]');for(var k=0;k<L.length;k++){var a=L[k];var t=(a.getAttribute('href')||'').replace('#','');var i=a.querySelector('i');if(!i||!M[t])continue;var want='ds-ic '+M[t];if(i.className!==want||i.textContent){i.className=want;i.textContent='';}}}
 setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeout(fix,1500);})();
+
+/* dsstage1nav: full icon map on span.ic + header action icons */
+;(function(){
+ var M={dash:'chart',rep:'chart',exp:'money',pay:'money',acc:'building',prj:'building',cli:'users',wrk:'helmet',chq:'money',inv:'receipt',quo:'docpen',bill:'file',cus:'users',sup:'building',itm:'box',par:'users',imp:'download',set:'gear'};
+ var H={'/stock-7f3a91.html':'box'};
+ function fix(){
+  var L=document.querySelectorAll('#nav a[href]'),k,a,t,n,ic;
+  for(k=0;k<L.length;k++){a=L[k];t=a.getAttribute('href')||'';
+   n=t.charAt(0)==='#'?M[t.slice(1)]:H[t];if(!n)continue;
+   ic=a.querySelector('.ic');
+   if(!ic){ic=document.createElement('span');ic.className='ic';a.insertBefore(ic,a.firstChild);}
+   if(!/ds-ic/.test(ic.className)||/�|[☀-➿�-�]/.test(ic.textContent)||ic.textContent.trim()!==''){
+    ic.className='ic ds-ic '+n;ic.textContent='';}
+  }
+  var hb=document.querySelector('#hact button');
+  if(hb&&hb.textContent.indexOf('⬇')>-1){hb.innerHTML='<span class="ds-ic download"></span>Excel';hb.classList.add('icb');}
+  var pb=document.querySelector('header .btn.plus');
+  if(pb&&pb.textContent.indexOf('＋')>-1){pb.innerHTML='<span class="ds-ic plus"></span>جديد';}
+ }
+ fix();setTimeout(fix,300);setTimeout(fix,1200);setInterval(fix,2500);
+ document.addEventListener('click',function(){setTimeout(fix,400);},true);
+})();
