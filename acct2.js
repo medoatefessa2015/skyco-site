@@ -276,6 +276,8 @@
       var rows=[].slice.call(tb.rows);if(rows.length<2)return;
       var head=rows[0];
       if(!head.querySelector("th"))return;
+      head.setAttribute("data-hd","1");
+      [].slice.call(tb.rows).forEach(function(r){if(r.querySelector("th"))r.setAttribute("data-hd","1");});
       var labels=[].map.call(head.cells,function(c){return (c.textContent||"").trim();});
       rows.slice(1).forEach(function(r){
         [].map.call(r.cells,function(c,i){ mark(c,i,labels); });

@@ -321,6 +321,10 @@ input::placeholder,textarea::placeholder{color:var(--ds-text-3)}
   main .card.tw td[data-e="1"],main .tw td[data-e="1"]{display:none!important}
   main .card.tw td[data-wide="1"],main .tw td[data-wide="1"]{grid-column:1/-1;text-align:start}
   main .card.tw td[data-wide="1"] .btn,main .tw td[data-wide="1"] .btn{width:100%}
+  main .card.tw tr[data-hd="1"],main .tw tr[data-hd="1"],main .card.tw tr:has(th),main .tw tr:has(th){display:none!important}
+  main .card.tw td>div[style],main .tw td>div[style]{display:flex!important;align-items:center;gap:6px;
+    justify-content:flex-start!important;flex-wrap:wrap}
+  main .card.tw td input[type="checkbox"],main .tw td input[type="checkbox"]{width:20px;height:20px;margin:0;flex:none}
   #ln table,#ln tbody,#ln tr,#ln td{display:revert}
   .qa-strip{grid-template-columns:1fr 1fr;gap:8px}
   .qa-strip button{min-height:48px;border-radius:var(--ds-r-2);font-size:13px}
