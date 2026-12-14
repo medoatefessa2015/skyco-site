@@ -305,12 +305,17 @@
     if(window.MutationObserver){if(v)new MutationObserver(function(){setTimeout(labelTables,60);}).observe(v,{childList:true});if(t)new MutationObserver(kick).observe(t,{childList:true,characterData:true,subtree:true});}
   });
 })();
-
-/* v2.9: افتح نافذة والدرج مفتوح؟ اقفل الدرج — طبقة واحدة بس */
-(function(){function hook(){var m=document.getElementById('modal'),s=document.getElementById('side');
- if(!m||!s||m.__dsHook)return;m.__dsHook=1;
- var close=function(){if(!m.hidden){s.classList.remove('open');var o=document.getElementById('ov');if(o)o.style.display='none'}};
- if(window.MutationObserver){new MutationObserver(close).observe(m,{attributes:true,attributeFilter:['hidden']})}
- document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(!m.hidden){var o=document.getElementById('ov');if(o)o.style.display='none';s.classList.remove('open')}},true)}}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();setTimeout(hook,1500)})();
+/* v2.9: طبقة واحدة بس — فتح نافذة يقفل الدرج، وEsc يقفل النافذة الأول */
+(function(){
+ function ovOff(){var o=document.getElementById('ov');if(o)o.style.display='none';var s=document.getElementById('side');if(s)s.classList.remove('open')}
+ function hook(){var m=document.getElementById('modal');if(!m||m.__dsH)return;m.__dsH=1;
+  if(window.MutationObserver){new MutationObserver(function(){if(!m.hidden)ovOff()}).observe(m,{attributes:true,attributeFilter:['hidden']})}}
+ document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape'&&e.keyCode!==27)return;
+  var m=document.getElementById('modal');
+  if(m&&!m.hidden){e.stopPropagation();try{if(window.W&&W.close)W.close()}catch(x){};ovOff();return}
+  ovOff()},true);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
+ setTimeout(hook,1200);setTimeout(hook,3000);
+})();
 
