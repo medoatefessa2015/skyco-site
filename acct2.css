@@ -307,3 +307,6 @@ tr.ds-void td[data-l="المبلغ"]{opacity:.55!important}
 /* ds-tt-dark2 : page titles on the dark theme */
 [data-t="dark"] .ds-tt{background:transparent!important;border-color:transparent!important}
 [data-t="dark"] .ds-tt h1,[data-t="dark"] .ds-tt h2,[data-t="dark"] .ds-tt h3,[data-t="dark"] .ds-tt > *{color:#e9eef8!important}
+
+/* ds-title-dark : page title takes the primary text colour on the dark theme */
+[data-t="dark"] header #title,[data-t="dark"] #title{color:#e9eef8!important}
