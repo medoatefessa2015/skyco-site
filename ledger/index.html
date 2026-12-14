@@ -1296,6 +1296,15 @@ try{new MutationObserver(scan).observe(document.body,{childList:true,subtree:tru
 
 <style id="ds-icons-bar">
 nav#nav i.ds-ic{font-size:19px;line-height:1}
+@media (max-width:899px){
+  nav#nav{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);gap:2px 0;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  nav#nav button{min-width:0;padding:4px 1px;font-size:9.5px;line-height:1.2;white-space:normal;
+    overflow:visible;display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav#nav button i,nav#nav button i.ds-ic{font-size:16px}
+  nav#nav button.on{color:var(--pri);background:none;box-shadow:none}
+  nav#nav button.on i.ds-ic{color:var(--acc)}
+}
 .invbox .miss{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 4px;
   padding:22px 16px;border:1px dashed rgba(34,51,95,.28);border-radius:14px;background:#f6f8fc;
   color:#6b7a99;font-weight:700;font-size:13px}
