@@ -450,3 +450,42 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
  document.addEventListener('click',sync,true);
  sync();
 })();
+/* ds-states */
+;(function(){
+ if(window.__dsStates)return;window.__dsStates=1;
+ var bar=document.createElement('div');bar.id='dsBar';document.body.appendChild(bar);
+ var pend=0,t0=0,tid=null;
+ function done(){pend=Math.max(0,pend-1);if(pend)return;var d=Date.now()-t0;clearTimeout(tid);
+  tid=setTimeout(function(){bar.classList.remove('on');t0=0},Math.max(0,280-d));}
+ function toast(msg){var t=document.querySelector('.ds-toast');
+  if(!t){t=document.createElement('div');t.className='ds-toast';document.body.appendChild(t);}
+  t.textContent=msg;requestAnimationFrame(function(){t.classList.add('on')});
+  clearTimeout(t.__h);t.__h=setTimeout(function(){t.classList.remove('on')},5200);}
+ window.dsToast=toast;
+ var of=window.fetch;
+ if(of){window.fetch=function(){pend++;if(!t0)t0=Date.now();bar.classList.add('on');
+  return of.apply(this,arguments).then(function(r){
+   if(!r.ok&&r.status>=500)toast('السيرفر مش بارد دلوقتي. جرّب تحديث الصفحة بعد شوية.');
+   done();return r;},function(e){toast('النت فصل أو الطلب ما وصلش. جرّب تاني.');
+   done();throw e;});};}
+ window.addEventListener('unhandledrejection',function(){done();});
+ window.addEventListener('error',function(e){if(e&&e.message&&/fetch|network|load/i.test(e.message))toast('حصل خطأ في تحميل البيانات. جرّب تحديث الصفحة.');});
+ var ICON="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 7h16v12H4z'/><path d='M4 7l2-3h12l2 3'/><path d='M9 13h6'/></svg>";
+ function scan(){
+  var tbs=document.querySelectorAll('table');
+  for(var i=0;i<tbs.length;i++){var tb=tbs[i],b=tb.tBodies[0];if(!b)continue;
+   var e=b.querySelector('.ds-empty');
+   if(b.rows.length===0||(b.rows.length===1&&e)){
+    if(!e&&b.rows.length===0){var tr=document.createElement('tr');tr.className='ds-empty';
+     var td=document.createElement('td');
+     var hd=tb.tHead&&tb.tHead.rows[0]?tb.tHead.rows[0].cells.length:1;
+     td.colSpan=hd;
+     td.innerHTML='<span class="ds-ei"><i style="--m:url(&quot;data:image/svg+xml;utf8,'+ICON+'&quot;)"></i></span><div>مفيش بيانات هنا لسه</div>';
+     tr.appendChild(td);b.appendChild(tr);}
+   } else if(e){e.remove();}
+  }
+ }
+ var mo=new MutationObserver(function(){clearTimeout(scan.__t);scan.__t=setTimeout(scan,120);});
+ mo.observe(document.body,{childList:true,subtree:true});
+ setTimeout(scan,600);
+})();
