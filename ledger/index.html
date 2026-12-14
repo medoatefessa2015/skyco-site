@@ -300,17 +300,13 @@ main#app:before:empty{display:none}
 
 @media print{header:after,nav,main#app:before{display:none!important}}
 </style>
-<style id="ds-rowicons">
-/* ds-rowicons : row-type icons at full contrast in a soft circular chip */
-.row .ic{width:34px!important;height:34px!important;border-radius:999px!important;border:0!important;
- background:#eef2f9!important;-webkit-mask:none!important;mask:none!important;box-shadow:none!important;
- display:grid!important;place-items:center!important;flex:none!important;font-size:0!important;
- opacity:1!important;filter:none!important;color:#22335f!important}
-.row .ic:before{content:""!important;display:block!important;width:17px!important;height:17px!important;
- background:#22335f!important;-webkit-mask:var(--dsi) center/contain no-repeat;mask:var(--dsi) center/contain no-repeat}
-.row .ic.c{--dsi:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3v12'/><path d='M6.5 10.5L12 16l5.5-5.5'/><path d='M4 21h16'/></svg>");background:#e9eef8!important}
-.row .ic.e{--dsi:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21V9'/><path d='M6.5 13.5L12 8l5.5 5.5'/><path d='M4 3h16'/></svg>");background:#eef2f9!important}
-.row .ic.r{--dsi:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M9 5L4 10l5 5'/><path d='M4 10h9a6 6 0 016 6v3'/></svg>");background:#eef2f9!important}
+<style id="ds-invg">
+/* ds-invg : invoice-photo indicator as a navy icon, same weight as the row icon */
+.row .invg{font-size:0!important;width:26px!important;height:26px!important;padding:0!important;border:0!important;
+ background:transparent!important;box-shadow:none!important;display:grid!important;place-items:center!important;
+ color:#22335f!important;flex:none!important;margin-inline-start:2px}
+.row .invg:before{content:""!important;display:block!important;width:15px!important;height:15px!important;
+ background:#22335f!important;-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 8h3l1.6-2.2h6.8L17 8h3v11H4z'/><circle cx='12' cy='13.2' r='3.2'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 8h3l1.6-2.2h6.8L17 8h3v11H4z'/><circle cx='12' cy='13.2' r='3.2'/></svg>") center/contain no-repeat}
 </style></head>
 <body>
 <div id="login" hidden>
