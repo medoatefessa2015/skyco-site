@@ -260,6 +260,44 @@ main#app:before:empty{display:none}
 #a2hs.ios .arw{color:var(--pri)}
 .upProg{background:#22335f}
 @media(max-width:420px){main#app:before{font-size:17px}}
+
+/* 1) شرائح المهندسين: تلفّ سطرين بدل ما تتقطع */
+.chips{flex-wrap:wrap;overflow:visible;row-gap:7px;padding:2px 0 8px}
+.chips button{max-width:100%}
+/* 3) أيقونات الحركات: علامات مسطّحة بالمقاس بدل الدواير الملونة */
+.row .ic{width:36px;height:36px;border-radius:10px;border:1.5px solid transparent;background:transparent;
+ box-shadow:none;font-size:0;line-height:1}
+.row .ic:before{font-size:16px;font-weight:800;line-height:1;
+ font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+.row .ic.c{background:rgba(34,51,95,.07);border-color:rgba(34,51,95,.30);color:#22335f}
+.row .ic.c:before{content:"\2193"}
+.row .ic.e{background:rgba(192,57,43,.07);border-color:rgba(192,57,43,.30);color:#c0392b}
+.row .ic.e:before{content:"\2191"}
+.row .ic.r{background:rgba(249,200,61,.18);border-color:rgba(224,168,0,.45);color:#8a6508}
+.row .ic.r:before{content:"\21BA"}
+[data-t=dark] .row .ic.c{color:#a9bde4;border-color:rgba(169,189,228,.4);background:rgba(169,189,228,.10)}
+[data-t=dark] .row .ic.e{color:#f09a8e;border-color:rgba(240,154,142,.4);background:rgba(240,154,142,.10)}
+[data-t=dark] .row .ic.r{color:#f9c83d;border-color:rgba(249,200,61,.45);background:rgba(249,200,61,.12)}
+/* 2) الديسكتوب: سايدبار كحلي زي المحاسبي، نفس السبعة وبنفس الترتيب */
+@media(min-width:900px){
+  body{padding-bottom:0;padding-inline-start:212px}
+  nav#nav{position:fixed;inset-block:0;inset-inline-start:0;inset-inline-end:auto;width:212px;
+   display:flex;flex-direction:column;gap:3px;align-items:stretch;
+   padding:16px 10px;border-radius:0;border:0;background:linear-gradient(180deg,#1b2b52,#131c36);
+   -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:2px 0 24px -18px rgba(0,0,0,.6)}
+  nav#nav:before{content:"عهدتي";display:block;color:#fff;font-weight:800;font-size:15px;
+   padding:6px 12px 12px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.12);letter-spacing:0}
+  nav#nav button{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;
+   padding:10px 12px;border-radius:10px;color:#c9d4ea;font-size:13px;font-weight:700;text-align:start}
+  nav#nav button i{font-size:16px;line-height:1}
+  nav#nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+  nav#nav button.on{background:rgba(249,200,61,.16);color:#fff;box-shadow:inset 3px 0 0 var(--acc)}
+  [data-t=dark] nav#nav{background:linear-gradient(180deg,#16233d,#0d1524)}
+  header{padding-inline-start:max(15px,calc(15px + 0px))}
+  main{max-width:860px;padding:18px 20px}
+  .grid{grid-template-columns:1fr 1fr 1fr;gap:12px}
+}
+
 @media print{header:after,nav,main#app:before{display:none!important}}
 </style>
 </head>
