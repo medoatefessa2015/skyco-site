@@ -303,3 +303,7 @@ tr.ds-void td[data-l="المبلغ"]{opacity:.55!important}
 [data-t="dark"] .ds-tt{background:#162034!important;border-color:#2b3a55!important;color:#e9eef8!important}
 [data-t="dark"] .ds-tt h1,[data-t="dark"] .ds-tt h2,[data-t="dark"] .ds-tt h3,[data-t="dark"] .ds-tt .h1,[data-t="dark"] .ds-tt b{color:#e9eef8!important}
 [data-t="dark"] .ds-tt small,[data-t="dark"] .ds-tt .mut{color:#a4b5c8!important}
+
+/* ds-tt-dark2 : page titles on the dark theme */
+[data-t="dark"] .ds-tt{background:transparent!important;border-color:transparent!important}
+[data-t="dark"] .ds-tt h1,[data-t="dark"] .ds-tt h2,[data-t="dark"] .ds-tt h3,[data-t="dark"] .ds-tt > *{color:#e9eef8!important}
