@@ -392,3 +392,4 @@ input::placeholder,textarea::placeholder{color:var(--ds-text-3)}
 .ds-miss svg{color:#8a99b8;flex:none}
 
 .bnav .fab{color:#f9c83d!important}.bnav .fab:before{color:#f9c83d!important}
+.bnav .fab{color:#f9c83d!important}.bnav .fab:before{color:#f9c83d!important}.bnav{padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}.bnav .fab{margin-top:-16px!important}
