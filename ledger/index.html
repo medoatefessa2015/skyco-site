@@ -1259,5 +1259,45 @@ window.addEventListener("load",watch);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
+
+<script>(function(){
+if(window.__dsHist)return;window.__dsHist=1;
+var items=[],sup=0;
+function push(closer){items.push(closer);try{history.pushState({ds:items.length},'')}catch(e){}}
+function drop(){if(!items.length)return;items.pop();sup++;try{history.back()}catch(e){sup--}}
+function top(){return items.length}
+window.addEventListener('popstate',function(e){
+ if(sup>0){sup--;return}
+ var c=items.pop();if(c){try{c()}catch(x){}}
+},false);
+/* الصفحات: كل فتح صفحة يدفع خطوة، والرجوع يرجّع اللي تحتها */
+try{
+ var _go=window.go;
+ if(typeof _go==='function'&&!_go.__ds){
+  var w=function(p){var prev=window.page;
+   if(p!==prev){var y=window.scrollY||0;var back=prev;push(function(){try{_go(back||'home')}catch(e){};try{window.scrollTo(0,y)}catch(e){}});}
+   return _go.apply(this,arguments)};
+  w.__ds=1;window.go=w;
+ }
+}catch(e){}
+/* الأوفرلايات: أي طبقة عايمة جديدة تدفع خطوة، وقفلها باللمس يسحب الخطوة */
+function closeOv(el){var c=el.querySelector('[data-x],[data-close],.x,.close');
+ if(c){try{c.click();return}catch(e){}}
+ var b=[].filter.call(el.querySelectorAll('button,[role=button]'),function(z){return /إغلاق|رجوع|×|✕|تم/.test(z.textContent||'')})[0];
+ if(b){try{b.click();return}catch(e){}}
+ el.style.display='none'}
+try{
+ var known=new Set();
+ function scan(){
+  [].forEach.call(document.querySelectorAll('.invov,.ds-sheet,.sheetov,.movov'),function(el){
+   var s=getComputedStyle(el);var on=s.display!=='none'&&s.visibility!=='hidden';
+   if(on&&!known.has(el)){known.add(el);push(function(){closeOv(el)});}
+   else if(!on&&known.has(el)){known.delete(el);drop();}
+  });
+ }
+ if(window.MutationObserver){new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','hidden','class']})}
+ setTimeout(scan,800);
+}catch(e){}
+})()</script>
 </body>
 </html>
