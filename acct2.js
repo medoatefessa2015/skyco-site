@@ -306,3 +306,11 @@
   });
 })();
 
+/* v2.9: افتح نافذة والدرج مفتوح؟ اقفل الدرج — طبقة واحدة بس */
+(function(){function hook(){var m=document.getElementById('modal'),s=document.getElementById('side');
+ if(!m||!s||m.__dsHook)return;m.__dsHook=1;
+ var close=function(){if(!m.hidden){s.classList.remove('open');var o=document.getElementById('ov');if(o)o.style.display='none'}};
+ if(window.MutationObserver){new MutationObserver(close).observe(m,{attributes:true,attributeFilter:['hidden']})}
+ document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(!m.hidden){var o=document.getElementById('ov');if(o)o.style.display='none';s.classList.remove('open')}},true)}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();setTimeout(hook,1500)})();
+
