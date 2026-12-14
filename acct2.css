@@ -298,3 +298,8 @@ tr.ds-void td[data-l="المبلغ"]{opacity:.55!important}
 [data-t="dark"] .fab{box-shadow:0 6px 18px rgba(0,0,0,.5)!important}
 [data-t="dark"] .chart text,[data-t="dark"] .axis text,[data-t="dark"] svg text{fill:#a4b5c8!important}
 [data-t="dark"] .kpi .v,[data-t="dark"] .kpi .v b{color:#f4f8ff!important}
+
+/* ds-acct-dark3 : titles and bubbles inside the dark theme */
+[data-t="dark"] .ds-tt{background:#162034!important;border-color:#2b3a55!important;color:#e9eef8!important}
+[data-t="dark"] .ds-tt h1,[data-t="dark"] .ds-tt h2,[data-t="dark"] .ds-tt h3,[data-t="dark"] .ds-tt .h1,[data-t="dark"] .ds-tt b{color:#e9eef8!important}
+[data-t="dark"] .ds-tt small,[data-t="dark"] .ds-tt .mut{color:#a4b5c8!important}
