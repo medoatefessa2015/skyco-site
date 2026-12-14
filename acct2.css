@@ -246,3 +246,11 @@ tr.ds-void td[data-l="المبلغ"]{opacity:.55!important}
 .dwrap .dfmt{position:absolute;top:50%;left:12px;transform:translateY(-50%);direction:ltr;font-size:13.5px;
  color:#22335f;font-weight:600;pointer-events:none;letter-spacing:.3px}
 .dwrap .dfmt.mut{color:#9aa7bd;font-weight:500}
+/* ds-dfmt-fix : hide native segment highlight/selection behind the overlay */
+.dwrap .dfmt{background:#fff;padding:0 3px;border-radius:4px}
+.dwrap input[type=date]::selection{background:transparent!important;color:transparent!important}
+.dwrap input[type=date]::-moz-selection{background:transparent!important;color:transparent!important}
+.dwrap input[type=date]::-webkit-datetime-edit-day-field:focus,
+.dwrap input[type=date]::-webkit-datetime-edit-month-field:focus,
+.dwrap input[type=date]::-webkit-datetime-edit-year-field:focus{background:transparent!important;color:transparent!important;outline:0!important}
+.dwrap input[type=date]:focus{outline:0!important}
