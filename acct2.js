@@ -381,3 +381,16 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
  new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,characterData:true});
  scan();
 })();
+
+/* ds-digits: Latin numerals everywhere */
+;(function(){
+ var MAP={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9'};
+ var RE=/[\u0660-\u0669\u06F0-\u06F9]/;
+ function fx(n){var v=n.nodeValue;if(!v||!RE.test(v))return;n.nodeValue=v.replace(/[\u0660-\u0669\u06F0-\u06F9]/g,function(c){return MAP[c]||c});}
+ function walk(root){if(!root)return;if(root.nodeType===3){fx(root);return;}
+  var nm=root.nodeName;if(nm==='INPUT'||nm==='SELECT'||nm==='TEXTAREA'||nm==='SCRIPT'||nm==='STYLE')return;
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),a=[];while(w.nextNode())a.push(w.currentNode);
+  for(var i=0;i<a.length;i++)fx(a[i]);}
+ var t=null;function scan(){clearTimeout(t);t=setTimeout(function(){walk(document.querySelector('main')||document.body);},150);}
+ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,characterData:true});scan();
+})();
