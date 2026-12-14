@@ -224,3 +224,9 @@ main .tw{border-radius:14px!important;overflow:hidden!important}
 .modal label,.f label{font-size:12px!important;font-weight:700!important;color:#7a879f!important}
 .modal input,.modal select,.modal textarea,.f input,.f select{min-height:40px!important;border:1px solid #e6ecf6!important;border-radius:10px!important;padding:0 10px!important;font-size:13.5px!important;background:#fff!important}
 .modal input:focus,.modal select:focus,.modal textarea:focus,.f input:focus,.f select:focus{border-color:#22335f!important;box-shadow:0 0 0 3px rgba(34,51,95,.10)!important;outline:0!important}
+
+/* ds-void : cancelled rows keep full contrast, badge instead of a line through Arabic */
+tr.ds-void,tr.ds-void td,tr.ds-void td *{text-decoration:none!important;opacity:1!important}
+tr.ds-void{background:#fffbf9!important}
+tr.ds-void td:first-child::before{content:"ملغي";display:inline-block;font-size:10.5px;font-weight:800;color:#c0392b;background:#fdecea;border:1px solid #f6cfc9;border-radius:6px;padding:1px 6px;margin-inline-end:6px;vertical-align:middle;line-height:1.6;white-space:nowrap}
+tr.ds-void td[data-l="المبلغ"]{opacity:.55!important}
