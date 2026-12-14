@@ -303,19 +303,24 @@ input::placeholder,textarea::placeholder{color:var(--ds-text-3)}
   .bnav .fab{flex:0 0 52px;height:52px;border-radius:50%;font-size:24px;margin-top:-22px;border:0}
 
 
-  /* phones: every data table becomes one card per row, labels on the right */
+  /* phones: every data table becomes one card per row, stacked label + value */
   main .tw,main .card.tw{overflow:visible}
   main .card.tw table,main .tw table{display:block!important;min-width:0!important;width:100%}
   main .card.tw thead,main .tw thead{display:none!important}
   main .card.tw tbody,main .tw tbody{display:block!important}
-  main .card.tw tr,main .tw tr{display:grid!important;grid-template-columns:1fr 1fr;gap:1px 12px;
+  main .card.tw tr,main .tw tr{display:grid!important;grid-template-columns:1fr 1fr;gap:10px 14px;align-items:start;
     padding:12px 14px;border-bottom:1px solid var(--ds-line);background:var(--ds-surface)}
-  main .card.tw tbody tr:first-child,main .tw tbody tr:first-child{display:none!important}
-  main .card.tw td,main .tw td{display:flex!important;justify-content:space-between;gap:8px;border:0!important;
-    padding:3px 0!important;white-space:normal!important;position:static!important;box-shadow:none!important;background:none!important}
-  main .card.tw td:before,main .tw td:before{content:attr(data-l);font-size:11px;font-weight:700;color:var(--ds-text-3);flex:none}
-  main .card.tw td:not([data-l]):before,main .tw td:not([data-l]):before{content:none}
+  main .card.tw td,main .tw td{display:block!important;min-width:0!important;max-width:100%;
+    padding:0!important;border:0!important;white-space:normal!important;position:static!important;
+    box-shadow:none!important;background:none!important;text-align:right;
+    font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+  main .card.tw td:before,main .tw td:before{content:attr(data-l);display:block;font-size:10.5px;font-weight:700;
+    color:var(--ds-text-3);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main .card.tw td:not([data-l]):before,main .tw td:not([data-l]):before,
   main .card.tw td[data-l=""]:before,main .tw td[data-l=""]:before{content:none}
+  main .card.tw td[data-e="1"],main .tw td[data-e="1"]{display:none!important}
+  main .card.tw td[data-wide="1"],main .tw td[data-wide="1"]{grid-column:1/-1;text-align:start}
+  main .card.tw td[data-wide="1"] .btn,main .tw td[data-wide="1"] .btn{width:100%}
   #ln table,#ln tbody,#ln tr,#ln td{display:revert}
   .qa-strip{grid-template-columns:1fr 1fr;gap:8px}
   .qa-strip button{min-height:48px;border-radius:var(--ds-r-2);font-size:13px}

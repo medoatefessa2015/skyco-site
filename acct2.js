@@ -261,16 +261,24 @@
     }
     labelTables();
   }
+  function mark(c,i,labels){
+    if(labels[i])c.setAttribute("data-l",labels[i]);
+    var act=c.querySelector("button,.btn,a,input,select");
+    var tx=(c.textContent||"").trim();
+    if(!tx&&!act){c.setAttribute("data-e","1");return;}
+    c.removeAttribute("data-e");
+    if(act)c.setAttribute("data-wide","1");else c.removeAttribute("data-wide");
+  }
   function labelTables(){
     var v=document.getElementById("view");if(!v)return;
     [].slice.call(v.querySelectorAll("table")).forEach(function(tb){
-      if(tb.closest("#ln")||tb.getAttribute("data-lb")==="1")return;
+      if(tb.closest("#ln"))return;
       var rows=[].slice.call(tb.rows);if(rows.length<2)return;
       var head=rows[0];
       if(!head.querySelector("th"))return;
       var labels=[].map.call(head.cells,function(c){return (c.textContent||"").trim();});
       rows.slice(1).forEach(function(r){
-        [].map.call(r.cells,function(c,i){ if(labels[i])c.setAttribute("data-l",labels[i]); });
+        [].map.call(r.cells,function(c,i){ mark(c,i,labels); });
       });
       tb.setAttribute("data-lb","1");
     });
