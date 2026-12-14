@@ -331,3 +331,8 @@ setTimeout(run,700);setTimeout(run,2000);
 if(window.MutationObserver){new MutationObserver(function(){run()}).observe(document.body,{childList:true,subtree:true})}
 })();
 
+
+;/* sidebar icon map by tab id */
+(function(){var M={dash:'chart',inv:'receipt',quo:'docpen',bill:'file',wrk:'helmet',chq:'money',cus:'users',sup:'building',itm:'box',wdash:'chart',wh:'building',stk:'list',wcnt:'check',wrep:'chart',exp:'money',pay:'money',acc:'building',prj:'helmet',rep:'chart',par:'users',imp:'download',set:'gear',usr:'users'};
+function fix(){var L=document.querySelectorAll('#nav a[href]');for(var k=0;k<L.length;k++){var a=L[k];var t=(a.getAttribute('href')||'').replace('#','');var i=a.querySelector('i');if(!i||!M[t])continue;var want='ds-ic '+M[t];if(i.className!==want||i.textContent){i.className=want;i.textContent='';}}}
+setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeout(fix,1500);})();
