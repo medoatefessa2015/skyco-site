@@ -365,7 +365,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
  function fixNode(n){
   var v=n.nodeValue;if(!v)return;
   if(v.indexOf('-')>-1){RE.lastIndex=0;if(RE.test(v)){RE.lastIndex=0;n.nodeValue=v.replace(RE,'$3/$2/$1');v=n.nodeValue;}}
-  if(v&&EMOJI.test(v)){EMOJI.lastIndex=0;var nv=v.replace(EMOJI,'').replace(/\s{2,}/g,' ');if(nv!==v)n.nodeValue=nv;}
+  if(v&&/الخير/.test(v)&&EMOJI.test(v)){EMOJI.lastIndex=0;var nv=v.replace(EMOJI,'').replace(/\s{2,}/g,' ');if(nv!==v)n.nodeValue=nv;}
  }
  function walk(root){
   if(!root)return;
