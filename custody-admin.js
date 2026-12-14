@@ -57,7 +57,7 @@ async function loadAll(){
 }
 function bal(id){
   var c=0,e=0,r=0;
-  for(var i=0;i<E.length;i++){var x=E[i];if(x.holder_id!==id||x.acc_voided)continue;
+  for(var i=0;i<E.length;i++){var x=E[i];if(x.holder_id!==id)continue;
     if(x.type==='c')c+=+x.amt||0;else if(x.type==='e')e+=+x.amt||0;else if(x.type==='r')r+=+x.amt||0;}
   return {c:c,e:e,r:r,bal:c-e-r};
 }
