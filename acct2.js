@@ -281,7 +281,7 @@
       var labels=[].map.call(head.cells,function(c){return (c.textContent||"").trim();});
       var phone=window.innerWidth<=820;
       rows.slice(1).forEach(function(r){
-        var st=r.getAttribute("style")||"";
+        var st=(r.getAttribute("style")||"")+" "+(r.getAttribute("data-sd")||"");
         if(st.indexOf("line-through")>=0){
           r.setAttribute("data-void","1");
           r.setAttribute("data-void-label","\u0645\u0644\u063a\u064a");
