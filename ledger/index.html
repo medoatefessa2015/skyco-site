@@ -170,7 +170,7 @@ nav button.on{color:var(--pri);font-weight:800;background:linear-gradient(180deg
 .invSize{margin-top:6px;font-size:12px}
 </style>
 <script src="upd.js?v=20261214a" defer></script><style>.avd{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-4px 0 8px;padding:8px 10px;border-radius:10px;background:#fef3c7;color:#92400e;font-size:12.5px}
-.avd b{font-weight:800}.avdrow{opacity:.75}</style><link rel="stylesheet" href="../sky-design.css?v=20261214k">
+.avd b{font-weight:800}.avdrow{opacity:.75}</style><link rel="stylesheet" href="../sky-design.css?v=20261214q">
 <style id="ds-ledger-theme">
 /* عهدتي — نفس شل البرنامج المحاسبي ونفس بليتة اللوجو (كحلي #22335f / ذهبي #f9c83d) */
 :root{--bg:#f4f6fb;--card:#fff;--tx:#131c36;--mut:#5c6880;--br:#e3e8f1;--pri:#22335f;--pri2:#2e4370;--acc:#f9c83d;
@@ -693,7 +693,7 @@ function repBlock(t,arr){var tot=arr.reduce(function(a,b){return a+b.v},0),h='<d
 arr.forEach(function(g){var p=tot?Math.round(g.v/tot*100):0;h+='<div style="margin-bottom:10px"><div class="tt"><span>'+esc(g.k)+'</span><b style="direction:ltr">'+fm(g.v)+' <span class="mut">('+p+'%)</span></b></div><div class="bar"><i style="width:'+p+'%"></i></div></div>'});return h+'</div>'}
 function repP(){
   var list=visible(),s=sums(list),b=balTxt(s.bal),h=scopeBar();
-  h+='<div class="card"><h2>الخلاصة</h2><div class="tt row"><span>إجمالي العهدة المستلمة</span><b class="pos">'+fm(s.c)+'</b></div><div class="tt row"><span>إجمالي المصروفات</span><b class="neg">'+fm(s.e)+'</b></div>'+(s.fee>0?'<div class="tt row"><span>منها عمولة إنستاباي</span><b class="neg" style="direction:ltr">'+fm(s.fee)+'</b></div>':'')+'<div class="tt row"><span>المردود</span><b>'+fm(s.r)+'</b></div><div class="tt row"><span><b>'+b.t+'</b></span><b class="'+b.k+'" style="direction:ltr;font-size:20px">'+(s.bal<0?'-':'')+fm(Math.abs(s.bal))+'</b></div>'+(s.fee>0?'<div class="mut" style="margin-top:6px">عمولة إنستاباي محسوبة جوه إجمالي المصروفات وبتتخصم من العهدة. تقسيم المصروفات تحت بالمبلغ الأساسي قبل العمولة.</div>':'')+'</div>';
+  h+='<div class="card"><h2>الخلاصة</h2><div class="tt row"><span>إجمالي العهدة المستلمة</span><b class="pos">'+fm(s.c)+'</b></div><div class="tt row"><span>إجمالي المصروفات</span><b class="neg">'+fm(s.e)+'</b></div>'+(s.fee>0?'<div class="tt row"><span>منها عمولة إنستاباي</span><b class="neg" style="direction:ltr">'+fm(s.fee)+'</b></div>':'')+'<div class="tt row"><span>المردود</span><b>'+fm(s.r)+'</b></div><div class="tt row"><span><b>'+(s.bal<0?'ليك':b.t)+'</b></span><b class="'+b.k+'" style="direction:ltr;font-size:20px">'+fm(Math.abs(s.bal))+'</b></div>'+(s.fee>0?'<div class="mut" style="margin-top:6px">عمولة إنستاباي محسوبة جوه إجمالي المصروفات وبتتخصم من العهدة. تقسيم المصروفات تحت بالمبلغ الأساسي قبل العمولة.</div>':'')+'</div>';
   var mm={};list.forEach(function(x){if(x.type==='e'){var k=String(x.edate).slice(0,7);mm[k]=(mm[k]||0)+x.amt}});
   h+=repBlock('المصروفات حسب النوع',groupE(list,'cat'))+repBlock('المصروفات حسب الموقع',groupE(list,'site'))+repBlock('المصروفات حسب الشهر',Object.keys(mm).sort().reverse().map(function(k){return{k:k,v:mm[k]}}));
   h+='<button class="btn sec noprint" id="printBtn">🖨️ طباعة / حفظ PDF</button>';
@@ -860,6 +860,8 @@ async function showInv(id){
   o.innerHTML='<div class="invbox"><div class="invh"><b>صورة الفاتورة</b><button type="button" class="btn sec" id="invClose">إغلاق</button></div><img alt="فاتورة" src=""><div class="mut" id="invMsg">بيتحمّل...</div></div>';
   document.body.appendChild(o);
   var cl=o.querySelector('#invClose');if(cl)cl.onclick=function(){o.remove()};
+  var im0=o.querySelector('img');if(im0)im0.onerror=function(){this.style.display='none';
+    var m=o.querySelector('#invMsg');if(m){m.className='miss';m.innerHTML='<span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5h3l1.5-2.5h8l1.5 2.5h3v11h-17z"/><circle cx="12" cy="13.6" r="3.3"/><path d="M4 4l16 16"/></svg></span><span>الصورة مش متاحة</span>'}};
   o.onclick=function(e){if(e.target===o)o.remove()};
   try{
     var d=await api('/storage/v1/object/sign/custody-invoices/'+path,{method:'POST',body:JSON.stringify({expiresIn:3600})});
@@ -1290,6 +1292,30 @@ function scan(){
  });
 }
 try{new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','hidden','class']});setTimeout(scan,900)}catch(e){}
+})()</script>
+
+<style id="ds-icons-bar">
+nav#nav i.ds-ic{font-size:19px;line-height:1}
+@media (max-width:899px){
+  nav#nav{gap:0;padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+  nav#nav button{min-width:0;padding:6px 1px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  nav#nav button i,nav#nav button i.ds-ic{font-size:18px}
+}
+.invbox .miss{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 4px;
+  padding:22px 16px;border:1px dashed rgba(34,51,95,.28);border-radius:14px;background:#f6f8fc;
+  color:#6b7a99;font-weight:700;font-size:13px}
+.invbox .miss .mi{display:inline-flex;color:#8a99b8}
+</style>
+
+<script>(function(){
+var MAP={'\uD83C\uDFE0':'home','\uD83E\uDDFE':'receipt','\uD83C\uDFD7':'building','\u2630':'menu','\uFF0B':'plus','\u2795':'plus','\uD83D\uDCDD':'docpen','\uD83D\uDCCB':'list','\uD83D\uDCCA':'chart','\uD83D\uDC77':'helmet','\u2699':'gear','\uD83D\uDCE6':'box','\uD83D\uDCB0':'money','\uD83D\uDC65':'users','\uD83D\uDCF7':'camera','\uD83D\uDCC4':'file','\uD83D\uDD0D':'search','\uD83D\uDD14':'bell','\u2705':'check','\u274C':'x','\uD83D\uDDD1':'trash','\u270F':'edit','\u2B07':'download','\u2B06':'upload','\uD83D\uDCC5':'calendar','\u23F1':'clock'};
+function run(){
+ [].forEach.call(document.querySelectorAll('#nav i,.ic,.bnav i'),function(i){
+  var t=(i.textContent||'').replace(/\uFE0F/g,'').trim();if(!t)return;
+  var c=MAP[t];if(!c)return;i.textContent='';i.classList.add('ds-ic',c)})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+setTimeout(run,600);setTimeout(run,1800);
+try{new MutationObserver(function(){run()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 })()</script>
 </body>
 </html>
