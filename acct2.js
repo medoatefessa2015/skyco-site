@@ -4,9 +4,10 @@
   var STOCK_URL = "/stock-7f3a91.html";
   var GROUPS = [
     ["نظرة عامة", ["dash", "rep"]],
-    ["البيع والشراء", ["inv", "quo", "bill", "cus", "sup", "itm"]],
     ["التشغيل اليومي", ["exp", "pay", "acc", "prj", "wrk", "chq"]],
-        ["أدوات", ["par", "imp", "set"]]
+    ["البيع والشراء", ["inv", "quo", "bill", "cus", "sup", "itm"]],
+    ["المخازن", ["__stock"]],
+    ["أدوات", ["par", "imp", "set"]]
   ];
   var CREATE = [
     ["مصروف جديد", "مصروف"], ["فاتورة جديدة", "فاتورة"], ["عرض سعر جديد", "عرض سعر"], ["دفعة جديدة", "دفعة"]
@@ -31,6 +32,12 @@
     var frag = document.createDocumentFragment();
     GROUPS.forEach(function (g) {
       var items = g[1].map(function (k) { return map[k]; }).filter(Boolean);
+      if (g[0] === "المخازن" && !items.length) {
+        var sa = document.createElement("a");
+        sa.href = STOCK_URL;
+        sa.innerHTML = "<i>\uD83D\uDCE6</i>برنامج المخازن";
+        items = [sa];
+      }
       if (!items.length) return;
       var h = document.createElement("div"); h.className = "navgrp"; h.textContent = g[0];
       frag.appendChild(h);
