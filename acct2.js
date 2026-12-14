@@ -249,10 +249,15 @@
     app.setAttribute("data-page",k);
     var hd=document.querySelector("main>header"),t=document.getElementById("title");
     if(!hd||!t)return;
+    var tt=hd.querySelector(".ds-tt");
+    if(!tt){
+      tt=document.createElement("div");tt.className="ds-tt";
+      hd.insertBefore(tt,t);tt.appendChild(t);
+      var c0=document.createElement("div");c0.className="ds-crumb";tt.insertBefore(c0,t);
+    }
+    var c=tt.querySelector(".ds-crumb");
     var act=document.querySelector("#nav a.on"),grp="";
     if(act){var p=act.previousElementSibling;while(p&&!grp){if(p.className&&(" "+p.className+" ").indexOf(" navgrp ")>=0)grp=(p.textContent||"").trim();p=p.previousElementSibling;}}
-    var c=hd.querySelector(".ds-crumb");
-    if(!c){c=document.createElement("div");c.className="ds-crumb";hd.insertBefore(c,t);}
     var brand=document.querySelector("#side .brand");
     var line=grp||(brand?brand.textContent.trim():"");
     if(c.textContent!==line)c.textContent=line;
