@@ -325,6 +325,11 @@ input::placeholder,textarea::placeholder{color:var(--ds-text-3)}
   main .card.tw td>div[style],main .tw td>div[style]{display:flex!important;align-items:center;gap:6px;
     justify-content:flex-start!important;flex-wrap:wrap}
   main .card.tw td input[type="checkbox"],main .tw td input[type="checkbox"]{width:20px;height:20px;margin:0;flex:none}
+  main .card.tw tr[data-void="1"],main .tw tr[data-void="1"]{opacity:.9!important;background:var(--ds-surface-2)}
+  main .card.tw tr[data-void="1"]::before,main .tw tr[data-void="1"]::before{content:attr(data-void-label);
+    grid-column:1/-1;justify-self:start;font-size:10px;font-weight:800;color:#b23c2e;
+    background:rgba(178,60,46,.1);border-radius:999px;padding:1px 8px;margin:0 0 4px}
+  main .card.tw tr[data-void="1"] td,main .tw tr[data-void="1"] td{color:var(--ds-text-2)}
   #ln table,#ln tbody,#ln tr,#ln td{display:revert}
   .qa-strip{grid-template-columns:1fr 1fr;gap:8px}
   .qa-strip button{min-height:48px;border-radius:var(--ds-r-2);font-size:13px}
