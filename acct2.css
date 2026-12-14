@@ -273,3 +273,17 @@ tr.ds-void td[data-l="المبلغ"]{opacity:.55!important}
  line-height:1!important}
 /* ds-dfmt-cover2 */
 .dwrap .dfmt{top:1px!important;bottom:1px!important;left:1px!important;right:33px!important;transform:none!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;padding:0 11px!important;background:#fff!important;border-radius:9px!important;pointer-events:none!important;line-height:1!important}
+
+/* ds-acct-dark : cards and chrome readable on the dark theme */
+[data-t="dark"] body{background:#0a1220!important;color:#e9eef8!important}
+[data-t="dark"] .card,[data-t="dark"] .card.kpi,[data-t="dark"] .kpi{background:#162034!important;border-color:#2b3a55!important;box-shadow:none!important;color:#e9eef8!important}
+[data-t="dark"] .kpi .v,[data-t="dark"] .kpi .l,[data-t="dark"] .kpi b,[data-t="dark"] .kpi small{color:inherit}
+[data-t="dark"] .kpi .l,[data-t="dark"] .kpi small,[data-t="dark"] .mut{color:#a4b5c8!important}
+[data-t="dark"] header{background:#0f1826!important;border-bottom-color:#2b3a55!important;color:#e9eef8!important}
+[data-t="dark"] .btn.sec,[data-t="dark"] .ghost,[data-t="dark"] button.ghost{background:#17222f!important;color:#e9eef8!important;border-color:#2b3a55!important}
+[data-t="dark"] .card .row,[data-t="dark"] .card tr{border-color:rgba(255,255,255,.08)!important}
+[data-t="dark"] .card table th{background:#1b2740!important;color:#b9c8db!important}
+[data-t="dark"] .card table td{color:#e9eef8!important}
+[data-t="dark"] .card table tr:nth-child(even) td{background:rgba(255,255,255,.02)!important}
+[data-t="dark"] .neg{color:#f87171!important}
+[data-t="dark"] .pos{color:#3ecf8e!important}
