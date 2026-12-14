@@ -271,3 +271,5 @@ tr.ds-void td[data-l="المبلغ"]{opacity:.55!important}
  display:flex!important;align-items:center!important;justify-content:flex-start!important;
  padding:0 12px!important;background:#fff!important;border-radius:8px!important;pointer-events:none!important;
  line-height:1!important}
+/* ds-dfmt-cover2 */
+.dwrap .dfmt{top:1px!important;bottom:1px!important;left:1px!important;right:33px!important;transform:none!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;padding:0 11px!important;background:#fff!important;border-radius:9px!important;pointer-events:none!important;line-height:1!important}
