@@ -861,7 +861,7 @@ async function showInv(id){
   document.body.appendChild(o);
   var cl=o.querySelector('#invClose');if(cl)cl.onclick=function(){o.remove()};
   var im0=o.querySelector('img');if(im0)im0.onerror=function(){this.style.display='none';
-    var m=o.querySelector('#invMsg');if(m){m.className='miss';m.textContent='الصورة مش متاحة'};
+    var m=o.querySelector('#invMsg');if(m){m.className='miss';m.innerHTML='<span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5h3l1.5-2.5h8l1.5 2.5h3v11h-17z"/><circle cx="12" cy="13.6" r="3.3"/><path d="M4 4l16 16"/></svg></span><span>الصورة مش متاحة</span>'}};
   o.onclick=function(e){if(e.target===o)o.remove()};
   try{
     var d=await api('/storage/v1/object/sign/custody-invoices/'+path,{method:'POST',body:JSON.stringify({expiresIn:3600})});
@@ -1304,12 +1304,11 @@ nav#nav i.ds-ic{font-size:19px;line-height:1}
   nav#nav button i,nav#nav button i.ds-ic{font-size:16px}
   nav#nav button.on{color:var(--pri);background:none;box-shadow:none}
   nav#nav button.on i.ds-ic{color:var(--acc)}
-  main{padding-bottom:118px}
 }
 .invbox .miss{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 4px;
   padding:22px 16px;border:1px dashed rgba(34,51,95,.28);border-radius:14px;background:#f6f8fc;
   color:#6b7a99;font-weight:700;font-size:13px}
-.invbox .miss:before{content:"";width:20px;height:20px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%271.7%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3.5 8.5h3l1.5-2.5h8l1.5 2.5h3v11h-17z%27/%3E%3Ccircle cx=%2712%27 cy=%2713.6%27 r=%273.3%27/%3E%3Cpath d=%27M4 4l16 16%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%271.7%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3.5 8.5h3l1.5-2.5h8l1.5 2.5h3v11h-17z%27/%3E%3Ccircle cx=%2712%27 cy=%2713.6%27 r=%273.3%27/%3E%3Cpath d=%27M4 4l16 16%27/%3E%3C/svg%3E") center/contain no-repeat}
+.invbox .miss .mi{display:inline-flex;color:#8a99b8}
 </style>
 
 <script>(function(){
