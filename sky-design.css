@@ -390,3 +390,5 @@ input::placeholder,textarea::placeholder{color:var(--ds-text-3)}
 /* صورة مش موجودة في المخزن */
 .ds-miss{display:flex;align-items:center;justify-content:center;gap:8px;padding:26px 16px;border:1px dashed rgba(34,51,95,.28);border-radius:14px;background:#f6f8fc;color:#6b7a99;font-weight:700;font-size:13px}
 .ds-miss svg{color:#8a99b8;flex:none}
+
+.bnav .fab{color:#f9c83d!important}.bnav .fab:before{color:#f9c83d!important}
