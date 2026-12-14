@@ -236,3 +236,13 @@ tr.ds-void td[data-l="المبلغ"]{opacity:.55!important}
  -webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;flex:none}
 .ds-icx.money{--m:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h18v12H3z'/><circle cx='12' cy='12' r='3'/></svg>")}.ds-icx.cam{--m:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 8h3l1.6-2.2h6.8L17 8h3v11H4z'/><circle cx='12' cy='13.2' r='3.2'/></svg>")}.ds-icx.ok{--m:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12.5l5 5L20 6.5'/></svg>")}
 .als .ds-icx{color:#22335f}
+
+/* ds-dwrap : dd/mm/yyyy on every date field, native picker kept */
+.dwrap{position:relative;display:block;width:100%}
+.dwrap input[type=date]{color:transparent!important;caret-color:transparent!important;-webkit-text-fill-color:transparent!important}
+.dwrap input[type=date]::-webkit-datetime-edit{color:transparent!important;-webkit-text-fill-color:transparent!important}
+.dwrap input[type=date]::-webkit-datetime-edit-fields-wrapper{color:transparent!important}
+.dwrap input[type=date]::-webkit-calendar-picker-indicator{opacity:1!important;cursor:pointer}
+.dwrap .dfmt{position:absolute;top:50%;left:12px;transform:translateY(-50%);direction:ltr;font-size:13.5px;
+ color:#22335f;font-weight:600;pointer-events:none;letter-spacing:.3px}
+.dwrap .dfmt.mut{color:#9aa7bd;font-weight:500}
