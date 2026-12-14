@@ -206,3 +206,9 @@ header .icb{display:inline-flex!important;align-items:center!important;gap:6px!i
 #nav a{padding:9px 12px!important;border-radius:10px!important;font-size:13.5px!important;font-weight:600!important;display:flex!important;align-items:center!important;gap:9px!important}
 #nav a.on{background:#eaf0fb!important;color:#22335f!important;font-weight:800!important;box-shadow:inset 3px 0 0 #f9c83d!important}
 #nav a .ic{width:18px!important;height:18px!important;flex:0 0 18px!important;display:inline-block!important}
+
+/* ds-hdr2: header primary button as one flex row */
+header .btn.plus,header .icb{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;white-space:nowrap!important;line-height:1!important}
+header .btn.plus .ds-ic{width:16px!important;height:16px!important;flex:0 0 16px!important;display:inline-block!important;background:#22335f}
+header .icb .ds-ic{width:14px!important;height:14px!important;flex:0 0 14px!important;display:inline-block!important;background:currentColor}
+header{min-height:60px!important}
