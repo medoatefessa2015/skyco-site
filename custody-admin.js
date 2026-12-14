@@ -61,7 +61,7 @@ function bal(id){
     if(x.type==='c')c+=+x.amt||0;else if(x.type==='e')e+=+x.amt||0;else if(x.type==='r')r+=+x.amt||0;}
   return {c:c,e:e,r:r,bal:c-e-r};
 }
-function totals(){var c=0,e=0,r=0;for(var i=0;i<MEM.length;i++){if(MEM[i].role==='admin')continue;var b=bal(MEM[i].user_id);c+=b.c;e+=b.e;r+=b.r}return {c:c,e:e,r:r,bal:c-e-r}}
+function totals(){var c=0,e=0,r=0;for(var i=0;i<MEM.length;i++){if(MEM[i].active===false)continue;var b=bal(MEM[i].user_id);c+=b.c;e+=b.e;r+=b.r}return {c:c,e:e,r:r,bal:c-e-r}}
 function memName(id){for(var i=0;i<MEM.length;i++)if(MEM[i].user_id===id)return MEM[i].full_name||MEM[i].username||'—';return '—'}
 
 /* ---------- styles ---------- */
@@ -158,13 +158,13 @@ function listH(){
   h+='<div class="cxa-k"><div class="l">صرفوا</div><div class="v" style="color:#c0392b">'+fm(t.e)+'</div></div>';
   h+='<div class="cxa-k"><div class="l">ردّوا</div><div class="v">'+fm(t.r)+'</div></div>';
   h+='</div>';
-  var eng=MEM.filter(function(m){return m.role!=='admin'&&m.active!==false});
+  var eng=MEM.filter(function(m){return m.active!==false});
   if(!eng.length)return h+'<div class="cxa-empty">مفيش مهندسين مسجلين</div>';
   h+=eng.map(function(m){
     var b=bal(m.user_id),n=m.full_name||m.username||'—';
-    return '<div class="cxa-card" data-id="'+esc(m.user_id)+'"><div class="cxa-row"><div class="cxa-av">'+esc(String(n).slice(0,2))+'</div>'+
+    return '<div class="cxa-card" data-id="'+esc(m.user_id)+'"><div class="cxa-row"><div class="cxa-av">'+esc(String(n).replace(/^م\\s*\\/\\s*/,'').slice(0,2))+'</div>'+
     '<div class="cxa-nm">'+esc(n)+'<small>'+esc(m.username||'')+'</small></div>'+
-    '<div class="cxa-am '+(b.bal<0?'neg':'pos')+'">'+fm(Math.abs(b.bal))+'</div></div>'+
+    '<div class="cxa-am '+(b.bal<0?'neg':'pos')+'">'+(b.bal<0?'-':'')+fm(Math.abs(b.bal))+'</div></div>'+
     '<div class="cxa-mini"><span>استلم <b>'+fm(b.c)+'</b></span><span>صرف <b>'+fm(b.e)+'</b></span><span>رد <b>'+fm(b.r)+'</b></span></div></div>';
   }).join('');
   return h;
