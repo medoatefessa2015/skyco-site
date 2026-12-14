@@ -358,3 +358,26 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
  fix();setTimeout(fix,300);setTimeout(fix,1200);setInterval(fix,2500);
  document.addEventListener('click',function(){setTimeout(fix,400);},true);
 })();
+
+/* ds-dates: show every date as dd/mm/yyyy on screen (tables, cards, print) + drop stray emoji glyphs */
+;(function(){
+ var RE=/(\d{4})-(\d{2})-(\d{2})/g, EMOJI=/[\uD83C-\uDBFF][\uDC00-\uDFFF]|\u270B|\u270C|\u2600|\u26A1/g;
+ function fixNode(n){
+  var v=n.nodeValue;if(!v)return;
+  if(v.indexOf('-')>-1){RE.lastIndex=0;if(RE.test(v)){RE.lastIndex=0;n.nodeValue=v.replace(RE,'$3/$2/$1');v=n.nodeValue;}}
+  if(v&&EMOJI.test(v)){EMOJI.lastIndex=0;var nv=v.replace(EMOJI,'').replace(/\s{2,}/g,' ');if(nv!==v)n.nodeValue=nv;}
+ }
+ function walk(root){
+  if(!root)return;
+  if(root.nodeType===3){fixNode(root);return;}
+  var nm=root.nodeName;
+  if(nm==='INPUT'||nm==='SELECT'||nm==='TEXTAREA'||nm==='SCRIPT'||nm==='STYLE')return;
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),a=[];
+  while(w.nextNode())a.push(w.currentNode);
+  for(var i=0;i<a.length;i++)fixNode(a[i]);
+ }
+ var t=null;
+ function scan(){clearTimeout(t);t=setTimeout(function(){walk(document.querySelector('main')||document.body);},150);}
+ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,characterData:true});
+ scan();
+})();
