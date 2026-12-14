@@ -212,6 +212,7 @@ W.inv=async function(path){try{
  var u=(d&&(d.signedURL||d.signedUrl))||"";if(!u)throw new Error("مفيش لينك");
  var src=u.indexOf("http")===0?u:SB+"/storage/v1"+u;
  modal('<h3>صورة الفاتورة</h3><div><img src="'+esc(src)+'" style="width:100%;height:auto;border-radius:12px" alt="فاتورة"></div><div class="tools" style="margin-top:10px"><button class="ghost" onclick="W.close()">إغلاق</button></div>');
+ var im=document.querySelector('#modal img[alt="فاتورة"]');if(im)im.onerror=function(){this.style.display="none";var w=this.parentNode;if(w)w.innerHTML='<div class="ds-miss"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5h3l1.5-2.5h8l1.5 2.5h3v11h-17z"/><circle cx="12" cy="13.6" r="3.3"/><path d="M4 4l16 16"/></svg><span>الصورة مش متاحة</span></div>'};
 }catch(e){toast("مش قادر أفتح الصورة: "+e.message)}};
 W.invAll=async function(name){
  var list=S.exp.filter(function(e){return e.project==name&&!e.voided&&e.inv_path});

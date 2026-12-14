@@ -387,3 +387,6 @@ input::placeholder,textarea::placeholder{color:var(--ds-text-3)}
 .ds-ic.clock{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.2'/%3E%3Cpath d='M12 7.5V12l3.2 2'/%3E%3C/svg%3E")}
 .bnav i.ds-ic,.bnav .fab:before{color:currentColor}
 .bnav a.on i.ds-ic{color:var(--ds-brand)}
+/* صورة مش موجودة في المخزن */
+.ds-miss{display:flex;align-items:center;justify-content:center;gap:8px;padding:26px 16px;border:1px dashed rgba(34,51,95,.28);border-radius:14px;background:#f6f8fc;color:#6b7a99;font-weight:700;font-size:13px}
+.ds-miss svg{color:#8a99b8;flex:none}
