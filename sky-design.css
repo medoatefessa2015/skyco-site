@@ -353,3 +353,6 @@ input::placeholder,textarea::placeholder{color:var(--ds-text-3)}
   .card{box-shadow:none;border:0}
   main>header{position:static;background:#fff}
 }
+
+/* نقطة حالة الاتصال (cl_ws_dot) من clients.js: مش عنصر واجهة ولا بادج — تتشال من العرض */
+#cl_ws_dot{display:none!important}
