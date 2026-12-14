@@ -230,3 +230,9 @@ tr.ds-void,tr.ds-void td,tr.ds-void td *{text-decoration:none!important;opacity:
 tr.ds-void{background:#fffbf9!important}
 tr.ds-void td:first-child::before{content:"ملغي";display:inline-block;font-size:10.5px;font-weight:800;color:#c0392b;background:#fdecea;border:1px solid #f6cfc9;border-radius:6px;padding:1px 6px;margin-inline-end:6px;vertical-align:middle;line-height:1.6;white-space:nowrap}
 tr.ds-void td[data-l="المبلغ"]{opacity:.55!important}
+
+/* ds-icx : indicator emoji drawn as navy icons */
+.ds-icx{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.16em;background:currentColor;
+ -webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;flex:none}
+.ds-icx.money{--m:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h18v12H3z'/><circle cx='12' cy='12' r='3'/></svg>")}.ds-icx.cam{--m:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 8h3l1.6-2.2h6.8L17 8h3v11H4z'/><circle cx='12' cy='13.2' r='3.2'/></svg>")}.ds-icx.ok{--m:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12.5l5 5L20 6.5'/></svg>")}
+.als .ds-icx{color:#22335f}

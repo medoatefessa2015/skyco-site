@@ -394,3 +394,23 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
  var t=null;function scan(){clearTimeout(t);t=setTimeout(function(){walk(document.querySelector('main')||document.body);},150);}
  new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,characterData:true});scan();
 })();
+
+/* ds-icxjs: swap indicator emoji for the navy icon set */
+;(function(){
+ var M={'\uD83D\uDCB8':'money','\uD83D\uDCF7':'cam','\uD83D\uDC4C':'ok'};
+ var RE=/(\uD83D\uDCB8|\uD83D\uDCF7|\uD83D\uDC4C)/g;
+ function conv(txt){var out=document.createElement('span'),last=0,m;RE.lastIndex=0;
+  while((m=RE.exec(txt))){var cls=M[m[1]];if(!cls)continue;
+   if(m.index>last)out.appendChild(document.createTextNode(txt.slice(last,m.index)));
+   var s=document.createElement('span');s.className='ds-icx '+cls;out.appendChild(s);last=m.index+m[0].length;}
+  if(!last)return null;
+  if(last<txt.length)out.appendChild(document.createTextNode(txt.slice(last)));
+  return out;}
+ function walk(root){if(!root)return;var nm=root.nodeName;
+  if(nm==='INPUT'||nm==='SELECT'||nm==='TEXTAREA'||nm==='SCRIPT'||nm==='STYLE')return;
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),a=[];while(w.nextNode())a.push(w.currentNode);
+  for(var i=0;i<a.length;i++){var n=a[i],p=n.parentNode;if(!p||(p.classList&&p.classList.contains('ds-icx')))continue;
+   RE.lastIndex=0;if(!RE.test(n.nodeValue))continue;var rep=conv(n.nodeValue);if(rep)p.replaceChild(rep,n);}}
+ var t=null;function scan(){clearTimeout(t);t=setTimeout(function(){walk(document.querySelector('main')||document.body);},150);}
+ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,characterData:true});scan();
+})();
