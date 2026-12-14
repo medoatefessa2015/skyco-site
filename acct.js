@@ -45,7 +45,7 @@ function modal(h){$("mbox").innerHTML=h;$("modal").hidden=false}function close_(
 $("modal").onclick=function(e){if(e.target==this)close_()};W.close=close_;window.W=W;W.mfa=function(){loadMfa().then(function(){if(window.skyMfa)skyMfa.manage();else toast("خدمة 2FA غير متاحة")})};
 function fv(id){return $(id).value}
 async function save(table,id,o,cb){try{if(id){var pr=await api("/rest/v1/"+table+"?id=eq."+id,{method:"PATCH",body:o});if(Array.isArray(pr)&&!pr.length)throw new Error("ليس لديك صلاحية لهذا الإجراء")}else await api("/rest/v1/"+table,{method:"POST",body:o});await load();close_();toast("تم الحفظ");render();cb&&cb()}catch(e){toast("خطأ: "+e.message)}}
-var csv;function csv0(name,rows){var s="\ufeff"+rows.map(function(r){return r.map(function(c){return'"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"text/csv"}));a.download=name+".csv";a.click()}
+var csv;function csv0(name,rows){var s="\ufeff"+rows.map(function(r){return r.map(function(c){if(typeof c==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(c))c=c.slice(8,10)+"/"+c.slice(5,7)+"/"+c.slice(0,4);return'"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"text/csv"}));a.download=name+".csv";a.click()}
 
 /* docs */
 var DQ="";function docs(type){var L=S.doc.filter(function(d){return d.type==type&&(!DQ||(d.number+cname(d.contact_id)+(d.project||"")).indexOf(DQ)>=0)});
@@ -84,7 +84,7 @@ W.xl=function(name,aoa){if(!XL()){csv(name,aoa);return}var wb=XLSX.utils.book_ne
 csv=function(name,rows){W.xl(name,rows)};W.csv=csv;
 function tbl2aoa(t){return Array.prototype.map.call(t.rows,function(r){return Array.prototype.map.call(r.cells,function(c){var x=c.innerText.replace(/\s+/g," ").trim();if(/^-?[\d,]+(\.\d+)?\s*ج\.م$/.test(x))return numv(x);return x}).filter(function(x,i,a){return !(i==a.length-1&&x==""&&a.length>2)})})}
 var XS={h:{font:{bold:true,color:{rgb:"FFFFFF"}},fill:{patternType:"solid",fgColor:{rgb:"0B1B4D"}},alignment:{horizontal:"center",vertical:"center",wrapText:true}},t:{font:{bold:true,sz:16,color:{rgb:"0B1B4D"}}},sec:{font:{bold:true,sz:12,color:{rgb:"1F4FFF"}},border:{bottom:{style:"medium",color:{rgb:"1F4FFF"}}}},k:{font:{bold:true},fill:{patternType:"solid",fgColor:{rgb:"F1F5F9"}},border:{bottom:{style:"hair",color:{rgb:"CBD5E1"}}}},tot:{font:{bold:true},fill:{patternType:"solid",fgColor:{rgb:"E8EEFF"}},border:{top:{style:"thin",color:{rgb:"0B1B4D"}}}},cell:{border:{bottom:{style:"hair",color:{rgb:"CBD5E1"}}}}},NF="#,##0.00";
-function XC(v,s,z,f){var o={v:v==null?"":v,t:typeof v=="number"?"n":"s"};if(s)o.s=s;if(z)o.z=z;if(f)o.f=f;return o}
+function XC(v,s,z,f){if(typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v))v=v.slice(8,10)+"/"+v.slice(5,7)+"/"+v.slice(0,4);var o={v:v==null?"":v,t:typeof v=="number"?"n":"s"};if(s)o.s=s;if(z)o.z=z;if(f)o.f=f;return o}
 function xtab(H,R,nums,sum,wd,title){var rows=[];if(title){rows.push([XC(title,XS.t)]);rows.push([])}rows.push(H.map(function(h){return XC(h,XS.h)}));var r0=rows.length+1;R.forEach(function(r){rows.push(r.map(function(v,i){return XC(v,XS.cell,nums.indexOf(i)>=0?NF:null)}))});if(R.length){rows.push(H.map(function(h,i){if(i==0)return XC("الإجمالي",XS.tot);if(sum.indexOf(i)>=0){var col=XLSX.utils.encode_col(i),tv=R.reduce(function(a,r){return a+n(r[i])},0);return XC(tv,XS.tot,NF,"SUM("+col+r0+":"+col+(r0+R.length-1)+")")}return XC("",XS.tot)}))}else rows.push([XC("لا توجد بيانات",XS.cell)]);var ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=wd.map(function(w){return{wch:w}});return ws}
 function xdata(name){var p=pstat(name),D=inv().filter(function(d){return d.project==name}),ids=D.map(function(d){return d.id});return{p:p,D:D,P:S.pay.filter(function(x){return !x.voided&&ids.indexOf(x.doc_id)>=0}),E:S.exp.filter(function(e){return !e.voided&&e.project==name}),W:S.wag.filter(function(w){return !w.voided&&w.project==name}),B:bills().filter(function(d){return d.project==name})}}
 function xclient(p){var c=by(S.con,(p.rec||{}).contact_id);return c?c.name:"—"}
@@ -484,3 +484,5 @@ if(tok())start();
 })();
 
 /* ds-taxremoved: tax removed from UI only; stored values, DB columns and derived math untouched */
+
+/* ds-expdate: dates in CSV and Excel exports as dd/mm/yyyy */
