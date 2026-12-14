@@ -1603,5 +1603,38 @@ nav#nav button.ds-sec i.ds-ic{background-color:#b8860b!important}
 [data-t="dark"] .btn.red{color:#fff!important;background:linear-gradient(#b5392c,#9e2f24)!important;border-color:#7d2a20!important}
 [data-t="dark"] .btn.red:disabled,[data-t="dark"] .btn.red[disabled]{color:#a4b5c8!important;background:#1d2839!important;border-color:#2b3a55!important}
 </style>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69e1bd8284bad5f',t:'MTc5NzI2MDc0Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69e1bd8284bad5f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><style id="ds-nav6">
+@media (max-width:899px){
+ nav#nav{display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important}
+ nav#nav>*{flex:1 1 0!important;min-width:0!important;max-width:none!important}
+ nav#nav button{padding:4px 1px!important;gap:2px!important;min-width:0!important}
+ nav#nav button[data-p="team"]{display:none!important}
+ nav#nav button[data-p="con"]{display:flex!important;flex:1 1 0!important}
+ nav#nav button i,nav#nav button i.ds-ic{font-size:15px!important;width:17px!important;height:17px!important;line-height:17px!important}
+ nav#nav button{font-size:9.8px!important;letter-spacing:-.1px!important;white-space:nowrap!important}
+ nav#nav button span{font-size:9.8px!important}
+ .ds-tabs{display:none!important}
+}
+</style>
+<script id="ds-nav6js">
+(function(){
+ function fix(){
+  var nav=document.querySelector('#nav');if(!nav)return;
+  var con=nav.querySelector('button[data-p="con"]');
+  if(con){
+    var has=false;
+    con.childNodes.forEach(function(n){if(n.nodeType===3&&n.textContent.trim()){if(n.textContent.trim()!=='المقاولين')n.textContent='المقاولين';has=true}});
+    if(!has){
+      var sp=con.querySelector('span:not(.ds-ic)');
+      if(sp&&sp.textContent.trim()!=='المقاولين')sp.textContent='المقاولين';
+    }
+  }
+  var t=document.querySelectorAll('.ds-tabs');for(var i=0;i<t.length;i++)t[i].style.display='none';
+ }
+ new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
+ document.addEventListener('DOMContentLoaded',fix);
+ setTimeout(fix,300);setTimeout(fix,1200);fix();
+})();
+</script>
 </body>
 </html>
