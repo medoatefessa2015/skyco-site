@@ -318,4 +318,16 @@
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
  setTimeout(hook,1200);setTimeout(hook,3000);
 })();
+/* v3 icons: بدّل الإيموجي في أشرطة التنقّل بأيقونات الستroke من الست */
+(function(){
+var MAP={'\uD83C\uDFE0':'home','\uD83E\uDDFE':'receipt','\uD83C\uDFD7':'building','\u2630':'menu','\uFF0B':'plus','\u2795':'plus','\uD83D\uDCDD':'docpen','\uD83D\uDCCB':'list','\uD83D\uDCCA':'chart','\uD83D\uDC77':'helmet','\u2699':'gear','\uD83D\uDCE6':'box','\uD83D\uDCB0':'money','\uD83D\uDC65':'users','\uD83D\uDCF7':'camera','\uD83D\uDCC4':'file','\uD83D\uDD0D':'search','\uD83D\uDD14':'bell','\u2705':'check','\u274C':'x','\uD83D\uDDD1':'trash','\u270F':'edit','\u2B07':'download','\u2B06':'upload','\uD83D\uDCC5':'calendar','\u23F1':'clock'};
+function swap(root){
+ [].forEach.call((root||document).querySelectorAll('#bnav i,#nav i,.bnav i,.ic'),function(i){
+  var t=(i.textContent||'').replace(/\uFE0F/g,'').trim();if(!t)return;
+  var c=MAP[t];if(!c)return;i.textContent='';i.classList.add('ds-ic',c)})}
+function run(){swap(document)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+setTimeout(run,700);setTimeout(run,2000);
+if(window.MutationObserver){new MutationObserver(function(){run()}).observe(document.body,{childList:true,subtree:true})}
+})();
 
