@@ -1035,8 +1035,138 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     setInterval(function () { backBtn(); cwLink(); sbInit(); }, 1500);
   }
 
+  /* ================= تصدير الموقع بنفس شكل ملف محمد ================= */
+  function siteNum(v) { return Math.round((+v || 0) * 100) / 100; }
+  function siteDate(v) { if (!v) return null; var s = String(v).slice(0, 10); var p = s.split('-'); if (p.length !== 3) return null; var d = new Date(+p[0], +p[1] - 1, +p[2]); return isNaN(d.getTime()) ? null : d; }
+
+  function siteData(name) {
+    var S = (window.W && window.W.S) || {};
+    var docs = S.doc || [], exps = S.exp || [], wags = S.wag || [], pays = S.pay || [], prj = S.prj || [], cons = S.con || [], wrk = S.wrk || [];
+    var p = prj.filter(function (x) { return x.name === name; })[0] || {};
+    function cname(id) { var c = cons.filter(function (x) { return x.id === id; })[0]; return c ? c.name : ''; }
+    var items = [];
+    exps.forEach(function (e) {
+      if (e.voided || e.project !== name) return;
+      var d = (e.note && String(e.note).trim()) ? String(e.note).trim() : (e.category || 'مصروف');
+      items.push({ dt: e.exp_date || '', desc: d, amt: siteNum(e.amount) + siteNum(e.vat) });
+    });
+    wags.forEach(function (w) {
+      if (w.voided || w.project !== name) return;
+      var k = wrk.filter(function (x) { return x.id === w.worker_id; })[0];
+      var d = 'أجر' + (k && k.name ? ' - ' + k.name : '') + (w.note ? ' - ' + w.note : '');
+      items.push({ dt: w.wage_date || '', desc: d, amt: siteNum(w.amount) + siteNum(w.bonus) - siteNum(w.deduction) });
+    });
+    docs.forEach(function (x) {
+      if (x.type !== 'bill' || x.project !== name || x.status === 'ملغاة') return;
+      var d = 'فاتورة مورد' + (x.number ? ' ' + x.number : '') + (cname(x.contact_id) ? ' - ' + cname(x.contact_id) : '');
+      items.push({ dt: x.doc_date || '', desc: d, amt: siteNum(x.subtotal) - siteNum(x.discount) });
+    });
+    items.sort(function (a, b) { return String(a.dt) < String(b.dt) ? -1 : String(a.dt) > String(b.dt) ? 1 : 0; });
+    var projOf = {};
+    docs.forEach(function (d) { projOf[d.id] = d.project || ''; });
+    var recs = [];
+    pays.forEach(function (y) {
+      if (y.voided || y.direction !== 'in') return;
+      var pj = y.project || projOf[y.doc_id] || '';
+      if (pj !== name) return;
+      recs.push({ dt: y.pay_date || '', amt: siteNum(y.amount), who: cname(y.contact_id), pm: y.method || '', note: y.note || '' });
+    });
+    recs.sort(function (a, b) { return String(a.dt) < String(b.dt) ? -1 : String(a.dt) > String(b.dt) ? 1 : 0; });
+    var total = 0; items.forEach(function (i) { total += i.amt; });
+    var mode = p.fee_mode || '', fee = 0;
+    if (mode === 'pct') fee = siteNum((siteNum(p.fee_pct) / 100) * total);
+    else if (mode === 'fixed') fee = siteNum(p.fee_fixed);
+    var received = 0; recs.forEach(function (r) { received += r.amt; });
+    return { items: items, recs: recs, total: total, fee: fee, mode: mode, received: received, left: siteNum(received - (total + fee)), prj: p };
+  }
+
+  function siteCell(v, opt) {
+    opt = opt || {};
+    var c = { v: (v == null ? '' : v), t: (typeof v === 'number' ? 'n' : 's') };
+    if (opt.date) { c.t = 'd'; c.z = 'mm-dd-yy'; }
+    c.s = {
+      font: { name: 'Calibri', sz: opt.sz || 26, bold: true },
+      alignment: { horizontal: 'center', vertical: 'center', wrapText: !!opt.wrap, readingOrder: 2 },
+      border: { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } }
+    };
+    return c;
+  }
+
+  function siteSheet(name, D) {
+    var rows = [], r;
+    rows[0] = [siteCell('سكاي للتشطيبات')];
+    rows[1] = [siteCell('حسابات شقة بنظام نسبه اشراف'), siteCell(''), siteCell(''), siteCell(''), siteCell(''), siteCell('')];
+    rows[2] = [siteCell(''), siteCell(''), siteCell(''), siteCell(''), siteCell(''), siteCell('')];
+    rows[3] = [siteCell(''), siteCell('الاعمال', { wrap: true }), siteCell('الوحده'), siteCell('الكميه'), siteCell('الفئه'), siteCell('الاجمالي')];
+    var first = 5, n = D.items.length;
+    D.items.forEach(function (it, i) {
+      rows[3 + i + 1] = [siteCell(i + 1), siteCell(it.desc, { wrap: true }), siteCell('ج.م'), siteCell(''), siteCell(''), siteCell(it.amt)];
+    });
+    var lastItem = first + n - 1;
+    var tot = [
+      ['اجمالي المصاريف', '=SUM(F' + first + ':F' + lastItem + ')'],
+      ['اتعاب الشركه علي ما تم انجازه من اعمال', D.fee],
+      ['الاجمالي شامل نسبه اتعاب الشركه على ما تم انجازه من اعمال', '=F' + (lastItem + 1) + '+F' + (lastItem + 2)],
+      ['اجمالي المبلغ الواصل للشركه', D.received],
+      ['اجمالي المبلغ المتبقي مع الشركه', '=F' + (lastItem + 4) + '-F' + (lastItem + 3)]
+    ];
+    tot.forEach(function (t, k) {
+      var rr = lastItem + 1 + k;
+      rows[rr] = [siteCell(''), siteCell(t[0], { wrap: true, sz: 28 }), siteCell('ج.م'), siteCell(''), siteCell(''), siteCell(t[1])];
+    });
+    var ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{ wch: 9.57 }, { wch: 101.14 }, { wch: 12.57 }, { wch: 12 }, { wch: 9.71 }, { wch: 23.43 }];
+    ws['!rows'] = rows.map(function () { return { hpt: 33.75 }; });
+    ws['!merges'] = [{ s: { r: 1, c: 0 }, e: { r: 2, c: 5 } }];
+    return ws;
+  }
+
+  function sitePaysSheet(D) {
+    var rows = [];
+    rows[0] = [siteCell(''), siteCell('الدفعات المتسلمه من العميل'), siteCell(''), siteCell(''), siteCell(''), siteCell('')];
+    rows[1] = [siteCell(''), siteCell('التاريخ'), siteCell('المبلغ'), siteCell('المستلم'), siteCell('طريقه الدفع'), siteCell('ملاحظات')];
+    var first = 3;
+    D.recs.forEach(function (r, i) {
+      rows[first - 1 + i] = [siteCell(''), siteCell(siteDate(r.dt), { date: true }), siteCell(r.amt), siteCell(r.who), siteCell(r.pm), siteCell(r.note)];
+    });
+    var last = first + D.recs.length - 1;
+    var tr = Math.max(last + 1, first);
+    rows[tr - 1] = [siteCell(''), siteCell('الاجمالي'), siteCell(D.recs.length ? '=SUM(C' + first + ':C' + last + ')' : 0), siteCell(''), siteCell(''), siteCell('')];
+    var ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{ wch: 3 }, { wch: 15.14 }, { wch: 16 }, { wch: 15.86 }, { wch: 18.71 }, { wch: 20.29 }];
+    ws['!rows'] = rows.map(function () { return { hpt: 33.75 }; });
+    ws['!merges'] = [{ s: { r: 0, c: 1 }, e: { r: 0, c: 5 } }, { s: { r: tr - 1, c: 3 }, e: { r: tr - 1, c: 5 } }];
+    return ws;
+  }
+
+  function siteWorkbook(name) {
+    var D = siteData(name);
+    var wb = XLSX.utils.book_new();
+    wb.Workbook = { Views: [{ RTL: true }] };
+    XLSX.utils.book_append_sheet(wb, siteSheet(name, D), String(name).slice(0, 28) || 'الموقع');
+    XLSX.utils.book_append_sheet(wb, sitePaysSheet(D), 'الدفعات');
+    return { wb: wb, D: D };
+  }
+
+  function siteExport(name) {
+    if (typeof XLSX === 'undefined') { try { window.toast('مكتبة Excel لم تُحمَّل، جرب تاني'); } catch (e) { } return; }
+    var r = siteWorkbook(name);
+    XLSX.writeFile(r.wb, 'sky-site-' + String(name).replace(/[\\\/:*?"<>|]/g, '-') + '-' + new Date().toISOString().slice(0, 10) + '.xlsx');
+  }
+
+  function siteHook() {
+    if (!window.W || !window.W.xlsxPrj || window.W.xlsxPrj.__site) return;
+    var o = window.W.xlsxPrj;
+    window.W.xlsxPrj = function () {
+      try { if (window.W && window.W.cp) return siteExport(window.W.cp); } catch (e) { try { window.toast('خطأ: ' + e.message); } catch (e2) { } return; }
+      return o.apply(window.W, arguments);
+    };
+    window.W.xlsxPrj.__site = 1;
+    window.W.xlSiteBuild = function (n) { return siteWorkbook(n).wb; };
+  }
+
   function boot() {
-    css(); toggleTriggers(); feeInit(); cwInit();
+    css(); toggleTriggers(); feeInit(); cwInit(); siteHook();
     if (window.W && !window.W.qa.__fixed) {
       window.W.qa = function () { open(); };
       window.W.qa.__fixed = 1;
