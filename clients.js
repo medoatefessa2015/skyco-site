@@ -846,14 +846,34 @@
     var box = payBox(m); box.className = 'clsec'; box.id = 'cl_pay_site';
     if (doc) {
       var pj = doc.project || '';
-      box.innerHTML = '<h4>الموقع</h4><div class="clpay"><label>الموقع أو المشروع<input id="cl_pay_prj" class="cllock" value="' + esc(pj || 'الفاتورة مش متسجل عليها موقع') + '" readonly tabindex="-1"></label></div>' +
-        '<p class="clnote">الموقع جاي من الفاتورة ' + esc(doc.number || '') + ' ومش بيتغيّر من هنا.</p>';
-      window.__payProject = HAS_PROJECT && pj ? pj : null;
-      var lock = document.getElementById('cl_pay_prj');
-      if (lock) {
-        lock.onclick = function () { lock.blur(); toast('الموقع لازم يطابق موقع الفاتورة'); };
-        lock.onkeydown = function (e) { e.preventDefault(); };
-        lock.onfocus = function () { lock.blur(); };
+      if (pj) {
+        box.innerHTML = '<h4>الموقع</h4><div class="clpay"><label>الموقع أو المشروع<input id="cl_pay_prj" class="cllock" value="' + esc(pj) + '" readonly tabindex="-1"></label></div>' +
+          '<p class="clnote">الموقع جاي من الفاتورة ' + esc(doc.number || '') + ' ومش بيتغيّر من هنا.</p>';
+        window.__payProject = HAS_PROJECT ? pj : null;
+        var lock = document.getElementById('cl_pay_prj');
+        if (lock) {
+          lock.onclick = function () { lock.blur(); toast('الموقع لازم يطابق موقع الفاتورة'); };
+          lock.onkeydown = function (e) { e.preventDefault(); };
+          lock.onfocus = function () { lock.blur(); };
+        }
+        return;
+      }
+      await payLists();
+      var pops2 = (PAYPRJ || []).map(function (x) { return '<option value="' + esc(x.name) + '">' + esc(x.name) + '</option>'; }).join('');
+      box.innerHTML = '<h4>الموقع</h4><div class="clpay"><label>الموقع أو المشروع<select id="cl_pay_prj"><option value="">اختار الموقع</option>' + pops2 + '</select></label></div>' +
+        '<p class="clwarn">الفاتورة دي مش مربوطة بموقع — اختار الموقع قبل الحفظ.</p><p class="clwarn" id="cl_pay_msg"></p>';
+      window.__payProject = null;
+      var b0 = document.getElementById('psv');
+      if (b0) {
+        var o0 = b0.onclick;
+        b0.onclick = function () {
+          var sel = document.getElementById('cl_pay_prj');
+          var v = sel ? sel.value : '';
+          var msg = document.getElementById('cl_pay_msg');
+          if (!v) { if (msg) msg.textContent = 'الفاتورة دي مش مربوطة بموقع — اختار الموقع الأول'; return; }
+          window.__payProject = HAS_PROJECT ? v : null;
+          return o0 && o0.apply(this, arguments);
+        };
       }
       return;
     }
@@ -952,9 +972,11 @@
     window.fetch = function (u, o) {
       try {
         var box = document.getElementById('cl_pay_site');
-        if (box && box.offsetParent !== null && window.__payProject && o && o.method && /^post$/i.test(o.method) && typeof u === 'string' && u.indexOf('/rest/v1/acc_payments') > -1 && o.body) {
+        var selEl = document.getElementById('cl_pay_prj');
+        var proj = (selEl && selEl.tagName === 'SELECT') ? selEl.value : window.__payProject;
+        if (box && box.offsetParent !== null && proj && o && o.method && /^post$/i.test(o.method) && typeof u === 'string' && u.indexOf('/rest/v1/acc_payments') > -1 && o.body) {
           var b = JSON.parse(o.body), arr = Array.isArray(b) ? b : [b], ch = false;
-          arr.forEach(function (r) { if (r && typeof r === 'object' && r.project === undefined) { r.project = window.__payProject; ch = true; } });
+          arr.forEach(function (r) { if (r && typeof r === 'object' && r.project === undefined) { r.project = proj; ch = true; } });
           if (ch) o = Object.assign({}, o, { body: JSON.stringify(b) });
         }
       } catch (e) { }
