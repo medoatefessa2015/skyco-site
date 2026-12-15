@@ -702,7 +702,8 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     '.cwt .dt{font-size:11px;color:var(--m);margin-inline-start:auto}',
     '.cwt .am{font-size:15px;font-weight:800;direction:ltr;text-align:right;margin-top:3px}',
     '.cwt .mt{font-size:11.5px;color:var(--m);margin-top:3px;line-height:1.6}',
-    '.engn{display:block;font-size:11px;color:var(--m);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.engn{display:block;font-size:11px;color:var(--m);margin-top:3px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '@media(max-width:820px){#modal{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;overflow:auto!important}}',
     '.cwempty{background:var(--c);border:1px dashed var(--b);border-radius:14px;padding:18px;text-align:center;color:var(--m);font-size:13px}',
     '.cwbn{background:#fff6e5;border:1px solid #f3d08a;color:#8a5a00;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.7}',
     '[data-t="dark"] .cwbn{background:#2a2313;border-color:#5c4a1e;color:#f0d79a}',
@@ -883,29 +884,58 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     return h;
   }
 
+  function cwRoute() {
+    var h = (location.hash || '').replace('#', '');
+    if (h === 'cust') return { on: true, id: null };
+    if (h.indexOf('cust/') === 0) return { on: true, id: decodeURIComponent(h.slice(5)) || null };
+    return { on: false, id: null };
+  }
   function cwDraw() {
-    if ((location.hash || '').replace('#', '') !== 'cust') return;
+    var r = cwRoute(); if (!r.on) return;
     var v = document.getElementById('view'); if (!v) return;
     var t = document.getElementById('title'); if (t) t.textContent = 'العهد';
+    CWD.open = r.id;
     v.innerHTML = cwHtml();
     [].slice.call(v.querySelectorAll('.cwm')).forEach(function (c) {
-      c.onclick = function () { var id = c.getAttribute('data-id'); CWD.open = (CWD.open === id ? null : id); cwDraw(); };
+      c.onclick = function () { location.hash = 'cust/' + c.getAttribute('data-id'); };
     });
-    var cl = document.getElementById('cwcls'); if (cl) cl.onclick = function () { CWD.open = null; cwDraw(); };
+    var cl = document.getElementById('cwcls'); if (cl) cl.onclick = function () { location.hash = 'cust'; };
   }
 
-  var cwGuard = false;
+  var cwGuard = false, cwLast = '';
   function cwEnsure() {
-    if ((location.hash || '').replace('#', '') !== 'cust') return;
+    var r = cwRoute(); if (!r.on) return;
     var v = document.getElementById('view'); if (!v) return;
-    if (CWD.loaded && v.querySelector('.cwwrap')) return;
+    var key = (location.hash || '').replace('#', '');
+    if (CWD.loaded && v.querySelector('.cwwrap') && key === cwLast) return;
     if (cwGuard) return;
     cwGuard = true;
     (async function () {
-      try { if (!CWD.loaded) await cwLoad(); cwDraw(); }
+      try { if (!CWD.loaded) await cwLoad(); cwLast = key; cwDraw(); }
       catch (e) { CWD.err = 'تعذر قراءة العهدة: ' + e.message; cwDraw(); }
       finally { setTimeout(function () { cwGuard = false; }, 150); }
     })();
+  }
+
+  var mPushed = false;
+  function modalWatch() {
+    var m = document.getElementById('modal');
+    if (!m || m.__mw) return; m.__mw = 1;
+    try {
+      new MutationObserver(function () {
+        var open = !m.hidden;
+        if (open && !mPushed) { mPushed = true; try { history.pushState({ skyModal: 1 }, ''); } catch (e) { } }
+        else if (!open && mPushed) {
+          mPushed = false;
+          if (history.state && history.state.skyModal) { try { history.back(); } catch (e) { } }
+        }
+      }).observe(m, { attributes: true, attributeFilter: ['hidden'] });
+    } catch (e) { }
+    window.addEventListener('popstate', function () {
+      if (!mPushed) return;
+      mPushed = false;
+      try { if (window.W && window.W.close) window.W.close(); else m.hidden = true; } catch (e) { m.hidden = true; }
+    });
   }
 
   function cwLink() {
@@ -928,13 +958,13 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
       var cell = r.querySelector('td[data-l=""]') || r.cells[1]; if (!cell) return;
       if (cell.querySelector('.engn')) return;
       var nm = (e.engineer == null || String(e.engineer).trim() === '') ? 'الشركة' : String(e.engineer).trim();
-      var s = document.createElement('span'); s.className = 'engn'; s.textContent = nm;
+      var s = document.createElement('span'); s.className = 'engn'; s.textContent = 'المهندس: ' + nm;
       cell.appendChild(s);
     });
   }
 
   function cwInit() {
-    cwCss(); backBtn(); cwLink();
+    cwCss(); backBtn(); cwLink(); modalWatch();
     if (cwInit.__on) return; cwInit.__on = 1;
     var v = document.getElementById('view');
     if (v) { try { new MutationObserver(function () { setTimeout(cwEnsure, 90); }).observe(v, { childList: true }); } catch (e) { } }
