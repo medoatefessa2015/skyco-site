@@ -1648,7 +1648,7 @@ nav#nav button.ds-sec i.ds-ic{background-color:#b8860b!important}
  nav#nav button[data-p="set"]{order:6!important}
 }
 </style>
-<style id="ds-con-layout-20261215">
+<style id="ds-con-layout-20261215b">
 /* Contractor screen only: one complete article for each saved agreement. */
 html:has(#app .ds-con-form){scroll-padding-top:calc(max(56px, env(safe-area-inset-top) + 45px) + 16px);scroll-padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 #app .ds-con-form{margin-block-start:6px;padding-block-start:16px}
@@ -1656,7 +1656,8 @@ html:has(#app .ds-con-form){scroll-padding-top:calc(max(56px, env(safe-area-inse
 #app .ds-con-form .dwrap{width:100%;max-width:100%;min-width:0}
 #app .ds-con-pick>div:first-child{display:grid!important;grid-template-columns:minmax(0,1fr) max-content!important;align-items:center!important}
 #app #k_addc{align-self:stretch;min-width:90px!important;min-height:44px;margin:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;white-space:nowrap!important;font-size:14px!important;line-height:1.2!important}
-#app #k_addc :is(.ds-ic,.ds-icx){width:16px!important;height:16px!important;min-width:16px!important;flex:0 0 16px!important}
+#app #k_addc>span{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#app #k_addc :is(.ds-ic,.ds-icx){width:16px!important;height:16px!important;min-width:16px!important;flex:0 0 16px!important;margin:0!important;display:inline-block!important;position:static!important}
 #app .ds-con-list{margin-block-start:12px;overflow:visible!important}
 #app .ds-con-item{padding:12px;margin:0 0 10px;border:1px solid var(--br);border-radius:13px;background:#f7f9fd;min-width:0;overflow:visible}
 [data-t="dark"] #app .ds-con-item{background:#101a2b;border-color:#2b3a55}
