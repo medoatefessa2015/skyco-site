@@ -851,7 +851,7 @@
       window.__payProject = HAS_PROJECT && pj ? pj : null;
       var lock = document.getElementById('cl_pay_prj');
       if (lock) {
-        lock.onclick = function () { lock.blur(); toast('موقع دفعة الفاتورة ممنوع يتغيّر من هنا — بيتغيّر من الفاتورة نفسها'); };
+        lock.onclick = function () { lock.blur(); toast('الموقع لازم يطابق موقع الفاتورة'); };
         lock.onkeydown = function (e) { e.preventDefault(); };
         lock.onfocus = function () { lock.blur(); };
       }
@@ -896,6 +896,46 @@
       }
     };
   }
+  function chqHook() {
+    if (!window.W || !window.W.cclear || window.W.cclear.__site) return;
+    var orig = window.W.cclear;
+    window.W.cclear = async function (id) {
+      var ch = null, doc = null;
+      try { var r = await rest('/rest/v1/acc_cheques?select=*&id=eq.' + id); ch = r && r[0]; } catch (e) { }
+      if (!ch) return orig.apply(window.W, arguments);
+      if (ch.doc_id) { try { var d = await rest('/rest/v1/acc_docs?select=id,project&id=eq.' + ch.doc_id); doc = d && d[0]; } catch (e) { } }
+      if (doc && doc.project) return orig.apply(window.W, arguments);
+      await payLists();
+      var ops = (PAYPRJ || []).map(function (x) { return '<option value="' + esc(x.name) + '">' + esc(x.name) + '</option>'; }).join('');
+      var mbox = document.getElementById('mbox'); if (!mbox) return orig.apply(window.W, arguments);
+      mbox.innerHTML = '<h3>تحويل الشيك لدفعة</h3><p class="clnote">الشيك مش مربوط بفاتورة، فاختار الموقع اللي الدفعة تتحسب عليه.</p>' +
+        '<div class="clpay"><label>الموقع أو المشروع<select id="cl_chq_prj"><option value="">اختار الموقع</option>' + ops + '</select></label></div>' +
+        '<p class="clwarn" id="cl_chq_msg"></p><div class="tools"><button class="btn" id="cl_chq_ok">تحويل لدفعة</button><button class="ghost" onclick="W.close()">إلغاء</button></div>';
+      document.getElementById('modal').hidden = false;
+      var ok = document.getElementById('cl_chq_ok');
+      ok.onclick = async function () {
+        var prj = (document.getElementById('cl_chq_prj') || {}).value || '';
+        var msg = document.getElementById('cl_chq_msg');
+        if (!prj) { if (msg) msg.textContent = 'اختار الموقع الأول'; return; }
+        ok.disabled = true;
+        try {
+          var accs = null; try { accs = await rest('/rest/v1/acc_accounts?select=id,kind'); } catch (e) { accs = []; }
+          var acc = (accs || []).filter(function (a) { return a.kind == 'bank'; })[0] || (accs || [])[0];
+          await rest('/rest/v1/acc_payments', { method: 'POST', body: {
+            doc_id: ch.doc_id || null, contact_id: ch.contact_id || null, amount: Number(ch.amount) || 0,
+            method: 'شيك', account_id: acc ? acc.id : null, direction: ch.kind, project: prj,
+            note: 'شيك ' + (ch.number || ''), pay_date: new Date().toISOString().slice(0, 10)
+          } });
+          await rest('/rest/v1/acc_cheques?id=eq.' + id, { method: 'PATCH', body: { status: 'تم التحصيل' } });
+          if (window.W && window.W.close) window.W.close();
+          if (window.__skyReload) await window.__skyReload();
+          if (window.__skyRender) window.__skyRender();
+          toast('اتحوّل لدفعة على ' + prj);
+        } catch (e) { if (msg) msg.textContent = e.message || 'فشل التحويل'; ok.disabled = false; }
+      };
+    };
+    window.W.cclear.__site = 1;
+  }
   function payBar() {
     if ((location.hash || '').replace('#', '') !== 'pay') return;
     var v = document.getElementById('view'); if (!v || v.querySelector('.clpaybar')) return;
@@ -923,7 +963,7 @@
     };
   }
   function payHook() {
-    payStyle(); payFetch();
+    payStyle(); payFetch(); chqHook();
     var v = document.getElementById('view');
     if (v && !payObs) { payObs = new MutationObserver(function () { payBar(); }); payObs.observe(v, { childList: true }); }
     window.addEventListener('hashchange', function () { setTimeout(payBar, 60); });
