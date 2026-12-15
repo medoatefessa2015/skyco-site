@@ -1172,7 +1172,8 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     var D = siteData(name);
     var wb = XLSX.utils.book_new();
     wb.Workbook = { Views: [{ RTL: true, activeTab: 0 }] };
-    XLSX.utils.book_append_sheet(wb, siteSheet(name, D), String(name).slice(0, 28) || 'الموقع');
+    var t1 = ('حسابات ' + String(name)).slice(0, 31);
+    XLSX.utils.book_append_sheet(wb, siteSheet(name, D), t1 || 'الحسابات');
     XLSX.utils.book_append_sheet(wb, sitePaysSheet(D), 'الدفعات');
     return { wb: wb, D: D };
   }
