@@ -1050,29 +1050,31 @@ function conPay(){
 }
 function conP(){
   var h='';
-  h+='<div class="card"><h2>اتفاقية مقاول جديدة</h2>';
-  h+='<label>الموقع أو المشروع</label><select id="k_site">'+siteOpts('')+'</select>';
-  h+='<label>اسم المقاول</label>'+conPickHTML('k_name','k_addc','k_newc','k_newn','k_savenew','');
-  h+='<label>قيمة الاتفاقية (جنيه)</label><input id="k_amt" type="number" inputmode="decimal" step="any" min="0" placeholder="0">';
-  h+='<label>تاريخ الاتفاقية</label><input id="k_date" type="date" value="'+today()+'">';
-  h+='<label>ملاحظة (اختياري)</label><input id="k_note" placeholder="بنود أو مراحل أو ملاحظات">';
+  h+='<div class="card ds-con-form" aria-labelledby="ds-con-form-title"><h2 id="ds-con-form-title">اتفاقية مقاول جديدة</h2>';
+  h+='<label for="k_site">الموقع أو المشروع</label><select id="k_site">'+siteOpts('')+'</select>';
+  h+='<label for="k_name">اسم المقاول</label><div class="ds-con-pick">'+conPickHTML('k_name','k_addc','k_newc','k_newn','k_savenew','')+'</div>';
+  h+='<label for="k_amt">قيمة الاتفاقية (جنيه)</label><input id="k_amt" type="number" inputmode="decimal" step="any" min="0" placeholder="0">';
+  h+='<label for="k_date">تاريخ الاتفاقية</label><input id="k_date" type="date" value="'+today()+'">';
+  h+='<label for="k_note">ملاحظة (اختياري)</label><input id="k_note" placeholder="بنود أو مراحل أو ملاحظات">';
   h+='<button class="btn" id="k_save">حفظ الاتفاقية</button>';
   h+='</div>';
-  h+='<div class="card" style="margin-top:12px"><h2>الاتفاقيات ('+C.length+')</h2>';
+  h+='<div class="card ds-con-list"><h2>الاتفاقيات ('+C.length+')</h2>';
   if(!C.length){h+='<div class="empty">مفيش اتفاقيات مسجلة لسه.</div>'}
   else{
-    var bySite={};
-    C.forEach(function(k){var s=k.site||'غير محدد';bySite[s]=bySite[s]||{};bySite[s][k.contractor]=(bySite[s][k.contractor]||[]).concat([k])});
+    var bySite=Object.create(null);
+    C.forEach(function(k){var s=k.site||'غير محدد';bySite[s]=bySite[s]||Object.create(null);bySite[s][k.contractor]=(bySite[s][k.contractor]||[]).concat([k])});
     Object.keys(bySite).forEach(function(s){
-      h+='<div class="mut" style="margin:12px 0 2px;font-weight:700">'+esc(s)+'</div>';
       Object.keys(bySite[s]).forEach(function(nm){
         var list=bySite[s][nm],tot=0;list.forEach(function(k){tot+=(+k.amt||0)});
         var paid=paidTo(s,nm);
-        h+='<div class="tt row" style="align-items:center"><span><b>'+esc(nm)+'</b><br><span class="mut">اتفاقيات '+fm(tot)+' · مدفوع '+fm(paid)+' · متبقي '+fm(tot-paid)+'</span></span><b style="direction:ltr">'+fm(tot)+'</b></div>';
         list.forEach(function(k){
-          h+='<div class="row" style="padding-inline-start:14px"><div class="m"><small>'+dstr(k.cdate)+(k.note?' · '+esc(k.note):'')+'</small></div><div class="a" style="direction:ltr">'+fm(k.amt)+'</div><button class="del" data-condel="'+esc(k.id)+'" style="min-width:auto;padding:0 12px">حذف</button></div>';
+          h+='<article class="ds-con-item"><h3>'+esc(nm)+'</h3><p class="ds-con-site">'+esc(s)+'</p>';
+          if(list.length>1)h+='<p class="ds-con-scope">إجمالي المقاول في الموقع</p>';
+          h+='<dl class="ds-con-tot"><div><dt>اتفاقيات</dt><dd dir="ltr">'+fm(tot)+'</dd></div><div><dt>مدفوع</dt><dd dir="ltr">'+fm(paid)+'</dd></div><div><dt>متبقي</dt><dd dir="ltr">'+fm(tot-paid)+'</dd></div></dl>';
+          h+='<div class="ds-con-foot"><time datetime="'+esc(k.cdate||'')+'" dir="ltr">'+dstr(k.cdate)+'</time><strong dir="ltr">'+fm(k.amt)+'</strong><button type="button" class="del" data-condel="'+esc(k.id)+'">حذف</button></div>';
+          if(k.note)h+='<p class="ds-con-note">'+esc(k.note)+'</p>';
+          h+='</article>';
         });
-        h+='<div style="height:10px"></div>';
       });
     });
   }
@@ -1646,5 +1648,32 @@ nav#nav button.ds-sec i.ds-ic{background-color:#b8860b!important}
  nav#nav button[data-p="set"]{order:6!important}
 }
 </style>
+<style id="ds-con-layout-20261215">
+/* Contractor screen only: one complete article for each saved agreement. */
+html:has(#app .ds-con-form){scroll-padding-top:calc(max(56px, env(safe-area-inset-top) + 45px) + 16px);scroll-padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+#app .ds-con-form{margin-block-start:6px;padding-block-start:16px}
+#app .ds-con-form :is(input,select){min-width:0;max-width:100%;scroll-margin-block-start:12px}
+#app .ds-con-form .dwrap{width:100%;max-width:100%;min-width:0}
+#app .ds-con-pick>div:first-child{display:grid!important;grid-template-columns:minmax(0,1fr) max-content!important;align-items:center!important}
+#app #k_addc{align-self:stretch;min-width:90px!important;min-height:44px;margin:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;white-space:nowrap!important;font-size:14px!important;line-height:1.2!important}
+#app #k_addc :is(.ds-ic,.ds-icx){width:16px!important;height:16px!important;min-width:16px!important;flex:0 0 16px!important}
+#app .ds-con-list{margin-block-start:12px;overflow:visible!important}
+#app .ds-con-item{padding:12px;margin:0 0 10px;border:1px solid var(--br);border-radius:13px;background:#f7f9fd;min-width:0;overflow:visible}
+[data-t="dark"] #app .ds-con-item{background:#101a2b;border-color:#2b3a55}
+#app .ds-con-item:last-child{margin-bottom:0}
+#app .ds-con-item h3{font-size:16px;font-weight:800;line-height:1.35;margin:0;color:var(--tx)}
+#app .ds-con-site,#app .ds-con-scope,#app .ds-con-note{font-size:13px;line-height:1.5;color:var(--mut);margin:3px 0 0;overflow-wrap:anywhere;white-space:normal;overflow:visible;text-overflow:clip}
+#app .ds-con-scope{margin-top:8px;font-weight:700}
+#app .ds-con-tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0;padding:8px 0;border-block:1px solid var(--br)}
+#app .ds-con-tot>div{text-align:center;min-width:0}
+#app .ds-con-tot dt{font-size:12px;color:var(--mut);line-height:1.4}
+#app .ds-con-tot dd{font-size:14px;line-height:1.4;color:var(--tx);font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:2px 0 0}
+#app .ds-con-foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:8px;font-size:14px}
+#app .ds-con-foot time{justify-self:start;color:var(--mut);white-space:nowrap;font-size:13px}
+#app .ds-con-foot strong{justify-self:start;color:var(--tx);overflow-wrap:anywhere;min-width:0}
+#app .ds-con-foot .del{white-space:nowrap;min-width:60px;min-height:36px;margin:0;padding:4px 10px;border:1px solid #e7b5ae;border-radius:9px;background:#fff4f2;color:#922e24;font-family:inherit;font-size:13px;font-weight:700;line-height:1.2;box-shadow:none}
+[data-t="dark"] #app .ds-con-foot .del{background:#35212a;border-color:#6c3540;color:#ffc4bd}
+#app .ds-con-note{margin-block-start:8px}
+</style>
 </body>
-</html>
+   </html>
