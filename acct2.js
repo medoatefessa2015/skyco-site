@@ -1098,7 +1098,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     if (opt.date) { c.t = 'd'; c.z = 'mm-dd-yy'; }
     if (opt.f) { c.f = opt.f; c.t = 'n'; }
     c.s = {
-      font: { name: 'Calibri', sz: opt.sz || 26, bold: true },
+      font: { name: 'Calibri', sz: opt.sz || 26, bold: (opt.bold === false ? false : true) },
       alignment: { horizontal: (opt.al || 'center'), vertical: 'center', wrapText: !!opt.wrap, readingOrder: 2 }
     };
     if (!opt.nb) c.s.border = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } };
@@ -1152,16 +1152,17 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
 
   function sitePaysSheet(D) {
     var rows = [];
-    rows[0] = [siteCell(''), siteCell('الدفعات المتسلمه من العميل'), siteCell(''), siteCell(''), siteCell(''), siteCell('')];
-    rows[1] = [siteCell('', { fill: F_HEAD }), siteCell('التاريخ', { fill: F_HEAD }), siteCell('المبلغ', { fill: F_HEAD }), siteCell('المستلم', { fill: F_HEAD }), siteCell('طريقه الدفع', { fill: F_HEAD }), siteCell('ملاحظات', { fill: F_HEAD })];
+    var S12 = { sz: 12 };
+    rows[0] = [siteCell('', S12), siteCell('الدفعات المتسلمه من العميل', S12), siteCell('', S12), siteCell('', S12), siteCell('', S12), siteCell('', S12)];
+    rows[1] = [siteCell('', S12), siteCell('التاريخ', S12), siteCell('المبلغ', S12), siteCell('المستلم', S12), siteCell('طريقه الدفع', S12), siteCell('ملاحظات', S12)];
     var first = 3;
     D.recs.forEach(function (r, i) {
-      rows[first - 1 + i] = [siteCell(''), siteCell(siteDate(r.dt), { date: true }), siteCell(r.amt), siteCell(r.who), siteCell(r.pm), siteCell(r.note)];
+      rows[first - 1 + i] = [siteCell('', S12), siteCell(siteDate(r.dt), { date: true, sz: 12 }), siteCell(r.amt, S12), siteCell(r.who, S12), siteCell(r.pm, S12), siteCell(r.note, S12)];
     });
     var last = first + D.recs.length - 1;
     var tr = Math.max(last + 1, first);
     var payTot = 0; D.recs.forEach(function (r) { payTot += r.amt; });
-    rows[tr - 1] = [siteCell('', { fill: F_YEL }), siteCell('الاجمالي', { fill: F_YEL }), siteCell(siteNum(payTot), { f: (D.recs.length ? 'SUM(C' + first + ':C' + last + ')' : null), fill: F_YEL }), siteCell('', { fill: F_YEL }), siteCell('', { fill: F_YEL }), siteCell('', { fill: F_YEL })];
+    rows[tr - 1] = [siteCell('', S12), siteCell('الاجمالي', { sz: 12, fill: F_YEL }), siteCell(siteNum(payTot), { sz: 12, f: (D.recs.length ? 'SUM(C' + first + ':C' + last + ')' : null), fill: F_YEL }), siteCell('', { sz: 11, bold: false }), siteCell('', { sz: 11, bold: false }), siteCell('', { sz: 11, bold: false })];
     var ws = XLSX.utils.aoa_to_sheet(rows);
     ws['!cols'] = [{ wch: 3 }, { wch: 15.14 }, { wch: 16 }, { wch: 15.86 }, { wch: 18.71 }, { wch: 20.29 }];
     ws['!rows'] = rows.map(function () { return { hpt: 33.75 }; });
