@@ -593,8 +593,79 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
       if (oc.indexOf('W.qa') > -1 || el.classList.contains('fab')) el.style.display = hide ? 'none' : '';
     });
   }
+  /* ---- مصروف كاش: خانة «العمولة في العهدة» (اختيارية، مش جوه إجمالي المصروف) ---- */
+  var FEE_COL = "custody_fee";
+  var SBX = "https://yyqrlkuvaqlstybqlzgd.supabase.co";
+  var KEYX = "sb_publishable_tE9LHc0TBZHUW70kwH2wzw_S3pTbi40";
+  var pendingFee = 0, feeWarned = false, feeWrapped = false;
+
+  function addFeeField() {
+    var a = document.getElementById("e_a");
+    if (!a || document.getElementById("e_fee")) return;
+    var lab = a.parentNode;
+    if (!lab || lab.tagName !== "LABEL") return;
+    var w = document.createElement("label");
+    w.id = "e_fee_l";
+    w.innerHTML = 'العمولة في العهدة<input id="e_fee" type="number" step="any" inputmode="decimal" placeholder="0.00">';
+    var h = document.createElement("small");
+    h.className = "muted"; h.textContent = "بتتخصم من العهدة — مش جوه إجمالي المصروف";
+    w.appendChild(h);
+    lab.parentNode.insertBefore(w, lab.nextSibling);
+  }
+
+  function hookExp() {
+    if (!window.W || !window.W.exp || window.W.exp.__fee) return;
+    var o = window.W.exp;
+    window.W.exp = function () { var r = o.apply(window.W, arguments); setTimeout(addFeeField, 0); return r; };
+    window.W.exp.__fee = 1;
+  }
+
+  function feeFetch() {
+    if (feeWrapped || typeof window.fetch !== "function") return;
+    feeWrapped = true;
+    var of = window.fetch;
+    window.fetch = function (input, init) {
+      try {
+        var url = typeof input === "string" ? input : ((input && input.url) || "");
+        var m = (init && init.method ? String(init.method) : "GET").toUpperCase();
+        if (pendingFee > 0 && m === "POST" && /\/rest\/v1\/acc_expenses$/.test(url) && init && init.body) {
+          var v = pendingFee; pendingFee = 0;
+          var base = JSON.parse(init.body);
+          var withFee = JSON.parse(JSON.stringify(base)); withFee[FEE_COL] = v;
+          return of.call(window, input, Object.assign({}, init, { body: JSON.stringify(withFee) })).then(function (r) {
+            if (r && r.status === 400) {
+              return r.clone().text().then(function (t) {
+                if (t && t.indexOf(FEE_COL) > -1) {
+                  if (!feeWarned) { feeWarned = true; setTimeout(function () { try { window.toast("العمولة لسه مش متخزنة — عمودها هيتضاف قريب"); } catch (e) { } }, 2400); }
+                  return of.call(window, input, Object.assign({}, init, { body: JSON.stringify(base) }));
+                }
+                return r;
+              });
+            }
+            return r;
+          });
+        }
+      } catch (e) { }
+      return of.call(window, input, init);
+    };
+  }
+
+  function feeInit() {
+    hookExp(); feeFetch();
+    if (feeInit.__on) return; feeInit.__on = 1;
+    document.addEventListener("click", function (ev) {
+      var t = ev.target;
+      var b = t && t.closest ? t.closest("#esv") : null;
+      if (!b) return;
+      var f = document.getElementById("e_fee");
+      pendingFee = f ? (Number(f.value) || 0) : 0;
+      if (!(pendingFee > 0)) pendingFee = 0;
+    }, true);
+    setInterval(hookExp, 1500);
+  }
+
   function boot() {
-    css(); toggleTriggers();
+    css(); toggleTriggers(); feeInit();
     if (window.W && !window.W.qa.__fixed) {
       window.W.qa = function () { open(); };
       window.W.qa.__fixed = 1;
