@@ -1543,3 +1543,9 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
   ].join('');
   document.head.appendChild(s);
 })();
+/* dialogs must sit above the sticky page header */
+(function () {
+  var s = document.getElementById('mv_modal_css');
+  if (!s) { s = document.createElement('style'); s.id = 'mv_modal_css'; (document.head || document.documentElement).appendChild(s); }
+  s.textContent += ['#modal{z-index:80!important}'].join('');
+})();
