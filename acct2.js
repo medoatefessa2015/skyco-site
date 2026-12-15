@@ -720,6 +720,17 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     '#modal .tools .btn,#modal .tools .ghost{flex:1 1 auto;min-height:44px}',
     '#modal #eerr{margin-top:10px}',
     '#modal label:has(#e_cv){margin-top:12px;margin-bottom:4px}',
+    '.egl{display:grid;grid-template-columns:1fr;gap:10px}',
+    '@media(min-width:1000px){.egl{grid-template-columns:repeat(2,1fr)}}',
+    '.egc{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:12px 13px}',
+    '.egc.off{opacity:.62}',
+    '.egc .r{display:flex;align-items:center;gap:10px}',
+    '.egc .av{width:34px;height:34px;border-radius:50%;background:#e8eefb;color:#22335f;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}',
+    '.egc .nm{flex:1;min-width:0;font-size:14px;font-weight:700}',
+    '.egc .nm small{display:block;font-weight:400;font-size:11px;color:var(--m);margin-top:2px}',
+    '.egc .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;border-top:1px solid var(--b);padding-top:9px}',
+    '.egc .acts button{font-size:12.5px;min-height:38px;padding:0 12px}',
+    '[data-t="dark"] .egc .av{background:#22304a;color:#c9d4ea}',
     '.sbbtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;padding:0;border:1px solid currentColor;border-radius:10px;background:transparent;color:inherit;opacity:.85;cursor:pointer;flex:none}',
     '.sbbtn:hover,.sbbtn:active{opacity:1}',
     '@media(min-width:900px){.skywrap{display:block!important}#side{position:fixed!important;top:0;bottom:0;right:0;left:auto;width:262px;z-index:41;transform:translateX(0);transition:transform .22s ease;box-shadow:-8px 0 30px rgba(4,20,18,.28);display:flex;flex-direction:column;overflow:auto}body.sbc #side{transform:translateX(105%);box-shadow:none}.sbscrim{position:fixed;inset:0;background:rgba(10,20,50,.42);z-index:40;display:none}body.sbo .sbscrim{display:block}}',
@@ -1183,8 +1194,153 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     window.W.xlSiteBuild = function (n) { return siteWorkbook(n).wb; };
   }
 
+  /* ================= إدارة المهندسين (عهد) داخل المحاسبي ================= */
+  function engOpenModal(html) {
+    var mbox = document.getElementById('mbox'), m = document.getElementById('modal');
+    if (!mbox || !m) return;
+    mbox.innerHTML = html; m.hidden = false;
+  }
+  function engClose() { try { if (window.W && window.W.close) window.W.close(); else document.getElementById('modal').hidden = true; } catch (e) { } }
+
+  async function engRpc(fn, args) {
+    var r = await fetch(SBX + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEYX, Authorization: 'Bearer ' + cwTok(), 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) });
+    if (r.status === 401) { if (await cwRefresh()) return engRpc(fn, args); }
+    var t = await r.text();
+    if (!r.ok) { var msg = t; try { var j = JSON.parse(t); msg = j.message || j.hint || t; } catch (e) { } throw new Error(msg); }
+    return t ? JSON.parse(t) : null;
+  }
+  async function engReload() { CWD.loaded = false; await cwLoad(); cwDraw(); }
+
+  function engAddForm() {
+    engOpenModal('<h3>مهندس جديد</h3><div class="f">'
+      + '<label>الاسم<input id="eg_n" placeholder="اسم المهندس"></label>'
+      + '<label>اسم المستخدم<input id="eg_u" dir="ltr" placeholder="ahmed.hassan" autocapitalize="off" autocorrect="off"></label>'
+      + '<label>كلمة المرور<input id="eg_p" type="password" dir="ltr" placeholder="8 أحرف على الأقل" autocomplete="new-password"></label>'
+      + '</div><p class="err" id="eg_err"></p><div class="tools"><button class="btn" id="eg_save">إضافة المهندس</button><button class="ghost" id="eg_cancel">إلغاء</button></div>');
+    document.getElementById('eg_cancel').onclick = engClose;
+    document.getElementById('eg_save').onclick = async function () {
+      var nm = (document.getElementById('eg_n').value || '').trim();
+      var un = (document.getElementById('eg_u').value || '').trim().toLowerCase();
+      var pw = document.getElementById('eg_p').value || '';
+      var er = document.getElementById('eg_err');
+      if (!nm) { er.textContent = 'الاسم مطلوب'; return; }
+      if (!/^[a-z0-9._-]{3,40}$/.test(un)) { er.textContent = 'اسم المستخدم حروف إنجليزي وأرقام (3 على الأقل)'; return; }
+      if (pw.length < 8) { er.textContent = 'كلمة المرور 8 أحرف على الأقل'; return; }
+      this.disabled = true; this.textContent = 'بيتعمل...';
+      try { await engRpc('custody_create_member', { p_username: un, p_name: nm, p_password: pw }); engClose(); try { window.toast('اتضاف ' + un); } catch (e) { } await engReload(); }
+      catch (e) { this.disabled = false; this.textContent = 'إضافة المهندس'; er.textContent = 'مش اتعمل: ' + e.message; }
+    };
+  }
+
+  function engPwForm(id, name) {
+    engOpenModal('<h3>كلمة مرور ' + esc(name) + '</h3><div class="f"><label>كلمة المرور الجديدة<input id="eg_pw" type="password" dir="ltr" placeholder="8 إلى 72 حرف" autocomplete="new-password"></label></div><p class="err" id="eg_perr"></p><div class="tools"><button class="btn" id="eg_psave">تغيير</button><button class="ghost" id="eg_pcancel">إلغاء</button></div>');
+    document.getElementById('eg_pcancel').onclick = engClose;
+    document.getElementById('eg_psave').onclick = async function () {
+      var pw = document.getElementById('eg_pw').value || '';
+      var er = document.getElementById('eg_perr');
+      if (pw.length < 8 || pw.length > 72) { er.textContent = 'من 8 إلى 72 حرف'; return; }
+      this.disabled = true;
+      try { await engRpc('custody_set_password', { p_user_id: id, p_password: pw }); engClose(); try { window.toast('اتغيرت كلمة المرور'); } catch (e) { } }
+      catch (e) { this.disabled = false; er.textContent = 'مش اتغيرت: ' + e.message; }
+    };
+  }
+
+  function engUserForm(id, name, cur) {
+    engOpenModal('<h3>اسم مستخدم ' + esc(name) + '</h3><div class="f"><label>اسم المستخدم<input id="eg_un" dir="ltr" value="' + esc(cur) + '" autocapitalize="off" autocorrect="off"></label></div><p class="err" id="eg_uerr"></p><div class="tools"><button class="btn" id="eg_usave">حفظ</button><button class="ghost" id="eg_ucancel">إلغاء</button></div>');
+    document.getElementById('eg_ucancel').onclick = engClose;
+    document.getElementById('eg_usave').onclick = async function () {
+      var v = (document.getElementById('eg_un').value || '').trim().toLowerCase();
+      var er = document.getElementById('eg_uerr');
+      if (!/^[a-z0-9._-]{3,40}$/.test(v)) { er.textContent = 'حروف إنجليزي وأرقام (3 على الأقل)'; return; }
+      if (v === cur) { engClose(); return; }
+      this.disabled = true;
+      try { await engRpc('custody_set_username', { p_user_id: id, p_username: v }); engClose(); try { window.toast('بقى ' + v); } catch (e) { } await engReload(); }
+      catch (e) { this.disabled = false; er.textContent = String(e.message || '').indexOf('taken') > -1 ? 'الاسم ده مستخدم بالفعل' : ('مش اتغير: ' + e.message); }
+    };
+  }
+
+  async function engToggle(id, on, name) {
+    var msg = on ? ('إيقاف دخول ' + name + '؟ بياناته هتفضل محفوظة.') : ('ترجّع دخول ' + name + '؟');
+    if (!confirm(msg)) return;
+    try { await engRpc('custody_set_active', { p_user_id: id, p_active: !on }); try { window.toast(on ? 'اتوقف' : 'اتفعّل'); } catch (e) { } await engReload(); }
+    catch (e) { try { window.toast('فشل: ' + e.message); } catch (e2) { } }
+  }
+
+  function engHtml() {
+    var list = CWD.MEM.slice().sort(function (a, b) { return (a.active === false ? 1 : 0) - (b.active === false ? 1 : 0); });
+    var h = '<div class="cwwrap">';
+    if (CWD.err) h += '<div class="cwbn">' + esc(CWD.err) + '</div>';
+    if (!list.length) h += '<div class="cwempty">مفيش مهندسين مسجلين</div>';
+    h += '<div class="egl">';
+    list.forEach(function (m) {
+      var nm = m.full_name || m.username || '—', init = String(nm).trim().charAt(0) || '؟';
+      var on = m.active !== false;
+      h += '<div class="egc' + (on ? '' : ' off') + '">'
+        + '<div class="r"><div class="av">' + esc(init) + '</div>'
+        + '<div class="nm">' + esc(nm) + '<small dir="ltr">' + esc(m.username || '') + '</small></div>'
+        + '<span class="tag ' + (on ? 'g' : 'r') + '">' + (on ? 'نشط' : 'موقوف') + '</span></div>'
+        + '<div class="acts">'
+        + '<button class="ghost" data-un="' + esc(m.user_id) + '">اسم المستخدم</button>'
+        + '<button class="ghost" data-pw="' + esc(m.user_id) + '">كلمة المرور</button>'
+        + '<button class="' + (on ? 'ghost' : 'btn sec') + '" data-act="' + esc(m.user_id) + '" data-on="' + (on ? '1' : '0') + '">' + (on ? 'إيقاف' : 'تفعيل') + '</button>'
+        + '</div></div>';
+    });
+    h += '</div></div>';
+    return h;
+  }
+
+  function engDraw() {
+    var h = (location.hash || '').replace('#', '');
+    if (h !== 'custeng') return;
+    var v = document.getElementById('view'); if (!v) return;
+    var t = document.getElementById('title'); if (t) t.textContent = 'مهندسي العهد';
+    v.innerHTML = engHtml();
+    [].slice.call(v.querySelectorAll('[data-un]')).forEach(function (b) {
+      b.onclick = function () { var id = b.getAttribute('data-un'); var m = CWD.MEM.filter(function (x) { return x.user_id === id; })[0] || {}; engUserForm(id, m.full_name || m.username || '', m.username || ''); };
+    });
+    [].slice.call(v.querySelectorAll('[data-pw]')).forEach(function (b) {
+      b.onclick = function () { var id = b.getAttribute('data-pw'); var m = CWD.MEM.filter(function (x) { return x.user_id === id; })[0] || {}; engPwForm(id, m.full_name || m.username || ''); };
+    });
+    [].slice.call(v.querySelectorAll('[data-act]')).forEach(function (b) {
+      b.onclick = function () { var id = b.getAttribute('data-act'); var m = CWD.MEM.filter(function (x) { return x.user_id === id; })[0] || {}; engToggle(id, b.getAttribute('data-on') === '1', m.full_name || m.username || ''); };
+    });
+  }
+
+  var engGuard = false;
+  function engEnsure() {
+    if ((location.hash || '').replace('#', '') !== 'custeng') return;
+    var v = document.getElementById('view'); if (!v) return;
+    if (CWD.loaded && v.querySelector('.egl') && engLast === 'custeng') return;
+    if (engGuard) return;
+    engGuard = true;
+    (async function () {
+      try { if (!CWD.loaded) await cwLoad(); engLast = 'custeng'; engDraw(); }
+      catch (e) { CWD.err = 'تعذر قراءة المهندسين: ' + e.message; engDraw(); }
+      finally { setTimeout(function () { engGuard = false; }, 150); }
+    })();
+  }
+  var engLast = '';
+
+  function engLink() {
+    var nav = document.getElementById('nav'); if (!nav || !nav.children.length) return;
+    if (nav.querySelector('a[href="#custeng"]')) return;
+    var a = document.createElement('a'); a.href = '#custeng';
+    a.innerHTML = '<span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M4.5 20c0-3.6 3.4-5.5 7.5-5.5s7.5 1.9 7.5 5.5"/></svg></span>مهندسي العهد';
+    var cust = nav.querySelector('a[href="#cust"]');
+    if (cust && cust.parentNode) cust.parentNode.insertBefore(a, cust.nextSibling); else nav.appendChild(a);
+  }
+
+  function engInit() {
+    if (engInit.__on) return; engInit.__on = 1;
+    var v = document.getElementById('view');
+    if (v) { try { new MutationObserver(function () { setTimeout(engEnsure, 90); }).observe(v, { childList: true }); } catch (e) { } }
+    window.addEventListener('hashchange', function () { setTimeout(function () { engLink(); engEnsure(); }, 90); });
+    setTimeout(engEnsure, 900); setTimeout(engEnsure, 2000);
+    setInterval(engLink, 1500);
+  }
+
   function boot() {
-    css(); toggleTriggers(); feeInit(); cwInit(); siteHook();
+    css(); toggleTriggers(); feeInit(); cwInit(); siteHook(); engInit();
     if (window.W && !window.W.qa.__fixed) {
       window.W.qa = function () { open(); };
       window.W.qa.__fixed = 1;
