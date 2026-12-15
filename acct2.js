@@ -706,7 +706,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     '@media(max-width:820px){#modal{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;overflow:auto!important}#modal .tools{position:static!important}}',
     '.sbbtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;padding:0;border:1px solid currentColor;border-radius:10px;background:transparent;color:inherit;opacity:.85;cursor:pointer;flex:none}',
     '.sbbtn:hover,.sbbtn:active{opacity:1}',
-    '@media(min-width:900px){#side{position:fixed!important;top:0;bottom:0;right:0;left:auto;width:262px;z-index:41;transform:translateX(0);transition:transform .22s ease;box-shadow:-8px 0 30px rgba(4,20,18,.28);display:flex;flex-direction:column;overflow:auto}body.sbc #side{transform:translateX(105%);box-shadow:none}.sbscrim{position:fixed;inset:0;background:rgba(10,20,50,.42);z-index:40;display:none}body.sbo .sbscrim{display:block}}',
+    '@media(min-width:900px){.skywrap{display:block!important}#side{position:fixed!important;top:0;bottom:0;right:0;left:auto;width:262px;z-index:41;transform:translateX(0);transition:transform .22s ease;box-shadow:-8px 0 30px rgba(4,20,18,.28);display:flex;flex-direction:column;overflow:auto}body.sbc #side{transform:translateX(105%);box-shadow:none}.sbscrim{position:fixed;inset:0;background:rgba(10,20,50,.42);z-index:40;display:none}body.sbo .sbscrim{display:block}}',
     '.cwempty{background:var(--c);border:1px dashed var(--b);border-radius:14px;padding:18px;text-align:center;color:var(--m);font-size:13px}',
     '.cwbn{background:#fff6e5;border:1px solid #f3d08a;color:#8a5a00;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.7}',
     '[data-t="dark"] .cwbn{background:#2a2313;border-color:#5c4a1e;color:#f0d79a}',
@@ -992,6 +992,8 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
       var bk = document.getElementById('bkbtn');
       if (bk && bk.parentNode === h) h.insertBefore(b, bk.nextSibling); else h.insertBefore(b, h.firstChild);
     }
+    var mn = document.querySelector('main');
+    if (mn && mn.parentElement) mn.parentElement.classList.add('skywrap');
     if (!document.getElementById('sbscrim')) {
       var sc = document.createElement('div'); sc.id = 'sbscrim'; sc.className = 'sbscrim';
       sc.onclick = function () { sbSet(false); };
