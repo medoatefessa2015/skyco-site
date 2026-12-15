@@ -1268,7 +1268,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
 
   function engHtml() {
     var list = CWD.MEM.slice().sort(function (a, b) { return (a.active === false ? 1 : 0) - (b.active === false ? 1 : 0); });
-    var h = '<div class="cwwrap">';
+    var h = '<div class="cwwrap"><div class="tools" style="margin-bottom:0"><button class="btn" id="eg_add">+ مهندس جديد</button></div>';
     if (CWD.err) h += '<div class="cwbn">' + esc(CWD.err) + '</div>';
     if (!list.length) h += '<div class="cwempty">مفيش مهندسين مسجلين</div>';
     h += '<div class="egl">';
@@ -1295,6 +1295,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     var v = document.getElementById('view'); if (!v) return;
     var t = document.getElementById('title'); if (t) t.textContent = 'مهندسي العهد';
     v.innerHTML = engHtml();
+    var add = document.getElementById('eg_add'); if (add) add.onclick = engAddForm;
     [].slice.call(v.querySelectorAll('[data-un]')).forEach(function (b) {
       b.onclick = function () { var id = b.getAttribute('data-un'); var m = CWD.MEM.filter(function (x) { return x.user_id === id; })[0] || {}; engUserForm(id, m.full_name || m.username || '', m.username || ''); };
     });
