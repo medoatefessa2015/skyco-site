@@ -1049,7 +1049,31 @@ function conPay(){
   box.textContent=a?('اتفاقية: '+fm(a.amt)+' ج.م · مدفوع له '+fm(paidTo(site,name))+' ج.م'):'مفيش اتفاقية مسجلة للمقاول ده على الموقع ده. المبلغ هيتحسب مصروف عادي.';
 }
 function conP(){
-  var h='';
+  var h='',bySite=Object.create(null),groups=[],gTot=0,gPaid=0;
+  C.forEach(function(k){var s=k.site||'غير محدد';bySite[s]=bySite[s]||Object.create(null);bySite[s][k.contractor]=(bySite[s][k.contractor]||[]).concat([k])});
+  Object.keys(bySite).forEach(function(s){
+    Object.keys(bySite[s]).forEach(function(nm){
+      var list=bySite[s][nm],tot=0;list.forEach(function(k){tot+=(+k.amt||0)});
+      var paid=paidTo(s,nm);gTot+=tot;gPaid+=paid;
+      list.forEach(function(k){groups.push({k:k,site:s,name:nm,tot:tot,paid:paid,n:list.length})});
+    });
+  });
+  h+='<div class="ds-con-sum"><p class="ds-con-sum-lbl">إجمالي الاتفاقيات <span class="ds-con-cnt">'+C.length+'</span></p><p class="ds-con-sum-big" dir="ltr">'+fm(gTot)+' <span>ج.م</span></p><div class="ds-con-sum-grid"><div class="is-in"><span>الواصل</span><b dir="ltr">'+fm(gPaid)+'</b></div><div class="is-out"><span>الباقي</span><b dir="ltr">'+fm(gTot-gPaid)+'</b></div></div></div>';
+  h+='<div class="ds-con-cards">';
+  if(!groups.length){h+='<div class="card empty">مفيش اتفاقيات مسجلة لسه.</div>'}
+  groups.forEach(function(g){
+    var k=g.k;
+    h+='<details class="ds-con-card">';
+    h+='<summary><div class="ds-con-r1"><span class="ds-con-nm">'+esc(g.name)+'</span><span class="ds-con-amt"><span>'+(g.n>1?'قيمة الاتفاقية':'الإجمالي')+'</span><b dir="ltr">'+fm(k.amt)+'</b></span></div>';
+    h+='<div class="ds-con-r2"><span class="ds-con-meta">'+esc(g.site)+' <span class="sep">·</span> <time datetime="'+esc(k.cdate||'')+'" dir="ltr">'+dstr(k.cdate)+'</time></span><span class="ds-con-tog"><span class="t-closed">تفاصيل</span><span class="t-open">إخفاء</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></summary>';
+    h+='<div class="ds-con-body">';
+    if(g.n>1)h+='<p class="ds-con-scope">حساب المقاول على الموقع ده <span class="ds-con-nc">'+g.n+' اتفاقيات</span></p>';
+    h+='<dl class="ds-con-tot'+(g.n>1?' is-3':'')+'">'+(g.n>1?'<div><dt>إجمالي المقاول</dt><dd dir="ltr">'+fm(g.tot)+'</dd></div>':'')+'<div><dt>المدفوع</dt><dd dir="ltr">'+fm(g.paid)+'</dd></div><div class="is-out"><dt>المتبقي</dt><dd dir="ltr">'+fm(g.tot-g.paid)+'</dd></div></dl>';
+    if(k.note)h+='<p class="ds-con-note"><span class="ds-con-note-lbl">ملاحظة:</span> '+esc(k.note)+'</p>';
+    h+='<div class="ds-con-del"><button type="button" class="del" data-condel="'+esc(k.id)+'">حذف الاتفاقية</button></div>';
+    h+='</div></details>';
+  });
+  h+='</div>';
   h+='<div class="card ds-con-form" aria-labelledby="ds-con-form-title"><h2 id="ds-con-form-title">اتفاقية مقاول جديدة</h2>';
   h+='<label for="k_site">الموقع أو المشروع</label><select id="k_site">'+siteOpts('')+'</select>';
   h+='<label for="k_name">اسم المقاول</label><div class="ds-con-pick">'+conPickHTML('k_name','k_addc','k_newc','k_newn','k_savenew','')+'</div>';
@@ -1058,30 +1082,9 @@ function conP(){
   h+='<label for="k_note">ملاحظة (اختياري)</label><input id="k_note" placeholder="بنود أو مراحل أو ملاحظات">';
   h+='<button class="btn" id="k_save">حفظ الاتفاقية</button>';
   h+='</div>';
-  h+='<div class="card ds-con-list"><h2>الاتفاقيات ('+C.length+')</h2>';
-  if(!C.length){h+='<div class="empty">مفيش اتفاقيات مسجلة لسه.</div>'}
-  else{
-    var bySite=Object.create(null);
-    C.forEach(function(k){var s=k.site||'غير محدد';bySite[s]=bySite[s]||Object.create(null);bySite[s][k.contractor]=(bySite[s][k.contractor]||[]).concat([k])});
-    Object.keys(bySite).forEach(function(s){
-      Object.keys(bySite[s]).forEach(function(nm){
-        var list=bySite[s][nm],tot=0;list.forEach(function(k){tot+=(+k.amt||0)});
-        var paid=paidTo(s,nm);
-          h+='<article class="ds-con-item"><h3>'+esc(nm)+'</h3><p class="ds-con-site">'+esc(s)+'</p>';
-          if(list.length>1)h+='<p class="ds-con-scope">إجمالي المقاول في الموقع</p>';
-          h+='<dl class="ds-con-tot"><div><dt>اتفاقيات</dt><dd dir="ltr">'+fm(tot)+'</dd></div><div><dt>مدفوع</dt><dd dir="ltr">'+fm(paid)+'</dd></div><div><dt>متبقي</dt><dd dir="ltr">'+fm(tot-paid)+'</dd></div></dl>';
-        list.forEach(function(k){
-          h+='<div class="ds-con-entry">';
-          h+='<div class="ds-con-foot"><time datetime="'+esc(k.cdate||'')+'" dir="ltr">'+dstr(k.cdate)+'</time><strong dir="ltr">'+fm(k.amt)+'</strong><button type="button" class="del" data-condel="'+esc(k.id)+'">حذف</button></div>';
-          if(k.note)h+='<p class="ds-con-note">'+esc(k.note)+'</p>';
-          h+='</div>';
-        });
-        h+='</article>';
-      });
-    });
-  }
-  return h+'</div>';
+  return h;
 }
+
 async function conSave(){
   var site=($('#k_site')||{}).value||'',name=(($('#k_name')||{}).value||'').trim(),amt=parseFloat(($('#k_amt')||{}).value),dt=($('#k_date')||{}).value,note=(($('#k_note')||{}).value||'').trim();
   if(!site){alert('اختار الموقع');return}
@@ -1698,6 +1701,71 @@ html:has(#app .ds-con-form){scroll-padding-top:calc(max(56px, env(safe-area-inse
 @media (max-width:899px){
  html{touch-action:pan-x pan-y}
  #main,#main>header,#main>#app{box-sizing:border-box;inline-size:100%;max-inline-size:100%;min-inline-size:0}
+}
+</style>
+<style id="ds-con-cards-20261215">
+/* شاشة المقاولين: ملخص واحد فوق، وكارت مضغوط لكل اتفاقية والتفاصيل على الطلب */
+#app .ds-con-sum{position:relative;overflow:hidden;border:1px solid rgba(249,200,61,.30);border-radius:18px;padding:15px 15px 13px;margin:0 0 12px;
+ background:linear-gradient(140deg,#22335f 0%,#1b2b52 55%,#131c36 100%);color:#fff;
+ box-shadow:0 22px 44px -24px rgba(19,28,54,.85),inset 0 1px 0 rgba(255,255,255,.14)}
+#app .ds-con-sum:before{content:"";position:absolute;inset:-46% -12% auto -12%;height:150px;background:radial-gradient(closest-side,rgba(249,200,61,.20),transparent);pointer-events:none}
+#app .ds-con-sum>*{position:relative}
+#app .ds-con-sum-lbl{margin:0;text-align:center;font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.80);display:flex;align-items:center;justify-content:center;gap:7px}
+#app .ds-con-cnt{font-size:11.5px;font-weight:800;padding:1px 8px;border-radius:20px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);color:#fff;line-height:1.7}
+#app .ds-con-sum-big{margin:5px 0 0;text-align:center;font-size:33px;font-weight:800;line-height:1.16;letter-spacing:-.6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-shadow:0 2px 0 rgba(0,0,0,.22)}
+#app .ds-con-sum-big>span{font-size:13.5px;font-weight:700;letter-spacing:0;color:rgba(255,255,255,.72)}
+#app .ds-con-sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.16)}
+#app .ds-con-sum-grid>div{text-align:center;min-width:0}
+#app .ds-con-sum-grid span{display:block;font-size:12px;line-height:1.5;color:rgba(255,255,255,.78)}
+#app .ds-con-sum-grid b{display:block;margin-top:2px;font-size:18px;font-weight:800;line-height:1.35;font-variant-numeric:tabular-nums;letter-spacing:-.3px;overflow-wrap:anywhere}
+#app .ds-con-sum-grid .is-in b{color:#79e0ad}
+#app .ds-con-sum-grid .is-out b{color:#f9c83d}
+#app .ds-con-cards{display:block}
+#app .ds-con-cards>.empty{margin:0}
+#app .ds-con-card{background:var(--card);border:1px solid var(--br);border-radius:14px;box-shadow:var(--sh1);margin:0 0 9px;overflow:hidden}
+#app .ds-con-card:last-child{margin-bottom:0}
+#app .ds-con-card>summary{display:block;list-style:none;padding:12px 13px;cursor:pointer;outline-offset:-2px}
+#app .ds-con-card>summary::-webkit-details-marker{display:none}
+#app .ds-con-card>summary::marker{content:""}
+#app .ds-con-card>summary:focus-visible{outline:2px solid var(--pri2)}
+#app .ds-con-r1{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#app .ds-con-nm{font-size:15.5px;font-weight:800;line-height:1.4;color:var(--tx);min-width:0;overflow-wrap:anywhere}
+#app .ds-con-amt{flex:none;min-width:0;text-align:end;padding-inline-start:6px}
+#app .ds-con-amt>span{display:block;font-size:10.5px;line-height:1.35;color:var(--mut)}
+#app .ds-con-amt>b{display:block;font-size:16.5px;font-weight:800;line-height:1.35;color:var(--pri);font-variant-numeric:tabular-nums;letter-spacing:-.3px;white-space:nowrap}
+[data-t=dark] #app .ds-con-amt>b{color:#a9bde4}
+#app .ds-con-r2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+#app .ds-con-meta{font-size:12.5px;line-height:1.5;color:var(--mut);min-width:0;overflow-wrap:anywhere}
+#app .ds-con-meta .sep{margin:0 5px;opacity:.55}
+#app .ds-con-tog{flex:none;display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border:1px solid var(--br);border-radius:999px;background:rgba(34,51,95,.05);color:var(--pri);font-size:12.5px;font-weight:800;line-height:1.5}
+[data-t=dark] #app .ds-con-tog{background:rgba(169,189,228,.10);color:#a9bde4}
+#app .ds-con-tog svg{width:13px;height:13px;display:block;transition:transform .18s}
+#app .ds-con-card[open] .ds-con-tog svg{transform:rotate(180deg)}
+#app .ds-con-tog .t-open{display:none}
+#app .ds-con-card[open] .ds-con-tog .t-open{display:inline}
+#app .ds-con-card[open] .ds-con-tog .t-closed{display:none}
+#app .ds-con-body{padding:11px 13px 12px;border-top:1px solid var(--br);background:rgba(34,51,95,.025)}
+[data-t=dark] #app .ds-con-body{background:rgba(169,189,228,.04)}
+#app .ds-con-body .ds-con-scope{margin:0 0 8px;font-size:12.5px;font-weight:700;line-height:1.5;color:var(--mut)}
+#app .ds-con-body .ds-con-nc{display:inline-block;margin-inline-start:5px;padding:1px 8px;border-radius:20px;border:1px solid var(--br);background:var(--card);color:var(--tx);font-size:11.5px;font-weight:700;line-height:1.7;white-space:nowrap}
+#app .ds-con-body .ds-con-tot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;padding:0;border:0}
+#app .ds-con-body .ds-con-tot>div{min-width:0;text-align:center;padding:7px 6px;border:1px solid var(--br);border-radius:11px;background:var(--card)}
+#app .ds-con-body .ds-con-tot.is-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#app .ds-con-body .ds-con-tot.is-3>div{padding:7px 4px}
+#app .ds-con-body .ds-con-tot.is-3 dd{font-size:14px}
+#app .ds-con-body .ds-con-tot dt{font-size:11.5px;line-height:1.4;color:var(--mut)}
+#app .ds-con-body .ds-con-tot dd{margin:2px 0 0;font-size:15px;font-weight:800;line-height:1.4;color:var(--tx);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#app .ds-con-body .ds-con-tot .is-out dd{color:#8a6508}
+[data-t=dark] #app .ds-con-body .ds-con-tot .is-out dd{color:#f9c83d}
+#app .ds-con-body .ds-con-note{margin:9px 0 0;font-size:13px;line-height:1.6;color:var(--tx);overflow-wrap:anywhere;white-space:normal}
+#app .ds-con-body .ds-con-note-lbl{color:var(--mut);font-weight:700}
+#app .ds-con-del{margin-top:10px}
+#app .ds-con-del .del{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 16px;border:1px solid #e7b5ae;border-radius:11px;background:#fff4f2;color:#922e24;font:inherit;font-size:13.5px;font-weight:800;line-height:1.3;box-shadow:none}
+[data-t=dark] #app .ds-con-del .del{background:#35212a;border-color:#6c3540;color:#ffc4bd}
+@media (max-width:420px){
+ #app .ds-con-sum-big{font-size:31px}
+ #app .ds-con-nm{font-size:15px}
+ #app .ds-con-amt>b{font-size:16px}
 }
 </style>
 </body>
