@@ -1094,7 +1094,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     if (opt.fill) c.s.fill = { patternType: 'solid', fgColor: opt.fill };
     return c;
   }
-  var F_HEAD = { theme: 0, tint: -0.15 };
+  var F_HEAD = { rgb: 'FFD9D9D9' };   /* theme 0 tint -0.15: الكاتب بيرمي theme=0 فبنكتب اللون نفسه */
   var F_TOT1 = { theme: 6, tint: -0.25 };
   var F_TOT2 = { theme: 5, tint: 0.4 };
   var F_RED = { rgb: 'FFFF0000' };
