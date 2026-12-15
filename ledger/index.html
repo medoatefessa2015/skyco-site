@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="عهدتي">
@@ -1067,14 +1067,16 @@ function conP(){
       Object.keys(bySite[s]).forEach(function(nm){
         var list=bySite[s][nm],tot=0;list.forEach(function(k){tot+=(+k.amt||0)});
         var paid=paidTo(s,nm);
-        list.forEach(function(k){
           h+='<article class="ds-con-item"><h3>'+esc(nm)+'</h3><p class="ds-con-site">'+esc(s)+'</p>';
           if(list.length>1)h+='<p class="ds-con-scope">إجمالي المقاول في الموقع</p>';
           h+='<dl class="ds-con-tot"><div><dt>اتفاقيات</dt><dd dir="ltr">'+fm(tot)+'</dd></div><div><dt>مدفوع</dt><dd dir="ltr">'+fm(paid)+'</dd></div><div><dt>متبقي</dt><dd dir="ltr">'+fm(tot-paid)+'</dd></div></dl>';
+        list.forEach(function(k){
+          h+='<div class="ds-con-entry">';
           h+='<div class="ds-con-foot"><time datetime="'+esc(k.cdate||'')+'" dir="ltr">'+dstr(k.cdate)+'</time><strong dir="ltr">'+fm(k.amt)+'</strong><button type="button" class="del" data-condel="'+esc(k.id)+'">حذف</button></div>';
           if(k.note)h+='<p class="ds-con-note">'+esc(k.note)+'</p>';
-          h+='</article>';
+          h+='</div>';
         });
+        h+='</article>';
       });
     });
   }
@@ -1648,7 +1650,7 @@ nav#nav button.ds-sec i.ds-ic{background-color:#b8860b!important}
  nav#nav button[data-p="set"]{order:6!important}
 }
 </style>
-<style id="ds-con-layout-20261215b">
+<style id="ds-con-layout-20261215c">
 /* Contractor screen only: one complete article for each saved agreement. */
 html:has(#app .ds-con-form){scroll-padding-top:calc(max(56px, env(safe-area-inset-top) + 45px) + 16px);scroll-padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 #app .ds-con-form{margin-block-start:6px;padding-block-start:16px}
@@ -1675,6 +1677,7 @@ html:has(#app .ds-con-form){scroll-padding-top:calc(max(56px, env(safe-area-inse
 #app .ds-con-foot .del{white-space:nowrap;min-width:60px;min-height:36px;margin:0;padding:4px 10px;border:1px solid #e7b5ae;border-radius:9px;background:#fff4f2;color:#922e24;font-family:inherit;font-size:13px;font-weight:700;line-height:1.2;box-shadow:none}
 [data-t="dark"] #app .ds-con-foot .del{background:#35212a;border-color:#6c3540;color:#ffc4bd}
 #app .ds-con-note{margin-block-start:8px}
+#app .ds-con-entry+.ds-con-entry{margin-block-start:9px;padding-block-start:9px;border-top:1px solid var(--br)}
 /* Size the actual controls rather than hiding horizontal overflow. */
 @media(max-width:899px){
  html,body{overscroll-behavior-x:none}
@@ -1690,5 +1693,12 @@ html:has(#app .ds-con-form){scroll-padding-top:calc(max(56px, env(safe-area-inse
  #app .ds-con-tot>div,#app .ds-con-foot>*{min-inline-size:0}
 }
 </style>
+<style id="ds-ledger-fit-20261215">
+/* Mobile layout uses the full viewport; no scaling transform or fixed content width. */
+@media (max-width:899px){
+ html{touch-action:pan-x pan-y}
+ #main,#main>header,#main>#app{box-sizing:border-box;inline-size:100%;max-inline-size:100%;min-inline-size:0}
+}
+</style>
 </body>
- </html>
+</html>
