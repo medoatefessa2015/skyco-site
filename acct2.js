@@ -1099,9 +1099,9 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     if (opt.f) { c.f = opt.f; c.t = 'n'; }
     c.s = {
       font: { name: 'Calibri', sz: opt.sz || 26, bold: true },
-      alignment: { horizontal: (opt.al || 'center'), vertical: 'center', wrapText: !!opt.wrap, readingOrder: 2 },
-      border: { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } }
+      alignment: { horizontal: (opt.al || 'center'), vertical: 'center', wrapText: !!opt.wrap, readingOrder: 2 }
     };
+    if (!opt.nb) c.s.border = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } };
     if (opt.fill) c.s.fill = { patternType: 'solid', fgColor: opt.fill };
     return c;
   }
@@ -1113,8 +1113,8 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
 
   function siteSheet(name, D) {
     var rows = [], r;
-    rows[0] = [siteCell('                     سكاي للتشطيبات', { al: 'right' })];
-    rows[1] = [siteCell('                    حسابات شقة بنظام نسبه اشراف', { al: 'right' }), siteCell(''), siteCell(''), siteCell(''), siteCell(''), siteCell('')];
+    rows[0] = [siteCell('                     سكاي للتشطيبات', { al: 'right', nb: true })];
+    rows[1] = [siteCell('                    حسابات ' + String(name) + ' بنظام نسبه اشراف', { al: 'right' }), siteCell(''), siteCell(''), siteCell(''), siteCell(''), siteCell('')];
     rows[2] = [siteCell(''), siteCell(''), siteCell(''), siteCell(''), siteCell(''), siteCell('')];
     rows[3] = [siteCell('', { fill: F_HEAD }), siteCell('الاعمال', { wrap: true, fill: F_HEAD }), siteCell('الوحده', { fill: F_HEAD }), siteCell('الكميه', { fill: F_HEAD }), siteCell('الفئه', { fill: F_HEAD }), siteCell('الاجمالي', { fill: F_HEAD })];
     var first = 5, n = D.items.length;
@@ -1171,7 +1171,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
   function siteWorkbook(name) {
     var D = siteData(name);
     var wb = XLSX.utils.book_new();
-    wb.Workbook = { Views: [{ RTL: true }] };
+    wb.Workbook = { Views: [{ RTL: true, activeTab: 0 }] };
     XLSX.utils.book_append_sheet(wb, siteSheet(name, D), String(name).slice(0, 28) || 'الموقع');
     XLSX.utils.book_append_sheet(wb, sitePaysSheet(D), 'الدفعات');
     return { wb: wb, D: D };
