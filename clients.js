@@ -668,8 +668,8 @@
     box.id = "cl_fee_split";
     box.innerHTML = '<h4>تقسيم الدفعة — الموقع ده أتعابه مبلغ ثابت</h4>' +
       '<p class="clmut">الأتعاب المتفق عليها ' + money2(fixed) + ' ج.م · اتحصّل ' + money2(collected) + ' · المتبقي ' + money2(remFee) + ' ج.م</p>' +
-      '<div class="clf"><label>أتعاب الشركة<input id="cl_fee_part" type="number" step="any" min="0" value="' + defFee + '"></label>' +
-      '<label>الباقي للموقع<input id="cl_site_part" type="number" step="any" min="0" value="' + defSite + '"></label></div>' +
+      '<div class="clf"><label>أتعاب الشركة<input id="cl_fee_part" type="number" step="any" min="0" inputmode="decimal" value="' + defFee.toFixed(2) + '"></label>' +
+      '<label>الباقي للموقع<input id="cl_site_part" type="number" step="any" min="0" inputmode="decimal" value="' + defSite.toFixed(2) + '"></label></div>' +
       '<p class="clmut" id="cl_split_msg"></p>';
     var tools = m.querySelector(".tools");
     if (tools && tools.parentNode) tools.parentNode.insertBefore(box, tools); else m.appendChild(box);
@@ -773,7 +773,7 @@
     try {
       var oap = window.W && window.W.addpay;
       if (oap && !oap.__split) {
-        window.W.addpay = function (id, dir) { var r = oap.apply(window.W, arguments); setTimeout(function () { paySplit(id, dir); }, 80); return r; };
+        window.W.addpay = function (id, dir) { var r = oap.apply(window.W, arguments); setTimeout(function () { paySplit(id, dir); paySite(id, dir); }, 80); return r; };
         window.W.addpay.__split = 1;
       }
     } catch (e) { }
@@ -791,10 +791,145 @@
     };
     obsNav = new MutationObserver(function () { addLink(); }); obsNav.observe(document.documentElement, { childList: true, subtree: true });
     if (isCli()) { addLink(); open(); }
+    try { payHook(); } catch (e) { }
     sweep().then(function () { loadFees(); rtStart(); });
     pollT = setInterval(function () { sweep(); }, 20000);
     document.addEventListener("visibilitychange", function () { if (document.hidden) return; sweep(); try { if (ws && ws.readyState !== 1) rtStart(); } catch (e) { } liveRefresh(); });
   }
+  /* ---------- موقع الدفعة (دفعة عميل) ---------- */
+  var HAS_PROJECT = null, PAYPRJ = null, PAYCON = null, payObs = null;
+  var PAY_CSS = [
+    '#modal .f input[type=number],#modal .clf input[type=number],#modal .clpay input{font-size:16px;letter-spacing:0;min-width:0;width:100%;padding-inline:12px}',
+    '#modal .clf{grid-template-columns:1fr}',
+    '#modal .clf label,#modal .clpay label{min-width:0}',
+    '.clpay{display:grid;grid-template-columns:1fr 1fr;gap:10px}',
+    '@media(max-width:800px){.clpay{grid-template-columns:1fr}}',
+    '.clpay label{display:block;font-size:12.5px;color:#475467}',
+    '.clpay select,.clpay input{width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1px solid var(--b);border-radius:11px;font:inherit;background:var(--c)}',
+    '.cllock{background:rgba(34,51,95,.06)!important;color:#334155!important;cursor:not-allowed}',
+    '[data-t=dark] .cllock{background:rgba(255,255,255,.07)!important;color:#cbd5e1!important}',
+    '.clnote{font-size:12px;color:#64748b;margin:6px 0 0;line-height:1.6}',
+    '.clwarn{font-size:12.5px;color:#b45309;margin:6px 0 0;line-height:1.6;min-height:1px}',
+    '.clpaybar{display:flex;gap:8px;margin:0 0 10px}',
+    '.clpaybar .btn{width:auto;padding:10px 16px;margin:0;font-size:14px}'
+  ].join('\n');
+  function payStyle() {
+    if (document.getElementById('cl_pay_css')) return;
+    var st = document.createElement('style'); st.id = 'cl_pay_css'; st.textContent = PAY_CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+  async function hasProject() {
+    if (HAS_PROJECT !== null) return HAS_PROJECT;
+    try { await rest('/rest/v1/acc_payments?select=project&limit=0'); HAS_PROJECT = true; }
+    catch (e) { HAS_PROJECT = /42703|does not exist/i.test(String(e && e.message || '')) ? false : true; }
+    return HAS_PROJECT;
+  }
+  async function payLists() {
+    if (!PAYPRJ) { try { PAYPRJ = await rest('/rest/v1/acc_projects?select=id,name&order=name.asc') || []; } catch (e) { PAYPRJ = []; } }
+    if (!PAYCON) { try { PAYCON = await rest('/rest/v1/acc_contacts?select=id,name&kind=eq.customer&order=name.asc') || []; } catch (e) { PAYCON = []; } }
+  }
+  function payBox(m) {
+    var tools = m.querySelector('.tools');
+    var box = document.createElement('div');
+    if (tools && tools.parentNode) tools.parentNode.insertBefore(box, tools); else m.appendChild(box);
+    return box;
+  }
+  async function paySite(docId, dir) {
+    if (dir === 'out') return;
+    var m = document.getElementById('modal'); if (!m || m.hidden) return;
+    if (document.getElementById('cl_pay_site')) return;
+    payStyle();
+    window.__payProject = null;
+    var doc = null;
+    if (docId) { try { var rr = await rest('/rest/v1/acc_docs?select=id,number,project&id=eq.' + docId); doc = rr && rr[0]; } catch (e) { return; } }
+    await hasProject();
+    var box = payBox(m); box.className = 'clsec'; box.id = 'cl_pay_site';
+    if (doc) {
+      var pj = doc.project || '';
+      box.innerHTML = '<h4>الموقع</h4><div class="clpay"><label>الموقع أو المشروع<input id="cl_pay_prj" class="cllock" value="' + esc(pj || 'الفاتورة مش متسجل عليها موقع') + '" readonly tabindex="-1"></label></div>' +
+        '<p class="clnote">الموقع جاي من الفاتورة ' + esc(doc.number || '') + ' ومش بيتغيّر من هنا.</p>';
+      window.__payProject = HAS_PROJECT && pj ? pj : null;
+      var lock = document.getElementById('cl_pay_prj');
+      if (lock) {
+        lock.onclick = function () { lock.blur(); toast('موقع دفعة الفاتورة ممنوع يتغيّر من هنا — بيتغيّر من الفاتورة نفسها'); };
+        lock.onkeydown = function (e) { e.preventDefault(); };
+        lock.onfocus = function () { lock.blur(); };
+      }
+      return;
+    }
+    await payLists();
+    var pops = PAYPRJ.map(function (p) { return '<option value="' + esc(p.name) + '">' + esc(p.name) + '</option>'; }).join('');
+    var cops = PAYCON.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('');
+    box.innerHTML = '<h4>دفعة على الحساب</h4><div class="clpay">' +
+      '<label>العميل<select id="cl_pay_con"><option value="">اختار العميل</option>' + cops + '</select></label>' +
+      '<label>الموقع أو المشروع<select id="cl_pay_prj"><option value="">اختار الموقع</option>' + pops + '</select></label></div>' +
+      '<p class="clwarn" id="cl_pay_msg"></p>';
+    var btn = document.getElementById('psv');
+    if (!btn) return;
+    btn.onclick = async function () {
+      var err = document.getElementById('perr'), msg = document.getElementById('cl_pay_msg');
+      var a = Number((document.getElementById('p_a') || {}).value) || 0;
+      var con = (document.getElementById('cl_pay_con') || {}).value || '';
+      var prj = (document.getElementById('cl_pay_prj') || {}).value || '';
+      if (msg) msg.textContent = '';
+      if (a <= 0) { if (err) err.textContent = 'مبلغ غير صحيح'; return; }
+      if (!con) { if (msg) msg.textContent = 'اختار العميل الأول'; return; }
+      if (!prj) { if (msg) msg.textContent = 'اختار الموقع الأول — الدفعة لازم تتحسب على موقع'; return; }
+      if (!HAS_PROJECT) { if (msg) msg.textContent = 'حفظ الموقع على الدفعة لسه مش جاهز — جرّب بعد شوية'; return; }
+      btn.disabled = true;
+      try {
+        await rest('/rest/v1/acc_payments', { method: 'POST', body: {
+          doc_id: null, contact_id: +con, project: prj, amount: a,
+          pay_date: (document.getElementById('p_d') || {}).value,
+          method: (document.getElementById('p_m') || {}).value,
+          account_id: +((document.getElementById('p_ac') || {}).value) || null,
+          note: (document.getElementById('p_n') || {}).value,
+          direction: 'in'
+        } });
+        if (window.W && window.W.close) window.W.close();
+        if (window.__skyReload) await window.__skyReload();
+        if (window.__skyRender) window.__skyRender();
+        toast('اتسجلت دفعة ' + money(a) + ' على ' + prj);
+      } catch (e) {
+        if (err) err.textContent = e.message || 'فشل الحفظ';
+        btn.disabled = false;
+      }
+    };
+  }
+  function payBar() {
+    if ((location.hash || '').replace('#', '') !== 'pay') return;
+    var v = document.getElementById('view'); if (!v || v.querySelector('.clpaybar')) return;
+    var bar = document.createElement('div'); bar.className = 'clpaybar';
+    var b = document.createElement('button'); b.className = 'btn'; b.type = 'button';
+    b.textContent = '+ دفعة من عميل';
+    b.onclick = function () { if (window.W && window.W.addpay) window.W.addpay(null, 'in'); };
+    bar.appendChild(b);
+    v.insertBefore(bar, v.firstChild);
+  }
+  function payFetch() {
+    if (window.__payFetchOn) return;
+    window.__payFetchOn = 1;
+    var of = window.fetch;
+    window.fetch = function (u, o) {
+      try {
+        var box = document.getElementById('cl_pay_site');
+        if (box && box.offsetParent !== null && window.__payProject && o && o.method && /^post$/i.test(o.method) && typeof u === 'string' && u.indexOf('/rest/v1/acc_payments') > -1 && o.body) {
+          var b = JSON.parse(o.body), arr = Array.isArray(b) ? b : [b], ch = false;
+          arr.forEach(function (r) { if (r && typeof r === 'object' && r.project === undefined) { r.project = window.__payProject; ch = true; } });
+          if (ch) o = Object.assign({}, o, { body: JSON.stringify(b) });
+        }
+      } catch (e) { }
+      return of.call(window, u, o);
+    };
+  }
+  function payHook() {
+    payStyle(); payFetch();
+    var v = document.getElementById('view');
+    if (v && !payObs) { payObs = new MutationObserver(function () { payBar(); }); payObs.observe(v, { childList: true }); }
+    window.addEventListener('hashchange', function () { setTimeout(payBar, 60); });
+    setTimeout(payBar, 300); setTimeout(payBar, 1200);
+  }
+
   window.__skyClientsDispose = function () {
     try { if (typeof obsView !== "undefined" && obsView) obsView.disconnect(); } catch (e) { }
     try { if (typeof obsNav !== "undefined" && obsNav) obsNav.disconnect(); } catch (e) { }
