@@ -1047,7 +1047,8 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     var items = [];
     exps.forEach(function (e) {
       if (e.voided || e.project !== name) return;
-      var d = (e.note && String(e.note).trim()) ? String(e.note).trim() : (e.category || 'مصروف');
+      var nt = String(e.note || '').replace(/\[عهدتي:[^\]]*\]/g, '').replace(/^\s*من عهدتي\s*-?\s*/, '').replace(/\s+/g, ' ').trim();
+      var d = (e.category ? e.category : 'مصروف') + (nt ? ' - ' + nt : '');
       items.push({ dt: e.exp_date || '', desc: d, amt: siteNum(e.amount) + siteNum(e.vat) });
     });
     wags.forEach(function (w) {
@@ -1102,17 +1103,18 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     D.items.forEach(function (it, i) {
       rows[3 + i + 1] = [siteCell(i + 1), siteCell(it.desc, { wrap: true }), siteCell('ج.م'), siteCell(''), siteCell(''), siteCell(it.amt)];
     });
-    var lastItem = first + n - 1;
+    var lastItemRow = first + n - 1;
+    var t0 = lastItemRow + 1, t1 = t0 + 1, t2 = t0 + 2, t3 = t0 + 3, t4 = t0 + 4;
     var tot = [
-      ['اجمالي المصاريف', '=SUM(F' + first + ':F' + lastItem + ')'],
+      ['اجمالي المصاريف', '=SUM(F' + first + ':F' + lastItemRow + ')'],
       ['اتعاب الشركه علي ما تم انجازه من اعمال', D.fee],
-      ['الاجمالي شامل نسبه اتعاب الشركه على ما تم انجازه من اعمال', '=F' + (lastItem + 1) + '+F' + (lastItem + 2)],
+      ['الاجمالي شامل نسبه اتعاب الشركه على ما تم انجازه من اعمال', '=F' + t0 + '+F' + t1],
       ['اجمالي المبلغ الواصل للشركه', D.received],
-      ['اجمالي المبلغ المتبقي مع الشركه', '=F' + (lastItem + 4) + '-F' + (lastItem + 3)]
+      ['اجمالي المبلغ المتبقي مع الشركه', '=F' + t3 + '-F' + t2]
     ];
     tot.forEach(function (t, k) {
-      var rr = lastItem + 1 + k;
-      rows[rr] = [siteCell(''), siteCell(t[0], { wrap: true, sz: 28 }), siteCell('ج.م'), siteCell(''), siteCell(''), siteCell(t[1])];
+      var rr = t0 + k;
+      rows[rr - 1] = [siteCell(''), siteCell(t[0], { wrap: true, sz: 28 }), siteCell('ج.م'), siteCell(''), siteCell(''), siteCell(t[1])];
     });
     var ws = XLSX.utils.aoa_to_sheet(rows);
     ws['!cols'] = [{ wch: 9.57 }, { wch: 101.14 }, { wch: 12.57 }, { wch: 12 }, { wch: 9.71 }, { wch: 23.43 }];
