@@ -1345,8 +1345,164 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     setInterval(engLink, 1500);
   }
 
+  /* ================= حركات العهد (استلام · مصروف · مردود) ================= */
+  var MOV = { type: '', holder: '', q: '' };
+  var MCATS = ['فاتورة', 'دفعة مقاول', 'عمالة', 'مشتريات بدون فاتورة', 'مصروف عام'];
+  var MTYPES = { c: 'عهدة مستلمة', e: 'مصروف', r: 'رديت فلوس' };
+  function movUid() {
+    try {
+      var t = (cwTok() || '').split('.');
+      var p = JSON.parse(atob(t[1].replace(/-/g, '+').replace(/_/g, '/')));
+      return p.sub || '';
+    } catch (e) { return ''; }
+  }
+  function movFee(a) { a = +a || 0; if (!(a > 0)) return 0; var f = a <= 20000 ? a / 1000 : 20; return Math.round(f * 100) / 100; }
+  function movName(id) { var m = CWD.MEM.filter(function (x) { return x.user_id === id; })[0]; return m ? (m.full_name || m.username) : '—'; }
+  function movList() {
+    var L = CWD.E.slice().sort(function (a, b) { return String(b.edate) < String(a.edate) ? -1 : String(b.edate) > String(a.edate) ? 1 : 0; });
+    if (MOV.type) L = L.filter(function (x) { return x.type === MOV.type; });
+    if (MOV.holder) L = L.filter(function (x) { return x.holder_id === MOV.holder; });
+    if (MOV.q) { var q = MOV.q.toLowerCase(); L = L.filter(function (x) { return [x.cat, x.site, x.src, x.note, x.contractor].join(' ').toLowerCase().indexOf(q) > -1; }); }
+    return L;
+  }
+  function movHtml() {
+    var L = movList();
+    var c = 0, e = 0, r = 0, f = 0;
+    L.forEach(function (x) { var a = cwN(x.amt); if (x.type === 'c') c += a; else if (x.type === 'e') { e += a; f += cwN(x.fee); } else r += a; });
+    var h = '<div class="cwwrap"><div class="tools" style="margin:0 0 4px"><button class="btn" id="mv_add">+ حركة جديدة</button></div>';
+    h += '<div class="cwk" style="grid-template-columns:repeat(2,1fr)">'
+      + '<div class="k navy"><div class="l">عهدة مستلمة</div><div class="v">' + (c ? cwF(c) : '—') + '</div></div>'
+      + '<div class="k"><div class="l">مصروف</div><div class="v">' + (e ? cwF(e) : '—') + '</div></div>'
+      + '<div class="k"><div class="l">مردود</div><div class="v">' + (r ? cwF(r) : '—') + '</div></div>'
+      + '<div class="k"><div class="l">عمولة</div><div class="v">' + (f ? cwF(f) : '—') + '</div></div></div>';
+    h += '<div class="tools" style="margin:0;gap:8px">'
+      + '<select id="mv_t"><option value="">كل الأنواع</option>'
+      + ['c', 'e', 'r'].map(function (k) { return '<option value="' + k + '"' + (MOV.type === k ? ' selected' : '') + '>' + MTYPES[k] + '</option>'; }).join('')
+      + '</select><select id="mv_h"><option value="">كل المهندسين</option>'
+      + CWD.MEM.map(function (m) { return '<option value="' + esc(m.user_id) + '"' + (MOV.holder === m.user_id ? ' selected' : '') + '>' + esc(m.full_name || m.username) + '</option>'; }).join('')
+      + '</select><input id="mv_q" placeholder="بحث (بند · موقع · ملاحظة)" value="' + esc(MOV.q) + '"></div>';
+    if (!L.length) h += '<div class="cwempty">مفيش حركات مسجلة</div>';
+    else h += L.slice(0, 400).map(function (x) {
+      var cls = x.type === 'c' ? 'c' : x.type === 'e' ? 'e' : 'r';
+      var meta = []; if (x.cat) meta.push(esc(x.cat)); if (x.site) meta.push(esc(x.site)); if (x.src) meta.push('من/إلى: ' + esc(x.src)); if (x.note) meta.push(esc(x.note));
+      if (cwN(x.fee)) meta.push('عمولة ' + cwF(x.fee));
+      return '<div class="cwt"><div class="t1"><span class="ty ' + cls + '">' + MTYPES[x.type] + '</span><span class="dt">' + cwD(x.edate) + ' · ' + esc(movName(x.holder_id)) + '</span></div>'
+        + '<div class="am">' + cwF(x.amt) + ' ج.م</div>' + (meta.length ? '<div class="mt">' + meta.join(' · ') + '</div>' : '') + '</div>';
+    }).join('');
+    if (L.length > 400) h += '<div class="muted" style="font-size:11.5px">معروض أول 400 حركة من ' + L.length + '</div>';
+    h += '</div>';
+    return h;
+  }
+  function movDraw() {
+    if ((location.hash || '').replace('#', '') !== 'custmove') return;
+    var v = document.getElementById('view'); if (!v) return;
+    var t = document.getElementById('title'); if (t) t.textContent = 'حركات العهد';
+    v.innerHTML = movHtml();
+    var a = document.getElementById('mv_add'); if (a) a.onclick = movForm;
+    var st = document.getElementById('mv_t'); if (st) st.onchange = function () { MOV.type = st.value; movDraw(); };
+    var sh = document.getElementById('mv_h'); if (sh) sh.onchange = function () { MOV.holder = sh.value; movDraw(); };
+    var q = document.getElementById('mv_q');
+    if (q) q.oninput = function () { MOV.q = q.value; clearTimeout(movDraw.__t); movDraw.__t = setTimeout(movDraw, 250); };
+  }
+  function movForm() {
+    var sites = [];
+    try { sites = (window.__custSites || []); } catch (e) { }
+    var opt = '<option value="">— بدون موقع —</option>' + sites.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');
+    engOpenModal('<h3>حركة عهد جديدة</h3><div class="f">'
+      + '<label>النوع<select id="mv_ty"><option value="c">عهدة مستلمة</option><option value="e" selected>مصروف</option><option value="r">رديت فلوس</option></select></label>'
+      + '<label>المهندس<select id="mv_ho">' + CWD.MEM.map(function (m) { return '<option value="' + esc(m.user_id) + '">' + esc(m.full_name || m.username) + '</option>'; }).join('') + '</select></label>'
+      + '<label>المبلغ<input id="mv_am" type="number" step="any" inputmode="decimal" placeholder="0.00"></label>'
+      + '<label>التاريخ<input id="mv_dt" type="date" value="' + new Date().toISOString().slice(0, 10) + '"></label>'
+      + '<label>الطريقة<select id="mv_pm"><option value="cash">نقدي</option><option value="tr">إنستاباي</option></select></label>'
+      + '<label>البند<select id="mv_ct">' + MCATS.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select></label>'
+      + '<label>الموقع<select id="mv_si">' + opt + '</select></label>'
+      + '<label>من / إلى<input id="mv_sr" placeholder="اسم الشخص أو الجهة (اختياري)"></label>'
+      + '<label>ملاحظة<input id="mv_nt"></label>'
+      + '</div><p class="err" id="mv_err"></p><div class="tools"><button class="btn" id="mv_save">حفظ الحركة</button><button class="ghost" id="mv_cancel">إلغاء</button></div>');
+    document.getElementById('mv_cancel').onclick = engClose;
+    var pm = document.getElementById('mv_pm');
+    pm.onchange = function () {
+      var a = document.getElementById('mv_am');
+      var feeEl = document.getElementById('mv_fee');
+      if (!feeEl && pm.value === 'tr') {
+        var l = document.createElement('label'); l.id = 'mv_fee_l';
+        l.innerHTML = 'العمولة<input id="mv_fee" type="number" step="any" inputmode="decimal" value="' + movFee(a.value) + '">';
+        pm.closest('label').parentNode.insertBefore(l, pm.closest('label').nextSibling);
+      } else if (feeEl) {
+        if (pm.value === 'tr') feeEl.value = movFee(a.value); else { var lab = document.getElementById('mv_fee_l'); if (lab) lab.parentNode.removeChild(lab); }
+      }
+    };
+    document.getElementById('mv_save').onclick = async function () {
+      var er = document.getElementById('mv_err');
+      var ty = document.getElementById('mv_ty').value;
+      var ho = document.getElementById('mv_ho').value;
+      var am = Number(document.getElementById('mv_am').value) || 0;
+      var dt = document.getElementById('mv_dt').value;
+      var sr = (document.getElementById('mv_sr').value || '').trim();
+      if (!ho) { er.textContent = 'اختار المهندس'; return; }
+      if (!(am > 0)) { er.textContent = 'اكتب المبلغ'; return; }
+      if (!dt) { er.textContent = 'اختار التاريخ'; return; }
+      if (ty !== 'e' && !sr) { er.textContent = ty === 'c' ? 'اكتب استلمتها من مين' : 'اكتب رديتها لمين'; return; }
+      var feeEl = document.getElementById('mv_fee');
+      var o = {
+        holder_id: ho, created_by: movUid(), type: ty, amt: Math.round(am * 100) / 100, edate: dt,
+        src: sr, pm: (ty === 'e' && document.getElementById('mv_pm').value === 'tr') ? 'tr' : 'cash',
+        fee: (ty === 'e' && feeEl) ? (Number(feeEl.value) || 0) : 0,
+        cat: ty === 'e' ? document.getElementById('mv_ct').value : '',
+        contractor: '', site: ty === 'e' ? document.getElementById('mv_si').value : '',
+        note: (document.getElementById('mv_nt').value || '').trim()
+      };
+      this.disabled = true; this.textContent = 'بيتحفظ...';
+      try {
+        await engRpcPost('/rest/v1/custody_entries', o);
+        engClose(); try { window.toast('اتحفظت الحركة'); } catch (e) { }
+        CWD.loaded = false; await cwLoad(); movDraw();
+      } catch (e) { this.disabled = false; this.textContent = 'حفظ الحركة'; er.textContent = 'مش اتحفظت: ' + e.message; }
+    };
+  }
+  async function engRpcPost(path, body) {
+    var r = await fetch(SBX + path, { method: 'POST', headers: { apikey: KEYX, Authorization: 'Bearer ' + cwTok(), 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify(body) });
+    if (r.status === 401) { if (await cwRefresh()) return engRpcPost(path, body); }
+    var t = await r.text();
+    if (!r.ok) { var msg = t; try { var j = JSON.parse(t); msg = j.message || j.hint || t; } catch (e) { } throw new Error(msg); }
+    return t ? JSON.parse(t) : null;
+  }
+  async function movSites() {
+    if (window.__custSites) return;
+    try { var s = await engRpc('custody_sites', {}); window.__custSites = (Array.isArray(s) ? s : []).map(function (x) { return typeof x === 'string' ? x : (x.name || x.site || ''); }).filter(Boolean); } catch (e) { window.__custSites = []; }
+  }
+  var movGuard = false, movLast = '';
+  function movEnsure() {
+    if ((location.hash || '').replace('#', '') !== 'custmove') return;
+    var v = document.getElementById('view'); if (!v) return;
+    if (CWD.loaded && v.querySelector('.cwt, .cwempty') && movLast === 'custmove') return;
+    if (movGuard) return;
+    movGuard = true;
+    (async function () {
+      try { if (!CWD.loaded) await cwLoad(); await movSites(); movLast = 'custmove'; movDraw(); }
+      catch (e) { CWD.err = 'تعذر قراءة الحركات: ' + e.message; movDraw(); }
+      finally { setTimeout(function () { movGuard = false; }, 150); }
+    })();
+  }
+  function movLink() {
+    var nav = document.getElementById('nav'); if (!nav || !nav.children.length) return;
+    if (nav.querySelector('a[href="#custmove"]')) return;
+    var a = document.createElement('a'); a.href = '#custmove';
+    a.innerHTML = '<span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></svg></span>حركات العهد';
+    var eng = nav.querySelector('a[href="#custeng"]') || nav.querySelector('a[href="#cust"]');
+    if (eng && eng.parentNode) eng.parentNode.insertBefore(a, eng.nextSibling); else nav.appendChild(a);
+  }
+  function movInit() {
+    if (movInit.__on) return; movInit.__on = 1;
+    var v = document.getElementById('view');
+    if (v) { try { new MutationObserver(function () { setTimeout(movEnsure, 90); }).observe(v, { childList: true }); } catch (e) { } }
+    window.addEventListener('hashchange', function () { setTimeout(function () { movLink(); movEnsure(); }, 90); });
+    setTimeout(movEnsure, 950); setTimeout(movEnsure, 2100);
+    setInterval(movLink, 1500);
+  }
+
   function boot() {
-    css(); toggleTriggers(); feeInit(); cwInit(); siteHook(); engInit();
+    css(); toggleTriggers(); feeInit(); cwInit(); siteHook(); engInit(); movInit();
     if (window.W && !window.W.qa.__fixed) {
       window.W.qa = function () { open(); };
       window.W.qa.__fixed = 1;
