@@ -861,7 +861,7 @@
     var pops = PAYPRJ.map(function (p) { return '<option value="' + esc(p.name) + '">' + esc(p.name) + '</option>'; }).join('');
     var cops = PAYCON.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('');
     box.innerHTML = '<h4>دفعة على الحساب</h4><div class="clpay">' +
-      '<label>العميل<select id="cl_pay_con"><option value="">اختار العميل</option>' + cops + '</select></label>' +
+      '<label>العميل (اختياري)<select id="cl_pay_con"><option value="">بدون عميل</option>' + cops + '</select></label>' +
       '<label>الموقع أو المشروع<select id="cl_pay_prj"><option value="">اختار الموقع</option>' + pops + '</select></label></div>' +
       '<p class="clwarn" id="cl_pay_msg"></p>';
     var btn = document.getElementById('psv');
@@ -873,13 +873,12 @@
       var prj = (document.getElementById('cl_pay_prj') || {}).value || '';
       if (msg) msg.textContent = '';
       if (a <= 0) { if (err) err.textContent = 'مبلغ غير صحيح'; return; }
-      if (!con) { if (msg) msg.textContent = 'اختار العميل الأول'; return; }
       if (!prj) { if (msg) msg.textContent = 'اختار الموقع الأول — الدفعة لازم تتحسب على موقع'; return; }
       if (!HAS_PROJECT) { if (msg) msg.textContent = 'حفظ الموقع على الدفعة لسه مش جاهز — جرّب بعد شوية'; return; }
       btn.disabled = true;
       try {
         await rest('/rest/v1/acc_payments', { method: 'POST', body: {
-          doc_id: null, contact_id: +con, project: prj, amount: a,
+          doc_id: null, contact_id: con ? +con : null, project: prj, amount: a,
           pay_date: (document.getElementById('p_d') || {}).value,
           method: (document.getElementById('p_m') || {}).value,
           account_id: +((document.getElementById('p_ac') || {}).value) || null,
