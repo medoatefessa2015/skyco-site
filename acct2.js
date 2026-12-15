@@ -1549,3 +1549,16 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
   if (!s) { s = document.createElement('style'); s.id = 'mv_modal_css'; (document.head || document.documentElement).appendChild(s); }
   s.textContent += ['#modal{z-index:80!important}'].join('');
 })();
+/* dialogs: full-screen sheet, own scroll area, fixed action bar */
+(function () {
+  var s = document.getElementById('mv_modal_css');
+  if (!s) { s = document.createElement('style'); s.id = 'mv_modal_css'; (document.head || document.documentElement).appendChild(s); }
+  s.textContent += [
+    'html body #modal{z-index:200!important;align-items:end!important;overflow:hidden!important;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))!important}',
+    'html body #modal>#mbox{max-height:calc(100dvh - 16px)!important;display:flex!important;flex-direction:column;overflow:hidden!important}',
+    'html body #modal>#mbox>h3{flex:none;margin:0 0 8px}',
+    'html body #modal>#mbox>.f{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}',
+    'html body #modal>#mbox>.err{flex:none}',
+    'html body #modal>#mbox>.tools{flex:none;position:sticky!important;bottom:0;margin:0!important;padding:10px 0 2px!important;background:var(--c,#fff);border-top:1px solid var(--b,rgba(0,0,0,.08));z-index:3}'
+  ].join('');
+})();
