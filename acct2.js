@@ -1095,8 +1095,8 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     return c;
   }
   var F_HEAD = { rgb: 'FFD9D9D9' };   /* theme 0 tint -0.15: الكاتب بيرمي theme=0 فبنكتب اللون نفسه */
-  var F_TOT1 = { theme: 6, tint: -0.25 };
-  var F_TOT2 = { theme: 5, tint: 0.4 };
+  var F_TOT1 = { rgb: 'FF7C7C7C' };   /* theme 6 (A5A5A5) tint -0.25 */
+  var F_TOT2 = { rgb: 'FFF4B183' };   /* theme 5 (ED7D31) tint +0.4 */
   var F_RED = { rgb: 'FFFF0000' };
   var F_YEL = { rgb: 'FFFFFF00' };
 
@@ -1126,13 +1126,14 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
       { l: 'اجمالي المبلغ الواصل للشركه', v: D.received },
       { l: 'اجمالي المبلغ المتبقي مع الشركه', f: 'F' + t3 + '-F' + t2, v: siteNum(D.received - grand) }
     ];
+    var TH = [36, 33.75, 67.5, 33.75, 33.75];
     tot.forEach(function (t, k) {
       var rr = t0 + k, fl = (k % 2 === 0) ? F_TOT1 : F_TOT2;
-      rows[rr - 1] = [siteCell('', { fill: fl }), siteCell(t.l, { wrap: true, sz: 28, fill: fl }), siteCell('ج.م', { fill: fl }), siteCell('', { fill: fl }), siteCell('', { fill: fl }), siteCell(t.v, { f: t.f, fill: fl })];
+      rows[rr - 1] = [siteCell('', { fill: fl }), siteCell(t.l, { wrap: (k === 2), sz: 28, fill: fl }), siteCell('ج.م', { fill: fl }), siteCell('', { fill: fl }), siteCell('', { fill: fl }), siteCell(t.v, { f: t.f, fill: fl })];
     });
     var ws = XLSX.utils.aoa_to_sheet(rows);
     ws['!cols'] = [{ wch: 9.57 }, { wch: 101.14 }, { wch: 12.57 }, { wch: 12 }, { wch: 9.71 }, { wch: 23.43 }];
-    ws['!rows'] = rows.map(function () { return { hpt: 33.75 }; });
+    ws['!rows'] = rows.map(function (_, i) { var rw = i + 1; return { hpt: (rw >= t0 && rw <= t4) ? TH[rw - t0] : 33.75 }; });
     ws['!merges'] = [{ s: { r: 1, c: 0 }, e: { r: 2, c: 5 } }];
     return ws;
   }
