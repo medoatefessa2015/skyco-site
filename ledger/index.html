@@ -1674,6 +1674,20 @@ html:has(#app .ds-con-form){scroll-padding-top:calc(max(56px, env(safe-area-inse
 #app .ds-con-foot .del{white-space:nowrap;min-width:60px;min-height:36px;margin:0;padding:4px 10px;border:1px solid #e7b5ae;border-radius:9px;background:#fff4f2;color:#922e24;font-family:inherit;font-size:13px;font-weight:700;line-height:1.2;box-shadow:none}
 [data-t="dark"] #app .ds-con-foot .del{background:#35212a;border-color:#6c3540;color:#ffc4bd}
 #app .ds-con-note{margin-block-start:8px}
+/* Size the actual controls rather than hiding horizontal overflow. */
+@media(max-width:899px){
+ html,body{overscroll-behavior-x:none}
+ #main,#app,#app>.card{min-inline-size:0;max-inline-size:100%}
+ #main header .brand,#main header .who{min-inline-size:0}
+ #main header .who #who{min-inline-size:0;overflow-wrap:anywhere}
+ #main :is(.dwrap,input[type=date]){display:block!important;box-sizing:border-box!important;min-width:0!important;width:100%!important;max-width:100%!important;min-inline-size:0!important;inline-size:100%!important;max-inline-size:100%!important;margin-inline:0!important}
+ #main input[type=date]{-webkit-appearance:none;appearance:none;min-height:46px}
+ #main input[type=date]::-webkit-date-and-time-value{min-width:0;max-width:100%;margin:0;text-align:start}
+ #main .dwrap .dfmt{box-sizing:border-box;min-inline-size:0}
+ #main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea),#login :is(input,select,textarea){font-size:max(16px, 1em)!important;box-sizing:border-box;min-inline-size:0;max-inline-size:100%}
+ #main input[type=number]{font-size:21px!important}
+ #app .ds-con-tot>div,#app .ds-con-foot>*{min-inline-size:0}
+}
 </style>
 </body>
-   </html>
+ </html>
