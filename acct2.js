@@ -1316,7 +1316,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
   function engEnsure() {
     if ((location.hash || '').replace('#', '') !== 'custeng') return;
     var v = document.getElementById('view'); if (!v) return;
-    if (CWD.loaded && v.querySelector('.egl') && engLast === 'custeng') return;
+    if (v.querySelector('.cwwrap')) return;
     if (engGuard) return;
     engGuard = true;
     (async function () {
@@ -1341,7 +1341,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     var v = document.getElementById('view');
     if (v) { try { new MutationObserver(function () { setTimeout(engEnsure, 90); }).observe(v, { childList: true }); } catch (e) { } }
     window.addEventListener('hashchange', function () { setTimeout(function () { engLink(); engEnsure(); }, 90); });
-    setTimeout(engEnsure, 900); setTimeout(engEnsure, 2000);
+    setTimeout(engEnsure, 300); setTimeout(engEnsure, 900); setTimeout(engEnsure, 1600); setTimeout(engEnsure, 2400); setTimeout(engEnsure, 3400);
     setInterval(engLink, 1500);
   }
 
@@ -1475,7 +1475,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
   function movEnsure() {
     if ((location.hash || '').replace('#', '') !== 'custmove') return;
     var v = document.getElementById('view'); if (!v) return;
-    if (CWD.loaded && v.querySelector('.cwt, .cwempty') && movLast === 'custmove') return;
+    if (v.querySelector('.cwwrap')) return;
     if (movGuard) return;
     movGuard = true;
     (async function () {
@@ -1497,7 +1497,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     var v = document.getElementById('view');
     if (v) { try { new MutationObserver(function () { setTimeout(movEnsure, 90); }).observe(v, { childList: true }); } catch (e) { } }
     window.addEventListener('hashchange', function () { setTimeout(function () { movLink(); movEnsure(); }, 90); });
-    setTimeout(movEnsure, 950); setTimeout(movEnsure, 2100);
+    setTimeout(movEnsure, 300); setTimeout(movEnsure, 950); setTimeout(movEnsure, 1600); setTimeout(movEnsure, 2400); setTimeout(movEnsure, 3400);
     setInterval(movLink, 1500);
   }
 
