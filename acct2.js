@@ -558,7 +558,8 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     '#mbox .qb2 .qb2t{display:block;max-width:100%;overflow-wrap:anywhere}',
     '[data-t=dark] #mbox .qb2{background:#141d2f;border-color:#243049;color:#e8eef4}',
     '[data-t=dark] #mbox .qb2 .qb2i{background:rgba(169,189,228,.12);color:#a9bde4}',
-    '@media(max-width:420px){#mbox .qg2{grid-template-columns:1fr 1fr;gap:8px}#mbox .qb2{height:92px;font-size:13px}}'
+    '@media(max-width:420px){#mbox .qg2{grid-template-columns:1fr 1fr;gap:8px}#mbox .qb2{height:92px;font-size:13px}}',
+    'body[data-noqa="1"] .fab,body[data-noqa="1"] .btn.plus,body[data-noqa="1"] button[onclick*="W.qa"]{display:none!important}'
   ].join('\n');
   function css() {
     if (document.getElementById('qa_fix_css')) return;
@@ -570,9 +571,9 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     var key = (location.hash || '').replace('#', '') || 'dash';
     var ids = PER[key] || CORE;
     var list = ids.map(function (k) { return BY[k]; }).filter(Boolean);
+    if (!list.length) { try { if (window.toast) toast('مفيش إضافة سريعة في الشاشة دي'); } catch (e) { } return; }
     var h = '<h3>إضافة سريعة</h3>';
-    if (!list.length) h += '<p class="muted">مفيش إضافة سريعة في الشاشة دي.</p>';
-    else h += '<div class="qg2">' + list.map(function (it) {
+    h += '<div class="qg2">' + list.map(function (it) {
       return '<button type="button" class="qb2" onclick="' + it[3] + '"><span class="qb2i">' + ic(it[2]) + '</span><span class="qb2t">' + esc(it[1]) + '</span></button>';
     }).join('') + '</div>';
     h += '<div class="tools" style="margin-top:12px"><button class="ghost" onclick="W.close()">إغلاق</button></div>';
@@ -584,6 +585,9 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
   function toggleTriggers() {
     var k = (location.hash || '').replace('#', '') || 'dash';
     var hide = (PER[k] || CORE).length === 0;
+    try {
+      if (hide) document.body.setAttribute('data-noqa', '1'); else document.body.removeAttribute('data-noqa');
+    } catch (e) { }
     [].slice.call(document.querySelectorAll('button,a')).forEach(function (el) {
       var oc = el.getAttribute('onclick') || '';
       if (oc.indexOf('W.qa') > -1 || el.classList.contains('fab')) el.style.display = hide ? 'none' : '';
