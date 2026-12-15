@@ -599,21 +599,9 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
   var KEYX = "sb_publishable_tE9LHc0TBZHUW70kwH2wzw_S3pTbi40";
   var pendingFee = 0, feeWarned = false, feeWrapped = false;
 
-  function expDefaults() {
-    var sel = document.getElementById('e_ac');
-    if (!sel || sel.__d) return;
-    sel.__d = 1;
-    try {
-      var A = (window.W && window.W.S && window.W.S.acc) || [];
-      var cash = A.filter(function (x) { return x.kind === 'cash'; })[0];
-      if (cash && [].some.call(sel.options, function (o) { return String(o.value) === String(cash.id); })) sel.value = String(cash.id);
-    } catch (e) { }
-  }
   function addFeeField() {
     var a = document.getElementById("e_a");
-    if (!a) return;
-    expDefaults();
-    if (document.getElementById("e_fee")) return;
+    if (!a || document.getElementById("e_fee")) return;
     var lab = a.parentNode;
     if (!lab || lab.tagName !== "LABEL") return;
     var w = document.createElement("label");
@@ -676,6 +664,36 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     setInterval(hookExp, 1500);
   }
 
+  function boot() {
+    css(); toggleTriggers(); feeInit();
+    if (window.W && !window.W.qa.__fixed) {
+      window.W.qa = function () { open(); };
+      window.W.qa.__fixed = 1;
+    }
+    if (window.W && window.W.pickw && !window.W.pickw.__fixed) {
+      var ow = window.W.pickw;
+      window.W.pickw = function () {
+        var r = ow.apply(window.W, arguments);
+        setTimeout(function () {
+          var m = document.getElementById('mbox'); if (!m) return;
+          [].slice.call(m.querySelectorAll('.qb')).forEach(function (b) {
+            var sp = b.querySelector('span');
+            if (sp && /[\u2600-\u27BF\uD83C-\uDBFF\uDC00-\uDFFF]/.test(sp.textContent)) {
+              sp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block">' + P.user + '</svg>';
+            }
+          });
+        }, 60);
+        return r;
+      };
+      window.W.pickw.__fixed = 1;
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  setTimeout(boot, 800);
+  window.addEventListener('hashchange', function () { setTimeout(toggleTriggers, 80); });
+  setInterval(toggleTriggers, 1200);
+})();
+
   /* ================= زرار الرجوع + شاشة العهد ================= */
   var CW_CSS = [
     '.bkbtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;padding:0;border:1px solid currentColor;border-radius:10px;background:transparent;color:inherit;opacity:.85;cursor:pointer;flex:none}',
@@ -715,22 +733,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     '.cwt .am{font-size:15px;font-weight:800;direction:ltr;text-align:right;margin-top:3px}',
     '.cwt .mt{font-size:11.5px;color:var(--m);margin-top:3px;line-height:1.6}',
     '.engn{display:block;font-size:11px;color:var(--m);margin-top:3px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '@media(max-width:820px){#modal{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;overflow:auto!important}}',
-    '#modal .tools{position:static!important;background:transparent!important;border-top:0!important;margin-top:16px!important;padding-top:0!important;gap:10px!important}',
-    '#modal .tools .btn,#modal .tools .ghost{flex:1 1 auto;min-height:44px}',
-    '#modal #eerr{margin-top:10px}',
-    '#modal label:has(#e_cv){margin-top:12px;margin-bottom:4px}',
-    '.egl{display:grid;grid-template-columns:1fr;gap:10px}',
-    '@media(min-width:1000px){.egl{grid-template-columns:repeat(2,1fr)}}',
-    '.egc{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:12px 13px}',
-    '.egc.off{opacity:.62}',
-    '.egc .r{display:flex;align-items:center;gap:10px}',
-    '.egc .av{width:34px;height:34px;border-radius:50%;background:#e8eefb;color:#22335f;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}',
-    '.egc .nm{flex:1;min-width:0;font-size:14px;font-weight:700}',
-    '.egc .nm small{display:block;font-weight:400;font-size:11px;color:var(--m);margin-top:2px}',
-    '.egc .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;border-top:1px solid var(--b);padding-top:9px}',
-    '.egc .acts button{font-size:12.5px;min-height:38px;padding:0 12px}',
-    '[data-t="dark"] .egc .av{background:#22304a;color:#c9d4ea}',
+    '@media(max-width:820px){#modal{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;overflow:auto!important}#modal .tools{position:static!important}}',
     '.sbbtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;padding:0;border:1px solid currentColor;border-radius:10px;background:transparent;color:inherit;opacity:.85;cursor:pointer;flex:none}',
     '.sbbtn:hover,.sbbtn:active{opacity:1}',
     '@media(min-width:900px){.skywrap{display:block!important}#side{position:fixed!important;top:0;bottom:0;right:0;left:auto;width:262px;z-index:41;transform:translateX(0);transition:transform .22s ease;box-shadow:-8px 0 30px rgba(4,20,18,.28);display:flex;flex-direction:column;overflow:auto}body.sbc #side{transform:translateX(105%);box-shadow:none}.sbscrim{position:fixed;inset:0;background:rgba(10,20,50,.42);z-index:40;display:none}body.sbo .sbscrim{display:block}}',
@@ -1501,32 +1504,15 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     setInterval(movLink, 1500);
   }
 
-  function boot() {
-    css(); toggleTriggers(); feeInit(); cwInit(); siteHook(); engInit(); movInit();
-    if (window.W && !window.W.qa.__fixed) {
-      window.W.qa = function () { open(); };
-      window.W.qa.__fixed = 1;
-    }
-    if (window.W && window.W.pickw && !window.W.pickw.__fixed) {
-      var ow = window.W.pickw;
-      window.W.pickw = function () {
-        var r = ow.apply(window.W, arguments);
-        setTimeout(function () {
-          var m = document.getElementById('mbox'); if (!m) return;
-          [].slice.call(m.querySelectorAll('.qb')).forEach(function (b) {
-            var sp = b.querySelector('span');
-            if (sp && /[\u2600-\u27BF\uD83C-\uDBFF\uDC00-\uDFFF]/.test(sp.textContent)) {
-              sp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block">' + P.user + '</svg>';
-            }
-          });
-        }, 60);
-        return r;
-      };
-      window.W.pickw.__fixed = 1;
-    }
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-  setTimeout(boot, 800);
-  window.addEventListener('hashchange', function () { setTimeout(toggleTriggers, 80); });
-  setInterval(toggleTriggers, 1200);
+/* modal height fit: keep tall dialogs fully inside the viewport */
+(function () {
+  if (document.getElementById('mv_modal_css')) return;
+  var s = document.createElement('style');
+  s.id = 'mv_modal_css';
+  s.textContent = [
+    '#modal{align-items:end!important}',
+    '#modal>#mbox{max-height:calc(100dvh - 104px)!important}',
+    '@media (min-width:821px){#modal>#mbox{max-height:calc(100dvh - 64px)!important}}'
+  ].join('');
+  document.head.appendChild(s);
 })();
