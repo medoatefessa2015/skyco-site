@@ -679,6 +679,11 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     '.cwk .k.navy{background:linear-gradient(150deg,#22335f,#131c36);border-color:#22335f;color:#fff}',
     '.cwk .k.navy .l{color:#c9d4ea}',
     '.cwk .k.navy .v{color:#f9c83d}',
+    '.cwl{display:grid;grid-template-columns:1fr;gap:10px}',
+    '@media(min-width:1000px){.cwl{grid-template-columns:repeat(2,1fr)}}',
+    '[data-t="dark"] tr.ds-void{background:#141c2b!important}',
+    '[data-t="dark"] tr.ds-void td,[data-t="dark"] tr.ds-void td *{color:#9aa7bd!important}',
+    '[data-t="dark"] tr.ds-void td[data-l="المبلغ"]{opacity:.75!important}',
     '.cwm{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:12px 13px;cursor:pointer}',
     '.cwm .r{display:flex;align-items:center;gap:10px}',
     '.cwm .av{width:34px;height:34px;border-radius:50%;background:#e8eefb;color:#22335f;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}',
@@ -859,6 +864,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     if (!act.length) {
       h += '<div class="cwempty">' + (CWD.err ? 'مفيش أرقام معروضة لحد ما صلاحية القراءة تتفتح' : 'مفيش مهندسين مسجلين') + '</div>';
     } else {
+      h += '<div class="cwl">';
       act.forEach(function (m) {
         var b = cwBal(m.user_id), nm = m.full_name || m.username || '—', init = String(nm).trim().charAt(0) || '؟';
         var has = b.n > 0;
@@ -868,6 +874,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
             ? ('<span>مستلم <b>' + cwF(b.c) + '</b></span><span>مصروف <b>' + cwF(b.e) + '</b></span>' + (b.f ? '<span>عمولة <b>' + cwF(b.f) + '</b></span>' : '') + '<span>مردود <b>' + cwF(b.r) + '</b></span><span>حركات <b>' + b.n + '</b></span>')
             : '<span>مفيش حركات مسجلة</span>') + '</div></div>';
       });
+      h += '</div>';
     }
     if (CWD.open) h += cwDetail(CWD.open);
     h += '<div class="muted" style="font-size:11.5px;line-height:1.7">' + (CWD.src === 'rpc'
