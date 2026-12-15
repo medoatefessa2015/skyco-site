@@ -106,7 +106,7 @@ function xsum(name){var X=xdata(name),p=X.p,r=p.rec||{},rows=[];
  var ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[{wch:34},{wch:18},{wch:18},{wch:24},{wch:16},{wch:16}];return ws}
 function xlPrj1(wb,name,pre){var X=xdata(name),sn=function(s){return (pre?"":"")+s};
  XLSX.utils.book_append_sheet(wb,xsum(name),"ملخص");
- XLSX.utils.book_append_sheet(wb,xtab(["رقم الفاتورة","التاريخ","الحالة","المجموع","الإجمالي","المدفوع","المتبقي"],X.D.map(function(d){return[d.number,d.doc_date,d.status,n(d.subtotal)-n(d.discount),n(d.total),paid(d),n(d.total)-paid(d)]}),[3,4,5,6],[3,4,5,6],[16,13,12,16,16,16,16],"فواتير المشروع"),"الفواتير");
+ XLSX.utils.book_append_sheet(wb,xtab(["تاريخ الفاتورة","الوصف","القيمة"],X.D.map(function(d){var ds=(d.lines&&d.lines.length&&d.lines[0].d)?d.lines[0].d:(d.notes||("فاتورة "+d.number));return[d.doc_date,ds,n(d.total)]}),[2],[2],[15,46,16],"فواتير المشروع"),"الفواتير");
  XLSX.utils.book_append_sheet(wb,xtab(["التاريخ","الفاتورة","طريقة الدفع","المبلغ"],X.P.map(function(y){var d=by(S.doc,y.doc_id)||{};return[y.pay_date,d.number||"",y.method||"",n(y.amount)]}),[3],[3],[14,16,16,16],"الدفعات المستلمة من العميل"),"الدفعات");
  XLSX.utils.book_append_sheet(wb,xtab(["التاريخ","البند","المورد","المبلغ","ملاحظة"],X.E.map(function(e){return[e.exp_date,e.category,cname(e.contact_id),n(e.amount),e.note||""]}),[3],[3],[13,22,22,16,30],"مصروفات الموقع"),"المصروفات");
  XLSX.utils.book_append_sheet(wb,xtab(["التاريخ","العامل","الصافي","ملاحظة"],X.W.map(function(w){var k=by(S.wrk,w.worker_id)||{};return[w.wage_date,k.name||"",n(w.amount)+n(w.bonus)-n(w.deduction),w.note||""]}),[2],[2],[13,24,16,30],"أجور العمال"),"الأجور");
