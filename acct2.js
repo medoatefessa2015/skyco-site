@@ -697,6 +697,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     '.cwt .dt{font-size:11px;color:var(--m);margin-inline-start:auto}',
     '.cwt .am{font-size:15px;font-weight:800;direction:ltr;text-align:right;margin-top:3px}',
     '.cwt .mt{font-size:11.5px;color:var(--m);margin-top:3px;line-height:1.6}',
+    '.engn{display:block;font-size:11px;color:var(--m);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.cwempty{background:var(--c);border:1px dashed var(--b);border-radius:14px;padding:18px;text-align:center;color:var(--m);font-size:13px}',
     '.cwbn{background:#fff6e5;border:1px solid #f3d08a;color:#8a5a00;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.7}',
     '[data-t="dark"] .cwbn{background:#2a2313;border-color:#5c4a1e;color:#f0d79a}',
@@ -780,8 +781,15 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
       var id = x.user_id || x.holder_id || x.id; if (!id) return;
       M.push({ user_id: id, full_name: x.full_name || x.name || x.username || '', email: x.email || '', username: x.username || '', role: x.role || '', active: x.active !== false });
       if (x.entries && x.entries.length) { x.entries.forEach(function (e) { var o = {}; for (var k in e) o[k] = e[k]; o.holder_id = id; ent.push(o); }); }
-      else if (x.c != null || x.total != null || x.spent != null || x.balance != null) {
-        AGG[id] = { c: cwN(x.c != null ? x.c : x.total), e: cwN(x.e != null ? x.e : x.spent), r: cwN(x.r != null ? x.r : x.returned), n: cwN(x.n != null ? x.n : x.count) };
+      else if (x.received != null || x.c != null || x.total != null || x.spent != null || x.balance != null) {
+        AGG[id] = {
+          c: cwN(x.received != null ? x.received : (x.c != null ? x.c : x.total)),
+          e: cwN(x.spent != null ? x.spent : x.e),
+          f: cwN(x.fee),
+          r: cwN(x.returned != null ? x.returned : x.r),
+          bal: (x.balance != null ? cwN(x.balance) : null),
+          n: cwN(x.entries_count != null ? x.entries_count : (x.n != null ? x.n : x.count))
+        };
       }
     });
     if (!M.length) return null;
@@ -793,6 +801,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     try {
       var ov = await cwRpc('custody_overview', {});
       var a = cwAdapt(ov);
+      CWD.TOT = (ov && ov.totals) ? ov.totals : null;
       if (a) { CWD.MEM = a.MEM; CWD.E = a.E; CWD.AGG = a.AGG; CWD.src = 'rpc'; CWD.loaded = true; return; }
     } catch (e) { }
     try {
@@ -804,7 +813,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
   }
 
   function cwBal(id) {
-    if (CWD.AGG && CWD.AGG[id]) { var a = CWD.AGG[id]; return { c: a.c, e: a.e, r: a.r, avail: cwN(a.c - a.e - a.r), n: a.n }; }
+    if (CWD.AGG && CWD.AGG[id]) { var a = CWD.AGG[id]; return { c: a.c, e: a.e, f: a.f || 0, r: a.r, avail: (a.bal != null ? a.bal : cwN(a.c - a.e - a.r)), n: a.n }; }
     var c = 0, e = 0, r = 0, n = 0;
     for (var i = 0; i < CWD.E.length; i++) {
       var x = CWD.E[i]; if (x.holder_id !== id) continue;
@@ -824,6 +833,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
       h += rows.slice(0, 300).map(function (x) {
         var t = x.type, cls = t === 'c' ? 'c' : t === 'e' ? 'e' : 'r';
         var meta = []; if (x.cat) meta.push(esc(x.cat)); if (x.site) meta.push(esc(x.site)); if (x.note) meta.push(esc(x.note));
+        if (cwN(x.fee)) meta.push('عمولة ' + cwF(x.fee));
         return '<div class="cwt"><div class="t1"><span class="ty ' + cls + '">' + (LBL[t] || esc(t || '')) + '</span><span class="dt">' + cwD(x.edate) + '</span></div>'
           + '<div class="am">' + cwF(x.amt) + ' ج.م</div>' + (meta.length ? '<div class="mt">' + meta.join(' · ') + '</div>' : '') + '</div>';
       }).join('');
@@ -834,15 +844,17 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
 
   function cwHtml() {
     var act = CWD.MEM.filter(function (m) { return m.active !== false; });
-    var tc = 0, te = 0, tr = 0;
-    act.forEach(function (m) { var b = cwBal(m.user_id); tc += b.c; te += b.e; tr += b.r; });
+    var tc = 0, te = 0, tr = 0, tf = 0, tb = 0;
+    act.forEach(function (m) { var b = cwBal(m.user_id); tc += b.c; te += b.e; tr += b.r; tf += (b.f || 0); tb += b.avail; });
+    if (CWD.TOT) { tc = cwN(CWD.TOT.received); te = cwN(CWD.TOT.spent); tr = cwN(CWD.TOT.returned); tf = cwN(CWD.TOT.fee); tb = cwN(CWD.TOT.balance); }
     var any = (tc || te || tr);
     var h = '<div class="cwwrap"><div class="cwk">'
       + '<div class="k navy"><div class="l">إجمالي العهدة</div><div class="v">' + (any ? cwF(tc) : '—') + '</div></div>'
       + '<div class="k"><div class="l">المصروف</div><div class="v">' + (any ? cwF(te) : '—') + '</div></div>'
+      + '<div class="k"><div class="l">المتاح</div><div class="v">' + (any ? cwF(tb) : '—') + '</div></div>'
       + '<div class="k"><div class="l">المردود</div><div class="v">' + (any ? cwF(tr) : '—') + '</div></div>'
-      + '<div class="k"><div class="l">المتاح</div><div class="v">' + (any ? cwF(tc - te - tr) : '—') + '</div></div>'
       + '</div>';
+    if (any && tf) h += '<div class="muted" style="font-size:11.5px">عمولة العهدة المخصومة: <b style="direction:ltr;display:inline-block">' + cwF(tf) + '</b> ج.م</div>';
     if (CWD.err) h += '<div class="cwbn">' + esc(CWD.err) + '</div>';
     if (!act.length) {
       h += '<div class="cwempty">' + (CWD.err ? 'مفيش أرقام معروضة لحد ما صلاحية القراءة تتفتح' : 'مفيش مهندسين مسجلين') + '</div>';
@@ -853,7 +865,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
         h += '<div class="cwm" data-id="' + esc(m.user_id) + '"><div class="r"><div class="av">' + esc(init) + '</div><div class="nm">' + esc(nm) + '<small>' + esc(m.username || m.email || '') + '</small></div>'
           + '<div class="am' + (b.avail < 0 ? ' neg' : '') + '">' + (has ? cwF(b.avail) + ' ج.م' : '—') + '</div></div>'
           + '<div class="mini">' + (has
-            ? ('<span>مستلم <b>' + cwF(b.c) + '</b></span><span>مصروف <b>' + cwF(b.e) + '</b></span><span>مردود <b>' + cwF(b.r) + '</b></span><span>حركات <b>' + b.n + '</b></span>')
+            ? ('<span>مستلم <b>' + cwF(b.c) + '</b></span><span>مصروف <b>' + cwF(b.e) + '</b></span>' + (b.f ? '<span>عمولة <b>' + cwF(b.f) + '</b></span>' : '') + '<span>مردود <b>' + cwF(b.r) + '</b></span><span>حركات <b>' + b.n + '</b></span>')
             : '<span>مفيش حركات مسجلة</span>') + '</div></div>';
       });
     }
@@ -898,6 +910,22 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     if (acc && acc.parentNode) acc.parentNode.insertBefore(a, acc.nextSibling); else nav.appendChild(a);
   }
 
+  function engFix() {
+    if ((location.hash || '').replace('#', '') !== 'exp') return;
+    var v = document.getElementById('view'); if (!v) return;
+    var t = v.querySelector('table.expt'); if (!t) return;
+    var rows = [].slice.call(t.querySelectorAll('tr')).filter(function (r) { return r.querySelector('td'); });
+    var L = (window.W && window.W.S && window.W.S.exp) || [];
+    rows.forEach(function (r, i) {
+      var e = L[i]; if (!e) return;
+      var cell = r.querySelector('td[data-l=""]') || r.cells[1]; if (!cell) return;
+      if (cell.querySelector('.engn')) return;
+      var nm = (e.engineer == null || String(e.engineer).trim() === '') ? 'الشركة' : String(e.engineer).trim();
+      var s = document.createElement('span'); s.className = 'engn'; s.textContent = nm;
+      cell.appendChild(s);
+    });
+  }
+
   function cwInit() {
     cwCss(); backBtn(); cwLink();
     if (cwInit.__on) return; cwInit.__on = 1;
@@ -905,6 +933,8 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     if (v) { try { new MutationObserver(function () { setTimeout(cwEnsure, 90); }).observe(v, { childList: true }); } catch (e) { } }
     window.addEventListener('hashchange', function () { setTimeout(function () { backBtn(); cwLink(); cwEnsure(); }, 90); });
     setTimeout(cwEnsure, 700); setTimeout(cwEnsure, 1800); setTimeout(cwEnsure, 3500);
+    setTimeout(engFix, 700); setTimeout(engFix, 1800);
+    if (v) { try { new MutationObserver(function () { setTimeout(engFix, 80); }).observe(v, { childList: true }); } catch (e) { } }
     setInterval(function () { backBtn(); cwLink(); }, 1500);
   }
 
