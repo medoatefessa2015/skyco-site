@@ -1085,36 +1085,50 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     opt = opt || {};
     var c = { v: (v == null ? '' : v), t: (typeof v === 'number' ? 'n' : 's') };
     if (opt.date) { c.t = 'd'; c.z = 'mm-dd-yy'; }
+    if (opt.f) { c.f = opt.f; c.t = 'n'; }
     c.s = {
       font: { name: 'Calibri', sz: opt.sz || 26, bold: true },
       alignment: { horizontal: 'center', vertical: 'center', wrapText: !!opt.wrap, readingOrder: 2 },
       border: { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } }
     };
+    if (opt.fill) c.s.fill = { patternType: 'solid', fgColor: opt.fill };
     return c;
   }
+  var F_HEAD = { theme: 0, tint: -0.15 };
+  var F_TOT1 = { theme: 6, tint: -0.25 };
+  var F_TOT2 = { theme: 5, tint: 0.4 };
+  var F_RED = { rgb: 'FFFF0000' };
+  var F_YEL = { rgb: 'FFFFFF00' };
 
   function siteSheet(name, D) {
     var rows = [], r;
     rows[0] = [siteCell('سكاي للتشطيبات')];
     rows[1] = [siteCell('حسابات شقة بنظام نسبه اشراف'), siteCell(''), siteCell(''), siteCell(''), siteCell(''), siteCell('')];
     rows[2] = [siteCell(''), siteCell(''), siteCell(''), siteCell(''), siteCell(''), siteCell('')];
-    rows[3] = [siteCell(''), siteCell('الاعمال', { wrap: true }), siteCell('الوحده'), siteCell('الكميه'), siteCell('الفئه'), siteCell('الاجمالي')];
+    rows[3] = [siteCell('', { fill: F_HEAD }), siteCell('الاعمال', { wrap: true, fill: F_HEAD }), siteCell('الوحده', { fill: F_HEAD }), siteCell('الكميه', { fill: F_HEAD }), siteCell('الفئه', { fill: F_HEAD }), siteCell('الاجمالي', { fill: F_HEAD })];
     var first = 5, n = D.items.length;
     D.items.forEach(function (it, i) {
       rows[3 + i + 1] = [siteCell(i + 1), siteCell(it.desc, { wrap: true }), siteCell('ج.م'), siteCell(''), siteCell(''), siteCell(it.amt)];
     });
+    var ret = 0; D.items.forEach(function (it) { if (it.amt < 0) ret += it.amt; });
     var lastItemRow = first + n - 1;
+    if (ret < 0) {
+      var rr0 = lastItemRow + 1;
+      rows[rr0 - 1] = [siteCell(1, { fill: F_RED }), siteCell('مرتجع', { wrap: true, fill: F_RED }), siteCell('ج.م', { fill: F_RED }), siteCell('', { fill: F_RED }), siteCell('', { fill: F_RED }), siteCell(ret, { fill: F_RED })];
+      lastItemRow = rr0;
+    }
     var t0 = lastItemRow + 1, t1 = t0 + 1, t2 = t0 + 2, t3 = t0 + 3, t4 = t0 + 4;
+    var grand = siteNum(D.total + D.fee);
     var tot = [
-      ['اجمالي المصاريف', '=SUM(F' + first + ':F' + lastItemRow + ')'],
-      ['اتعاب الشركه علي ما تم انجازه من اعمال', D.fee],
-      ['الاجمالي شامل نسبه اتعاب الشركه على ما تم انجازه من اعمال', '=F' + t0 + '+F' + t1],
-      ['اجمالي المبلغ الواصل للشركه', D.received],
-      ['اجمالي المبلغ المتبقي مع الشركه', '=F' + t3 + '-F' + t2]
+      { l: 'اجمالي المصاريف', f: 'SUM(F' + first + ':F' + lastItemRow + ')', v: siteNum(D.total) },
+      { l: 'اتعاب الشركه علي ما تم انجازه من اعمال', v: D.fee },
+      { l: 'الاجمالي شامل نسبه اتعاب الشركه على ما تم انجازه من اعمال', f: 'F' + t0 + '+F' + t1, v: grand },
+      { l: 'اجمالي المبلغ الواصل للشركه', v: D.received },
+      { l: 'اجمالي المبلغ المتبقي مع الشركه', f: 'F' + t3 + '-F' + t2, v: siteNum(D.received - grand) }
     ];
     tot.forEach(function (t, k) {
-      var rr = t0 + k;
-      rows[rr - 1] = [siteCell(''), siteCell(t[0], { wrap: true, sz: 28 }), siteCell('ج.م'), siteCell(''), siteCell(''), siteCell(t[1])];
+      var rr = t0 + k, fl = (k % 2 === 0) ? F_TOT1 : F_TOT2;
+      rows[rr - 1] = [siteCell('', { fill: fl }), siteCell(t.l, { wrap: true, sz: 28, fill: fl }), siteCell('ج.م', { fill: fl }), siteCell('', { fill: fl }), siteCell('', { fill: fl }), siteCell(t.v, { f: t.f, fill: fl })];
     });
     var ws = XLSX.utils.aoa_to_sheet(rows);
     ws['!cols'] = [{ wch: 9.57 }, { wch: 101.14 }, { wch: 12.57 }, { wch: 12 }, { wch: 9.71 }, { wch: 23.43 }];
@@ -1126,14 +1140,15 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
   function sitePaysSheet(D) {
     var rows = [];
     rows[0] = [siteCell(''), siteCell('الدفعات المتسلمه من العميل'), siteCell(''), siteCell(''), siteCell(''), siteCell('')];
-    rows[1] = [siteCell(''), siteCell('التاريخ'), siteCell('المبلغ'), siteCell('المستلم'), siteCell('طريقه الدفع'), siteCell('ملاحظات')];
+    rows[1] = [siteCell('', { fill: F_HEAD }), siteCell('التاريخ', { fill: F_HEAD }), siteCell('المبلغ', { fill: F_HEAD }), siteCell('المستلم', { fill: F_HEAD }), siteCell('طريقه الدفع', { fill: F_HEAD }), siteCell('ملاحظات', { fill: F_HEAD })];
     var first = 3;
     D.recs.forEach(function (r, i) {
       rows[first - 1 + i] = [siteCell(''), siteCell(siteDate(r.dt), { date: true }), siteCell(r.amt), siteCell(r.who), siteCell(r.pm), siteCell(r.note)];
     });
     var last = first + D.recs.length - 1;
     var tr = Math.max(last + 1, first);
-    rows[tr - 1] = [siteCell(''), siteCell('الاجمالي'), siteCell(D.recs.length ? '=SUM(C' + first + ':C' + last + ')' : 0), siteCell(''), siteCell(''), siteCell('')];
+    var payTot = 0; D.recs.forEach(function (r) { payTot += r.amt; });
+    rows[tr - 1] = [siteCell('', { fill: F_YEL }), siteCell('الاجمالي', { fill: F_YEL }), siteCell(siteNum(payTot), { f: (D.recs.length ? 'SUM(C' + first + ':C' + last + ')' : null), fill: F_YEL }), siteCell('', { fill: F_YEL }), siteCell('', { fill: F_YEL }), siteCell('', { fill: F_YEL })];
     var ws = XLSX.utils.aoa_to_sheet(rows);
     ws['!cols'] = [{ wch: 3 }, { wch: 15.14 }, { wch: 16 }, { wch: 15.86 }, { wch: 18.71 }, { wch: 20.29 }];
     ws['!rows'] = rows.map(function () { return { hpt: 33.75 }; });
