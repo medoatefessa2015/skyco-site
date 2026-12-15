@@ -1146,6 +1146,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     ws['!cols'] = [{ wch: 9.57 }, { wch: 101.14 }, { wch: 12.57 }, { wch: 12 }, { wch: 9.71 }, { wch: 23.43 }];
     ws['!rows'] = rows.map(function (_, i) { var rw = i + 1; return { hpt: (rw >= t0 && rw <= t4) ? TH[rw - t0] : 33.75 }; });
     ws['!merges'] = [{ s: { r: 1, c: 0 }, e: { r: 2, c: 5 } }];
+    ws['!views'] = [{ rightToLeft: true, active: true }];
     return ws;
   }
 
@@ -1165,6 +1166,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     ws['!cols'] = [{ wch: 3 }, { wch: 15.14 }, { wch: 16 }, { wch: 15.86 }, { wch: 18.71 }, { wch: 20.29 }];
     ws['!rows'] = rows.map(function () { return { hpt: 33.75 }; });
     ws['!merges'] = [{ s: { r: 0, c: 1 }, e: { r: 0, c: 5 } }, { s: { r: tr - 1, c: 3 }, e: { r: tr - 1, c: 5 } }];
+    ws['!views'] = [{ rightToLeft: true }];
     return ws;
   }
 
@@ -1172,7 +1174,8 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     var D = siteData(name);
     var wb = XLSX.utils.book_new();
     wb.Workbook = { Views: [{ RTL: true, activeTab: 0 }] };
-    var t1 = ('حسابات ' + String(name)).slice(0, 31);
+    var t1 = ('حسابات ' + String(name));
+    if (t1.length > 31) t1 = String(name).slice(0, 31);
     XLSX.utils.book_append_sheet(wb, siteSheet(name, D), t1 || 'الحسابات');
     XLSX.utils.book_append_sheet(wb, sitePaysSheet(D), 'الدفعات');
     return { wb: wb, D: D };
