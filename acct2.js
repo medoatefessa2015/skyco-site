@@ -1994,3 +1994,210 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     else setTimeout(go, 400);
     setTimeout(go, 1200);
   })();
+  /* ================= شاشة المصروفات ================= */
+  var EXP_CSS = [
+    '.expwrap{display:flex;flex-direction:column;gap:12px}',
+    '.exptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
+    '.exptools input{flex:1 1 150px;min-width:0}',
+    '.exptools select{flex:0 0 auto;max-width:46%}',
+    '.expl{display:grid;grid-template-columns:1fr;gap:10px}',
+    '@media(min-width:900px){.expl{grid-template-columns:repeat(2,1fr)}}',
+    '.exc{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:11px 13px}',
+    '.exc.void{opacity:.62}',
+    '.exr1{display:flex;align-items:baseline;gap:8px}',
+    '.exdt{font-size:11.5px;color:var(--m);direction:ltr}',
+    '.exam{margin-inline-start:auto;font-size:15px;font-weight:800;direction:ltr;white-space:nowrap}',
+    '.excat{font-size:13.5px;font-weight:700;margin-top:4px}',
+    '.exprj{font-size:11.5px;color:var(--m);margin-top:2px}',
+    '.exmeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--m);margin-top:6px}',
+    '.exnote{font-size:11.5px;color:var(--m);margin-top:6px;line-height:1.6;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}',
+    '.exact{display:flex;align-items:center;gap:8px;margin-top:9px;border-top:1px solid var(--b);padding-top:8px}',
+    '.exact label{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--m);cursor:pointer}',
+    '.exact .ghost{padding:4px 9px;font-size:11px;border-radius:9px}',
+    '.exact .sp{margin-inline-start:auto}',
+    '.extag{font-size:10.5px;padding:2px 8px;border-radius:99px;font-weight:700;background:#eef2f9;color:#3c4a68}',
+    '.extag.v{background:#fdeaea;color:#c0392b}',
+    '.extag.f{background:#fff6e5;color:#8a5a00}',
+    '[data-t="dark"] .extag{background:#1e2a3d;color:#a9bcd8}',
+    '[data-t="dark"] .extag.v{background:#3a1a1a;color:#f0a1a1}',
+    '[data-t="dark"] .extag.f{background:#2a2313;color:#f0d79a}'
+  ].join('\n');
+  function expCss() {
+    if (document.getElementById('exp_css')) return;
+    var s = document.createElement('style'); s.id = 'exp_css'; s.textContent = EXP_CSS;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  function expNum(v) { return Math.round((+v || 0) * 100) / 100; }
+  function expMoney(v) { return expNum(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function expDate(d) { if (!d) return '—'; var p = String(d).slice(0, 10).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : String(d); }
+  function expEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function expS() { return (window.W && window.W.S) || {}; }
+  function expAccName(id) { var a = (expS().acc || []).filter(function (x) { return x.id === id; })[0]; return a ? a.name : ''; }
+  function expCName(id) { var c = (expS().con || []).filter(function (x) { return x.id === id; })[0]; return c ? c.name : ''; }
+  function expTotal(e) { return expNum(e.amount) + expNum(e.vat); }
+  var EXQ = '', EXPJ = '', EXC = '';
+  function expRows() {
+    var L = (expS().exp || []).slice();
+    if (EXQ) {
+      var q = EXQ.trim();
+      L = L.filter(function (e) {
+        return (String(e.category || '') + String(e.project || '') + String(e.note || '') + String(e.engineer || '') + expCName(e.contact_id)).indexOf(q) >= 0;
+      });
+    }
+    if (EXPJ) L = L.filter(function (e) { return (e.project || '') === EXPJ; });
+    if (EXC) L = L.filter(function (e) { return (e.category || '') === EXC; });
+    L.sort(function (a, b) { return String(b.exp_date || '') < String(a.exp_date || '') ? -1 : String(b.exp_date || '') > String(a.exp_date || '') ? 1 : (b.id - a.id); });
+    return L;
+  }
+  function expOpts(field) {
+    var seen = {}, out = [];
+    (expS().exp || []).forEach(function (e) { var v = e[field]; if (v && !seen[v]) { seen[v] = 1; out.push(v); } });
+    out.sort();
+    return out;
+  }
+  function expKpis(L) {
+    var live = L.filter(function (e) { return !e.voided; });
+    var m = new Date().toISOString().slice(0, 7);
+    var tot = 0, month = 0;
+    live.forEach(function (e) { var t = expTotal(e); tot += t; if (String(e.exp_date || '').slice(0, 7) === m) month += t; });
+    return { total: expNum(tot), month: expNum(month), count: live.length, voided: L.length - live.length };
+  }
+  function expCard(e) {
+    var t = expTotal(e), eng = e.engineer ? String(e.engineer).trim() : '';
+    var tags = '';
+    if (e.voided) tags += '<span class="extag v">ملغاة</span>';
+    if (e.is_custody_fee) tags += '<span class="extag f">عمولة عهدة</span>';
+    return '<div class="exc' + (e.voided ? ' void' : '') + '" data-expid="' + e.id + '">' +
+      '<div class="exr1"><span class="exdt">' + expDate(e.exp_date) + '</span>' + tags + '<span class="exam">' + expMoney(t) + ' ج.م</span></div>' +
+      '<div class="excat">' + expEsc(e.category || 'مصروف') + '</div>' +
+      '<div class="exprj">' + (e.project ? expEsc(e.project) : 'بدون موقع') + '</div>' +
+      '<div class="exmeta">' +
+      (expCName(e.contact_id) ? '<span>المورد: ' + expEsc(expCName(e.contact_id)) + '</span>' : '') +
+      (eng ? '<span>المهندس: ' + expEsc(eng) + '</span>' : '') +
+      (expAccName(e.account_id) ? '<span>الحساب: ' + expEsc(expAccName(e.account_id)) + '</span>' : '') +
+      (expNum(e.vat) ? '<span>ضريبة: ' + expMoney(e.vat) + '</span>' : '') +
+      '</div>' +
+      (e.note ? '<div class="exnote">' + expEsc(String(e.note).replace(/\[عهدتي:[^\]]*\]/g, '').trim()) + '</div>' : '') +
+      '<div class="exact">' +
+      (e.voided ? '' : '<label><input type="checkbox" data-cvis="' + e.id + '"' + (e.client_visible ? ' checked' : '') + '> يظهر للعميل</label>') +
+      (e.inv_path ? '<button class="ghost" data-photo="' + expEsc(e.inv_path) + '">فاتورة</button>' : '') +
+      (e.voided ? '<span class="sp extag v">' + expEsc(e.void_reason || 'ملغاة') + '</span>' : '<button class="ghost sp" data-void="' + e.id + '">إلغاء</button>') +
+      '</div></div>';
+  }
+  function expDraw() {
+    var v = document.getElementById('view'); if (!v) return;
+    var L = expRows(), K = expKpis(L);
+    var h = '<div class="expwrap">' +
+      '<div class="cwk">' +
+      '<div class="k navy"><div class="l">إجمالي المصروفات</div><div class="v">' + expMoney(K.total) + '</div></div>' +
+      '<div class="k"><div class="l">مصروفات هذا الشهر</div><div class="v">' + expMoney(K.month) + '</div></div>' +
+      '<div class="k"><div class="l">عدد الحركات</div><div class="v">' + K.count + '</div></div>' +
+      '<div class="k"><div class="l">ملغاة</div><div class="v">' + K.voided + '</div></div>' +
+      '</div>' +
+      '<div class="exptools">' +
+      '<input id="exq" placeholder="بحث في البند أو الموقع أو الملاحظة" value="' + expEsc(EXQ) + '">' +
+      '<select id="expj"><option value="">كل المواقع</option>' + expOpts('project').map(function (x) { return '<option' + (x === EXPJ ? ' selected' : '') + '>' + expEsc(x) + '</option>'; }).join('') + '</select>' +
+      '<select id="exc"><option value="">كل البنود</option>' + expOpts('category').map(function (x) { return '<option' + (x === EXC ? ' selected' : '') + '>' + expEsc(x) + '</option>'; }).join('') + '</select>' +
+      '<button class="ghost" id="exxl">Excel</button>' +
+      '<button class="btn" id="exnew">+ مصروف</button>' +
+      '</div>' +
+      '<div class="expl">' + (L.length ? L.map(expCard).join('') : '<div class="cwempty">لا توجد مصروفات</div>') + '</div>' +
+      '</div>';
+    v.innerHTML = h;
+    v.dataset.exp = expSig();
+    var qi = document.getElementById('exq');
+    if (qi) qi.oninput = function () { EXQ = this.value; expDraw(); var f = document.getElementById('exq'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } };
+    var pj = document.getElementById('expj');
+    if (pj) pj.onchange = function () { EXPJ = this.value; expDraw(); };
+    var ct = document.getElementById('exc');
+    if (ct) ct.onchange = function () { EXC = this.value; expDraw(); };
+    var xb = document.getElementById('exxl');
+    if (xb) xb.onclick = expExport;
+    var nb = document.getElementById('exnew');
+    if (nb) nb.onclick = function () { if (window.W && window.W.exp) window.W.exp(); };
+    [].slice.call(v.querySelectorAll('[data-cvis]')).forEach(function (cb) {
+      cb.onchange = function () { if (window.W && window.W.cvis) window.W.cvis(+cb.getAttribute('data-cvis'), cb.checked); };
+    });
+    [].slice.call(v.querySelectorAll('[data-void]')).forEach(function (b) {
+      b.onclick = function () { if (window.W && window.W.vexp) window.W.vexp(+b.getAttribute('data-void')); };
+    });
+    [].slice.call(v.querySelectorAll('[data-photo]')).forEach(function (b) {
+      b.onclick = function () { if (window.W && window.W.inv) window.W.inv(b.getAttribute('data-photo')); };
+    });
+  }
+  function expSig() {
+    var S = expS();
+    return [EXQ, EXPJ, EXC, (S.exp || []).length, (S.exp || []).map(function (e) { return e.voided ? 1 : 0; }).join('')].join('|');
+  }
+  function expEnsure() {
+    if ((location.hash || '').replace('#', '') !== 'exp') return;
+    expCss();
+    var v = document.getElementById('view'); if (!v) return;
+    if (!v.querySelector('.expwrap')) { expDraw(); return; }
+    if (v.dataset.exp === expSig()) return;
+    expDraw();
+  }
+  function expExport() {
+    if (typeof XLSX === 'undefined') { try { window.toast('مكتبة Excel لم تُحمَّل، جرب تاني'); } catch (e) { } return; }
+    var L = expRows();
+    var head = ['التاريخ', 'البند', 'المورد', 'الموقع', 'المهندس', 'المبلغ', 'الضريبة', 'الاجمالي', 'الحساب', 'يظهر للعميل', 'ملاحظة', 'الحالة'];
+    var aoa = [head], tot = 0;
+    L.forEach(function (e) {
+      var t = expTotal(e);
+      if (!e.voided) tot += t;
+      aoa.push([expDate(e.exp_date), e.category || '', expCName(e.contact_id), e.project || '', e.engineer || '', expNum(e.amount), expNum(e.vat), t, expAccName(e.account_id),
+        e.client_visible ? 'نعم' : 'لا', String(e.note || '').replace(/\[عهدتي:[^\]]*\]/g, '').trim(), e.voided ? 'ملغاة' : 'سارية']);
+    });
+    aoa.push(['', '', '', '', 'الإجمالي', '', '', expNum(tot), '', '', '', '']);
+    var ws = XLSX.utils.aoa_to_sheet(aoa);
+    var last = aoa.length;
+    for (var c = 0; c < head.length; c++) {
+      var hc = ws[XLSX.utils.encode_cell({ r: 0, c: c })];
+      if (hc) hc.s = { font: { bold: true, sz: 12, color: { rgb: 'FFFFFFFF' } }, fill: { patternType: 'solid', fgColor: { rgb: 'FF22335F' } }, alignment: { horizontal: 'center', vertical: 'center', readingOrder: 2 } };
+      var tc = ws[XLSX.utils.encode_cell({ r: last - 1, c: c })];
+      if (tc) tc.s = { font: { bold: true, sz: 12 }, fill: { patternType: 'solid', fgColor: { rgb: 'FFF9C83D' } }, alignment: { horizontal: 'center', readingOrder: 2 } };
+    }
+    Object.keys(ws).forEach(function (k) {
+      if (k.charAt(0) === '!') return;
+      var cell = ws[k];
+      if (cell.s && cell.s.fill) return;
+      cell.s = { font: { sz: 12 }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true, readingOrder: 2 } };
+    });
+    ws['!cols'] = [{ wch: 12 }, { wch: 24 }, { wch: 20 }, { wch: 34 }, { wch: 16 }, { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 40 }, { wch: 10 }];
+    ws['!views'] = [{ rightToLeft: true }];
+    var wb = XLSX.utils.book_new();
+    wb.Workbook = { Views: [{ RTL: true, activeTab: 0 }] };
+    XLSX.utils.book_append_sheet(wb, ws, 'المصروفات');
+    XLSX.writeFile(wb, 'sky-expenses-' + new Date().toISOString().slice(0, 10) + '.xlsx');
+  }
+  function expHook() {
+    if (!window.W || !window.W.csv || window.W.csv.__exp) return;
+    var o = window.W.csv;
+    window.W.csv = function (name) { if (name === 'expenses') return expExport(); return o.apply(window.W, arguments); };
+    window.W.csv.__exp = 1;
+    if (window.W.exportView && !window.W.exportView.__exp) {
+      var ov = window.W.exportView;
+      window.W.exportView = function () {
+        if ((location.hash || '').replace('#', '') === 'exp') return expExport();
+        return ov.apply(window.W, arguments);
+      };
+      window.W.exportView.__exp = 1;
+    }
+    window.W.xlExpExport = expExport;
+  }
+  function expInit() {
+    expCss(); expHook(); expEnsure();
+    if (expInit.__on) return; expInit.__on = 1;
+    var v = document.getElementById('view');
+    if (v) { try { new MutationObserver(function () { setTimeout(expEnsure, 60); }).observe(v, { childList: true }); } catch (e) { } }
+    window.addEventListener('hashchange', function () { setTimeout(expEnsure, 60); });
+    setTimeout(expEnsure, 500); setTimeout(expEnsure, 1500); setTimeout(expEnsure, 3000);
+    setInterval(expEnsure, 2000);
+  }
+
+  (function () {
+    function go() { try { expInit(); } catch (e) { } }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(go, 500); });
+    else setTimeout(go, 500);
+    setTimeout(go, 1400);
+  })();
