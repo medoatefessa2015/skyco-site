@@ -1562,3 +1562,205 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     'html body #modal>#mbox>.tools{flex:none;position:sticky!important;bottom:0;margin:0!important;padding:10px 0 2px!important;background:var(--c,#fff);border-top:1px solid var(--b,rgba(0,0,0,.08));z-index:3}'
   ].join('');
 })();
+  /* ================= شاشة الفواتير ================= */
+  var INV_CSS = [
+    '.invwrap{display:flex;flex-direction:column;gap:12px}',
+    '.invtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
+    '.invtools input{flex:1 1 160px;min-width:0}',
+    '.invtools select{flex:0 0 auto}',
+    '.invl{display:grid;grid-template-columns:1fr;gap:10px}',
+    '@media(min-width:900px){.invl{grid-template-columns:repeat(2,1fr)}}',
+    '.ivc{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:12px 13px;cursor:pointer}',
+    '.ivc:hover{border-color:#c3cee3}',
+    '.ivr1{display:flex;align-items:center;gap:8px}',
+    '.ivno{font-weight:800;font-size:14.5px;direction:ltr}',
+    '.ivr1 .ivt{margin-inline-start:auto;font-size:11px;padding:3px 9px;border-radius:99px;font-weight:700}',
+    '.ivt.p{background:#e7f4ec;color:#1c7a4d}',
+    '.ivt.h{background:#fff6e5;color:#8a5a00}',
+    '.ivt.n{background:#fdeaea;color:#c0392b}',
+    '.ivt.v{background:#eef2f9;color:#3c4a68}',
+    '.ivpr{font-size:13px;font-weight:700;margin-top:6px}',
+    '.ivcl{font-size:11.5px;color:var(--m);margin-top:2px}',
+    '.ivg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 10px;margin-top:9px;border-top:1px solid var(--b);padding-top:8px}',
+    '@media(min-width:900px){.ivg{grid-template-columns:repeat(4,1fr)}}',
+    '.ivg div{display:flex;flex-direction:column;gap:2px}',
+    '.ivg span{font-size:10.5px;color:var(--m)}',
+    '.ivg b{font-size:13px;direction:ltr;text-align:right;font-weight:800}',
+    '.ivg b.neg{color:#c0392b}',
+    '.ivg b.pos{color:#1c7a4d}',
+    '[data-t="dark"] .ivt.p{background:#123322;color:#7fd6a4}',
+    '[data-t="dark"] .ivt.h{background:#2a2313;color:#f0d79a}',
+    '[data-t="dark"] .ivt.n{background:#3a1a1a;color:#f0a1a1}',
+    '[data-t="dark"] .ivt.v{background:#1e2a3d;color:#a9bcd8}',
+    '@media(max-width:560px){',
+    '  #ln table,#ln tbody{display:block;width:100%}',
+    '  #ln tr:first-child{display:none}',
+    '  #ln tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;border:1px solid var(--b);border-radius:12px;padding:8px 10px;margin:0 0 8px;position:relative}',
+    '  #ln td{display:block;border:0!important;padding:0}',
+    '  #ln td:nth-child(1){grid-column:1/-1}',
+    '  #ln td:nth-child(1) input{width:100%}',
+    '  #ln td:nth-child(2) input,#ln td:nth-child(3) input,#ln td:nth-child(4) input{width:100%!important}',
+    '  #ln td:nth-child(5){grid-column:1/-1;text-align:left;font-weight:800;font-size:13.5px;direction:ltr}',
+    '  #ln td:nth-child(6){position:absolute;top:6px;left:6px}',
+    '  #ln td:nth-child(-n+4)::before{display:block;font-size:10.5px;color:var(--m);margin-bottom:2px}',
+    '  #ln td:nth-child(1)::before{content:"البيان"}',
+    '  #ln td:nth-child(2)::before{content:"الوحدة"}',
+    '  #ln td:nth-child(3)::before{content:"الكمية"}',
+    '  #ln td:nth-child(4)::before{content:"السعر"}',
+    '}'
+  ].join('\n');
+
+  function invCss() {
+    if (document.getElementById('inv_css')) return;
+    var s = document.createElement('style'); s.id = 'inv_css'; s.textContent = INV_CSS;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  function invNum(v) { return Math.round((+v || 0) * 100) / 100; }
+  function invMoney(v) { return invNum(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function invDate(d) { if (!d) return '—'; var p = String(d).slice(0, 10).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : String(d); }
+  function invEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function invS() { return (window.W && window.W.S) || {}; }
+  function invPaid(id) {
+    var P = invS().pay || [], t = 0;
+    P.forEach(function (p) { if (p.doc_id === id && !p.voided && (p.direction || 'in') === 'in') t += invNum(p.amount); });
+    return invNum(t);
+  }
+  function invCName(id) {
+    var c = (invS().con || []).filter(function (x) { return x.id === id; })[0];
+    return c ? c.name : '';
+  }
+  function invStatus(d, paid) {
+    if (String(d.status || '') === 'ملغاة') return { t: 'ملغاة', c: 'v' };
+    var tot = invNum(d.total);
+    if (tot > 0 && paid >= tot - 0.005) return { t: 'مدفوعة', c: 'p' };
+    if (paid > 0) return { t: 'مدفوعة جزئياً', c: 'h' };
+    return { t: 'غير مدفوعة', c: 'n' };
+  }
+  var INQ = '', INF = '';
+  function invRows() {
+    var L = (invS().doc || []).filter(function (d) { return d.type === 'invoice'; });
+    if (INQ) {
+      var q = INQ.trim();
+      L = L.filter(function (d) { return (String(d.number || '') + invCName(d.contact_id) + (d.project || '')).indexOf(q) >= 0; });
+    }
+    if (INF) {
+      L = L.filter(function (d) { return invStatus(d, invPaid(d.id)).t === INF; });
+    }
+    L.sort(function (a, b) { return String(b.doc_date || '') < String(a.doc_date || '') ? -1 : String(b.doc_date || '') > String(a.doc_date || '') ? 1 : 0; });
+    return L;
+  }
+  function invTotals(L) {
+    var t = { total: 0, paid: 0, left: 0 };
+    L.forEach(function (d) { var p = invPaid(d.id); t.total += invNum(d.total); t.paid += p; t.left += invNum(d.total) - p; });
+    return t;
+  }
+  function invCard(d) {
+    var paid = invPaid(d.id), left = invNum(d.total) - paid, st = invStatus(d, paid);
+    var cl = invCName(d.contact_id);
+    return '<div class="ivc" data-invid="' + d.id + '">' +
+      '<div class="ivr1"><span class="ivno">' + invEsc(d.number) + '</span><span class="ivt ' + st.c + '">' + st.t + '</span></div>' +
+      '<div class="ivpr">' + (d.project ? invEsc(d.project) : 'بدون موقع') + '</div>' +
+      '<div class="ivcl">العميل: ' + (cl ? invEsc(cl) : '—') + '</div>' +
+      '<div class="ivg">' +
+      '<div><span>التاريخ</span><b>' + invDate(d.doc_date) + '</b></div>' +
+      '<div><span>الإجمالي</span><b>' + invMoney(d.total) + '</b></div>' +
+      '<div><span>المدفوع</span><b class="' + (paid > 0 ? 'pos' : '') + '">' + invMoney(paid) + '</b></div>' +
+      '<div><span>المتبقي</span><b class="' + (left > 0.005 ? 'neg' : '') + '">' + invMoney(left) + '</b></div>' +
+      '</div></div>';
+  }
+  function invDraw() {
+    var v = document.getElementById('view'); if (!v) return;
+    var L = invRows(), T = invTotals(L);
+    var h = '<div class="invwrap">' +
+      '<div class="cwk">' +
+      '<div class="k navy"><div class="l">إجمالي الفواتير</div><div class="v">' + invMoney(T.total) + '</div></div>' +
+      '<div class="k"><div class="l">المحصّل</div><div class="v">' + invMoney(T.paid) + '</div></div>' +
+      '<div class="k"><div class="l">المتبقي</div><div class="v">' + invMoney(T.left) + '</div></div>' +
+      '<div class="k"><div class="l">عدد الفواتير</div><div class="v">' + L.length + '</div></div>' +
+      '</div>' +
+      '<div class="invtools">' +
+      '<input id="invq" placeholder="بحث بالرقم أو العميل أو الموقع" value="' + invEsc(INQ) + '">' +
+      '<select id="invf">' +
+      ['', 'غير مدفوعة', 'مدفوعة جزئياً', 'مدفوعة', 'ملغاة'].map(function (x) {
+        return '<option value="' + x + '"' + (x === INF ? ' selected' : '') + '>' + (x || 'كل الحالات') + '</option>';
+      }).join('') +
+      '</select>' +
+      '<button class="ghost" id="invxl">Excel</button>' +
+      '<button class="btn" id="invnew">+ فاتورة جديدة</button>' +
+      '</div>' +
+      '<div class="invl">' + (L.length ? L.map(invCard).join('') : '<div class="cwempty">لا توجد فواتير</div>') + '</div>' +
+      '</div>';
+    v.innerHTML = h;
+    v.dataset.inv = invSig();
+    var qi = document.getElementById('invq');
+    if (qi) qi.oninput = function () { INQ = this.value; invDraw(); var f = document.getElementById('invq'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } };
+    var fs = document.getElementById('invf');
+    if (fs) fs.onchange = function () { INF = this.value; invDraw(); };
+    var xb = document.getElementById('invxl');
+    if (xb) xb.onclick = invExport;
+    var nb = document.getElementById('invnew');
+    if (nb) nb.onclick = function () { if (window.W && window.W.newdoc) window.W.newdoc('invoice'); };
+    [].slice.call(v.querySelectorAll('.ivc')).forEach(function (c) {
+      c.onclick = function () { var id = +c.getAttribute('data-invid'); if (window.W && window.W.doc) window.W.doc(id); };
+    });
+  }
+  function invSig() { return [INQ, INF, (invS().doc || []).length, (invS().pay || []).length].join('|'); }
+  function invEnsure() {
+    if ((location.hash || '').replace('#', '') !== 'inv') return;
+    invCss();
+    var v = document.getElementById('view'); if (!v) return;
+    if (!v.querySelector('.invwrap')) { invDraw(); return; }
+    if (v.dataset.inv === invSig()) return;
+    invDraw();
+  }
+  function invExport() {
+    if (typeof XLSX === 'undefined') { try { window.toast('مكتبة Excel لم تُحمَّل، جرب تاني'); } catch (e) { } return; }
+    var L = invRows();
+    var head = ['الرقم', 'التاريخ', 'العميل', 'الموقع', 'الاجمالي', 'المدفوع', 'المتبقي', 'الحالة'];
+    var aoa = [head];
+    L.forEach(function (d) {
+      var paid = invPaid(d.id), st = invStatus(d, paid);
+      aoa.push([d.number || '', invDate(d.doc_date), invCName(d.contact_id), d.project || '', invNum(d.total), paid, invNum(d.total) - paid, st.t]);
+    });
+    var T = invTotals(L);
+    aoa.push(['', '', '', 'الإجمالي', T.total, T.paid, T.left, '']);
+    var ws = XLSX.utils.aoa_to_sheet(aoa);
+    var last = aoa.length;
+    for (var c = 0; c < head.length; c++) {
+      var hc = ws[XLSX.utils.encode_cell({ r: 0, c: c })];
+      if (hc) hc.s = { font: { bold: true, sz: 12, color: { rgb: 'FFFFFFFF' } }, fill: { patternType: 'solid', fgColor: { rgb: 'FF22335F' } }, alignment: { horizontal: 'center', vertical: 'center', readingOrder: 2 } };
+      var tc = ws[XLSX.utils.encode_cell({ r: last - 1, c: c })];
+      if (tc) tc.s = { font: { bold: true, sz: 12 }, fill: { patternType: 'solid', fgColor: { rgb: 'FFF9C83D' } }, alignment: { horizontal: 'center', readingOrder: 2 } };
+    }
+    ws['!cols'] = [{ wch: 14 }, { wch: 12 }, { wch: 22 }, { wch: 28 }, { wch: 13 }, { wch: 13 }, { wch: 13 }, { wch: 15 }];
+    ws['!views'] = [{ rightToLeft: true }];
+    var wb = XLSX.utils.book_new();
+    wb.Workbook = { Views: [{ RTL: true, activeTab: 0 }] };
+    XLSX.utils.book_append_sheet(wb, ws, 'الفواتير');
+    XLSX.writeFile(wb, 'sky-invoices-' + new Date().toISOString().slice(0, 10) + '.xlsx');
+  }
+  function invHook() {
+    if (!window.W || !window.W.dl || window.W.dl.__inv) return;
+    var o = window.W.dl;
+    window.W.dl = function (t) { if (t === 'invoice') return invExport(); return o.apply(window.W, arguments); };
+    window.W.dl.__inv = 1;
+    window.W.xlInvExport = invExport;
+    window.W.xlInvBuild = function () { return invRows(); };
+  }
+  function invInit() {
+    invCss(); invHook(); invEnsure();
+    if (invInit.__on) return; invInit.__on = 1;
+    var v = document.getElementById('view');
+    if (v) { try { new MutationObserver(function () { setTimeout(invEnsure, 60); }).observe(v, { childList: true }); } catch (e) { } }
+    window.addEventListener('hashchange', function () { setTimeout(invEnsure, 60); });
+    setTimeout(invEnsure, 500); setTimeout(invEnsure, 1500); setTimeout(invEnsure, 3000);
+    setInterval(invEnsure, 2000);
+  }
+
+  /* تشغيل */
+  (function () {
+    function go() { try { invInit(); } catch (e) { } }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(go, 400); });
+    else setTimeout(go, 400);
+    setTimeout(go, 1200);
+  })();
