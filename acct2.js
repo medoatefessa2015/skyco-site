@@ -2539,6 +2539,10 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
           n.nodeValue = fixText(t);
         }
       }
+      var vals = root.querySelectorAll ? root.querySelectorAll('input') : [];
+      for (var k = 0; k < vals.length; k++) {
+        if (vals[k].value === 'م²') vals[k].value = 'م2';
+      }
       var els = root.querySelectorAll ? root.querySelectorAll('[placeholder],[title]') : [];
       for (var i = 0; i < els.length; i++) {
         var ph = els[i].getAttribute('placeholder');
