@@ -2313,7 +2313,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
       '<div class="cwk">' +
       '<div class="k navy"><div class="l">الإيرادات</div><div class="v">' + repM(D.rev) + '</div><div class="s">' + D.nInv + ' فاتورة</div></div>' +
       '<div class="k"><div class="l">المصروفات</div><div class="v">' + repM(D.exp) + '</div></div>' +
-      '<div class="k"><div class="l">صافي الربح</div><div class="v">' + repM(D.net) + '</div><div class="s">' + (D.rev > 0 ? Math.round(D.net / D.rev * 100) + '% من الإيرادات' : '—') + '</div></div>' +
+      '<div class="k"><div class="l">صافي الربح</div><div class="v">' + repM(D.net) + '</div><div class="s">' + (D.net < 0 ? 'خسارة' : (D.rev > 0 ? Math.round(D.net / D.rev * 100) + '% من الإيرادات' : '—')) + '</div></div>' +
       '<div class="k"><div class="l">المتبقي مع العملاء</div><div class="v">' + repM(D.due) + '</div><div class="s">محصّل ' + repM(D.recv) + '</div></div>' +
       '</div>' +
       '<div class="repgrid">' +
