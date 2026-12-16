@@ -2424,8 +2424,10 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
   })();
 /* إصلاحات صغيرة: تاريخ استحقاق افتراضي + رسالة عربية + توحيد مصطلح غير مدفوعة */
 (function () {
+  function init() {
   var W = window.W;
-  if (!W) return;
+  if (!W || W.__fx) return;
+  W.__fx = 1;
 
   /* 1) تاريخ الاستحقاق = تاريخ الفاتورة + 14 يوم لما يكون فاضي */
   var _newdoc = W.newdoc;
@@ -2473,4 +2475,10 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
   try {
     new MutationObserver(function () { fixStatus(); }).observe(document.body, { childList: true, subtree: true });
   } catch (e) {}
+  }
+  var tries = 0;
+  (function boot() {
+    if (window.W) { init(); return; }
+    if (tries++ < 100) setTimeout(boot, 100);
+  })();
 })();
