@@ -2035,6 +2035,9 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
   function expAccName(id) { var a = (expS().acc || []).filter(function (x) { return x.id === id; })[0]; return a ? a.name : ''; }
   function expCName(id) { var c = (expS().con || []).filter(function (x) { return x.id === id; })[0]; return c ? c.name : ''; }
   function expTotal(e) { return expNum(e.amount) + expNum(e.vat); }
+  function expNote(e) {
+    return String(e.note || '').replace(/\[عهدتي:[^\]]*\]/g, '').replace(/^\s*من عهدتي\s*-?\s*/, '').replace(/\s*[-–]\s*$/, '').trim();
+  }
   var EXQ = '', EXPJ = '', EXC = '';
   function expRows() {
     var L = (expS().exp || []).slice();
@@ -2046,7 +2049,11 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     }
     if (EXPJ) L = L.filter(function (e) { return (e.project || '') === EXPJ; });
     if (EXC) L = L.filter(function (e) { return (e.category || '') === EXC; });
-    L.sort(function (a, b) { return String(b.exp_date || '') < String(a.exp_date || '') ? -1 : String(b.exp_date || '') > String(a.exp_date || '') ? 1 : (b.id - a.id); });
+    L.sort(function (a, b) {
+      var va = a.voided ? 1 : 0, vb = b.voided ? 1 : 0;
+      if (va !== vb) return va - vb;
+      return String(b.exp_date || '') < String(a.exp_date || '') ? -1 : String(b.exp_date || '') > String(a.exp_date || '') ? 1 : (b.id - a.id);
+    });
     return L;
   }
   function expOpts(field) {
@@ -2077,7 +2084,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
       (expAccName(e.account_id) ? '<span>الحساب: ' + expEsc(expAccName(e.account_id)) + '</span>' : '') +
       (expNum(e.vat) ? '<span>ضريبة: ' + expMoney(e.vat) + '</span>' : '') +
       '</div>' +
-      (e.note ? '<div class="exnote">' + expEsc(String(e.note).replace(/\[عهدتي:[^\]]*\]/g, '').trim()) + '</div>' : '') +
+      (expNote(e) ? '<div class="exnote">' + expEsc(expNote(e)) + '</div>' : '') +
       '<div class="exact">' +
       (e.voided ? '' : '<label><input type="checkbox" data-cvis="' + e.id + '"' + (e.client_visible ? ' checked' : '') + '> يظهر للعميل</label>') +
       (e.inv_path ? '<button class="ghost" data-photo="' + expEsc(e.inv_path) + '">فاتورة</button>' : '') +
@@ -2146,7 +2153,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
       var t = expTotal(e);
       if (!e.voided) tot += t;
       aoa.push([expDate(e.exp_date), e.category || '', expCName(e.contact_id), e.project || '', e.engineer || '', expNum(e.amount), expNum(e.vat), t, expAccName(e.account_id),
-        e.client_visible ? 'نعم' : 'لا', String(e.note || '').replace(/\[عهدتي:[^\]]*\]/g, '').trim(), e.voided ? 'ملغاة' : 'سارية']);
+        e.client_visible ? 'نعم' : 'لا', expNote(e), e.voided ? 'ملغاة' : 'سارية']);
     });
     aoa.push(['', '', '', '', 'الإجمالي', '', '', expNum(tot), '', '', '', '']);
     var ws = XLSX.utils.aoa_to_sheet(aoa);
