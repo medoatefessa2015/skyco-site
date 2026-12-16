@@ -2459,7 +2459,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
   function fixStatus() {
     try {
       var v = document.getElementById('view');
-      if (!v || v.getAttribute('data-fx') === '1') return;
+      if (!v) return;
       var walker = document.createTreeWalker(v, NodeFilter.SHOW_TEXT, null);
       var n, changed = false;
       while ((n = walker.nextNode())) {
@@ -2468,7 +2468,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
           changed = true;
         }
       }
-      if (changed) v.setAttribute('data-fx', '1');
+
     } catch (e) {}
   }
   fixStatus();
