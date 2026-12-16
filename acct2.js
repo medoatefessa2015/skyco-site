@@ -2018,6 +2018,8 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     '.extag{font-size:10.5px;padding:2px 8px;border-radius:99px;font-weight:700;background:#eef2f9;color:#3c4a68}',
     '.extag.v{background:#fdeaea;color:#c0392b}',
     '.extag.f{background:#fff6e5;color:#8a5a00}',
+    '.cwk .k .s{font-size:10.5px;color:var(--m);margin-top:2px}',
+    '.cwk .k.navy .s{color:#c9d4ea}',
     '[data-t="dark"] .extag{background:#1e2a3d;color:#a9bcd8}',
     '[data-t="dark"] .extag.v{background:#3a1a1a;color:#f0a1a1}',
     '[data-t="dark"] .extag.f{background:#2a2313;color:#f0d79a}'
@@ -2067,7 +2069,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     var m = new Date().toISOString().slice(0, 7);
     var tot = 0, month = 0;
     live.forEach(function (e) { var t = expTotal(e); tot += t; if (String(e.exp_date || '').slice(0, 7) === m) month += t; });
-    return { total: expNum(tot), month: expNum(month), count: live.length, voided: L.length - live.length };
+    return { total: expNum(tot), month: expNum(month), count: L.length, live: live.length, voided: L.length - live.length };
   }
   function expCard(e) {
     var t = expTotal(e), eng = e.engineer ? String(e.engineer).trim() : '';
@@ -2098,7 +2100,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
       '<div class="cwk">' +
       '<div class="k navy"><div class="l">إجمالي المصروفات</div><div class="v">' + expMoney(K.total) + '</div></div>' +
       '<div class="k"><div class="l">مصروفات هذا الشهر</div><div class="v">' + expMoney(K.month) + '</div></div>' +
-      '<div class="k"><div class="l">عدد الحركات</div><div class="v">' + K.count + '</div></div>' +
+      '<div class="k"><div class="l">عدد الحركات</div><div class="v">' + K.count + '</div><div class="s">' + K.live + ' سارية</div></div>' +
       '<div class="k"><div class="l">ملغاة</div><div class="v">' + K.voided + '</div></div>' +
       '</div>' +
       '<div class="exptools">' +
