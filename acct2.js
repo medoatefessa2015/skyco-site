@@ -2226,8 +2226,8 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     '.repln .pos{color:#1c7a4d}.repln .neg{color:#c0392b}',
     '.repbar{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0}',
     '.repbar .nm{flex:0 0 40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-    '.repbar .tr{flex:1;height:7px;border-radius:99px;background:rgba(34,51,95,.1);overflow:hidden}',
-    '.repbar .fl{height:100%;border-radius:99px;background:linear-gradient(90deg,#22335f,#3c5a9a)}',
+    '.repbar .tr{display:block;flex:1;height:8px;border-radius:99px;background:rgba(34,51,95,.12);overflow:hidden}',
+    '.repbar .fl{display:block;height:100%;min-width:3px;border-radius:99px;background:linear-gradient(90deg,#22335f,#3c5a9a)}',
     '.repbar .vl{flex:0 0 auto;direction:ltr;font-weight:700;font-size:11.5px}',
     '.reptb{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}',
     '.reptb th:nth-child(1),.reptb td:nth-child(1){width:40%;white-space:normal;overflow-wrap:anywhere;line-height:1.25}',
@@ -2314,7 +2314,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
       '<div class="cwk">' +
       '<div class="k navy"><div class="l">الإيرادات</div><div class="v">' + repM(D.rev) + '</div><div class="s">' + D.nInv + ' فاتورة</div></div>' +
       '<div class="k"><div class="l">المصروفات</div><div class="v">' + repM(D.exp) + '</div></div>' +
-      '<div class="k"><div class="l">صافي الربح</div><div class="v">' + repM(D.net) + '</div><div class="s">' + (D.net < 0 ? 'خسارة' : (D.rev > 0 ? Math.round(D.net / D.rev * 100) + '% من الإيرادات' : '—')) + '</div></div>' +
+      '<div class="k"><div class="l">صافي الربح</div><div class="v">' + repM(D.net < 0 ? -D.net : D.net) + '</div><div class="s">' + (D.net < 0 ? 'خسارة' : (D.rev > 0 ? Math.round(D.net / D.rev * 100) + '% من الإيرادات' : '—')) + '</div></div>' +
       '<div class="k"><div class="l">المتبقي مع العملاء</div><div class="v">' + repM(D.due) + '</div><div class="s">محصّل ' + repM(D.recv) + '</div></div>' +
       '</div>' +
       '<div class="repgrid">' +
