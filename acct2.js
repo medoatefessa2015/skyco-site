@@ -2486,9 +2486,10 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
 (function () {
   var css = [
     '@media (max-width:640px){',
-    '#modal{overflow-y:auto;overflow-x:hidden;align-items:flex-start;padding:0}',
+    'html body #modal{overflow-y:auto !important;overflow-x:hidden !important;align-items:flex-start !important;padding:0}',
+    'html body #modal>#mbox{display:block !important;height:auto !important;max-height:none !important;overflow:visible !important;width:100% !important;max-width:100% !important}',
     '#modal #mbox{width:100%;max-width:100%;height:auto;max-height:none;box-sizing:border-box;display:block;overflow:visible;margin:0}',
-    '#modal #mbox>.f,#modal #mbox .f{display:block;height:auto;max-height:none;overflow:visible;flex:none 0 auto}',
+    'html body #modal>#mbox>.f{display:block !important;height:auto !important;max-height:none !important;overflow:visible !important;flex:0 0 auto !important;min-height:0 !important}',
     '#modal #mbox .f>label{display:grid;grid-template-columns:1fr;gap:4px;margin-bottom:10px;min-width:0}',
     '#modal input,#modal select,#modal textarea{width:100%;max-width:100%;box-sizing:border-box;min-width:0}',
     '#modal .dwrap{width:100%}',
