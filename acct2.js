@@ -2422,3 +2422,55 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     else setTimeout(go, 600);
     setTimeout(go, 1600);
   })();
+/* إصلاحات صغيرة: تاريخ استحقاق افتراضي + رسالة عربية + توحيد مصطلح غير مدفوعة */
+(function () {
+  var W = window.W;
+  if (!W) return;
+
+  /* 1) تاريخ الاستحقاق = تاريخ الفاتورة + 14 يوم لما يكون فاضي */
+  var _newdoc = W.newdoc;
+  W.newdoc = function () {
+    var r = _newdoc.apply(this, arguments);
+    try {
+      var du = document.getElementById('d_du'), dt = document.getElementById('d_dt');
+      if (du && dt && !du.value) {
+        var b = dt.value || new Date().toISOString().slice(0, 10);
+        var d = new Date(b + 'T00:00:00Z');
+        d.setUTCDate(d.getUTCDate() + 14);
+        du.value = d.toISOString().slice(0, 10);
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  /* 2) رسائل خطأ عربية بدل رسالة قاعدة البيانات */
+  var _toast = window.toast;
+  window.toast = function (m) {
+    m = String(m == null ? '' : m);
+    if (/invalid input syntax for type date/i.test(m)) m = 'اكتب تاريخ الاستحقاق الأول';
+    else if (/null value in column .*due_date/i.test(m)) m = 'اكتب تاريخ الاستحقاق الأول';
+    else if (/invalid input syntax/i.test(m)) m = 'فيه خانة فيها قيمة مش مقبولة';
+    if (_toast) _toast(m);
+  };
+
+  /* 3) توحيد المصطلح: «غير مدفوعة» ← «مستحقة» في القوائم */
+  function fixStatus() {
+    try {
+      var v = document.getElementById('view');
+      if (!v || v.getAttribute('data-fx') === '1') return;
+      var walker = document.createTreeWalker(v, NodeFilter.SHOW_TEXT, null);
+      var n, changed = false;
+      while ((n = walker.nextNode())) {
+        if (n.nodeValue && n.nodeValue.indexOf('غير مدفوعة') >= 0) {
+          n.nodeValue = n.nodeValue.replace(/غير مدفوعة/g, 'مستحقة');
+          changed = true;
+        }
+      }
+      if (changed) v.setAttribute('data-fx', '1');
+    } catch (e) {}
+  }
+  fixStatus();
+  try {
+    new MutationObserver(function () { fixStatus(); }).observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
+})();
