@@ -2482,3 +2482,41 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     if (tries++ < 100) setTimeout(boot, 100);
   })();
 })();
+/* نافذة الفاتورة على الموبايل: عمود واحد بيسكرول بدل صندوق مقصوص */
+(function () {
+  var css = [
+    '@media (max-width:640px){',
+    '#modal{overflow-y:auto;overflow-x:hidden;align-items:flex-start;padding:0}',
+    '#modal #mbox{width:100%;max-width:100%;height:auto;max-height:none;box-sizing:border-box;display:block;overflow:visible;margin:0}',
+    '#modal #mbox>.f,#modal #mbox .f{display:block;height:auto;max-height:none;overflow:visible;flex:none 0 auto}',
+    '#modal #mbox .f>label{display:grid;grid-template-columns:1fr;gap:4px;margin-bottom:10px;min-width:0}',
+    '#modal input,#modal select,#modal textarea{width:100%;max-width:100%;box-sizing:border-box;min-width:0}',
+    '#modal .dwrap{width:100%}',
+    '#modal #ln{overflow-x:auto;-webkit-overflow-scrolling:touch}',
+    '#modal .tools{position:sticky;bottom:0;background:var(--c,#fff);z-index:5;padding-top:8px}',
+    '}'
+  ].join('\n');
+  function add() {
+    if (document.getElementById('mm5_css')) return;
+    var s = document.createElement('style');
+    s.id = 'mm5_css';
+    s.textContent = css;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  add();
+  /* ترجمة نوع الصنف للعربي في جداول العرض */
+  function ar() {
+    try {
+      var v = document.getElementById('view');
+      if (!v) return;
+      var w = document.createTreeWalker(v, NodeFilter.SHOW_TEXT, null), n;
+      while ((n = w.nextNode())) {
+        var t = (n.nodeValue || '').trim();
+        if (t === 'product') n.nodeValue = 'خامة';
+        else if (t === 'service') n.nodeValue = 'خدمة';
+      }
+    } catch (e) {}
+  }
+  ar();
+  try { new MutationObserver(ar).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+})();
