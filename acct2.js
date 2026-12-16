@@ -1744,6 +1744,11 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     var o = window.W.dl;
     window.W.dl = function (t) { if (t === 'invoice') return invExport(); return o.apply(window.W, arguments); };
     window.W.dl.__inv = 1;
+    if (window.W.exportView && !window.W.exportView.__inv) {
+      var ov = window.W.exportView;
+      window.W.exportView = function () { if ((location.hash || '').replace('#', '') === 'inv') return invExport(); return ov.apply(window.W, arguments); };
+      window.W.exportView.__inv = 1;
+    }
     window.W.xlInvExport = invExport;
     window.W.xlInvBuild = function () { return invRows(); };
   }
