@@ -2521,3 +2521,46 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
   ar();
   try { new MutationObserver(ar).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
 })();
+/* توحيد نصوص: م² ← م2 و «صنف / خدمة» ← «خامة / خدمة» */
+(function () {
+  var REP = [['م²', 'م2'], ['صنف / خدمة', 'خامة / خدمة'], ['صنف/خدمة', 'خامة/خدمة']];
+  function fixText(t) {
+    var out = t, i;
+    for (i = 0; i < REP.length; i++) out = out.split(REP[i][0]).join(REP[i][1]);
+    return out;
+  }
+  function fix(root) {
+    if (!root) return;
+    try {
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+      while ((n = w.nextNode())) {
+        var t = n.nodeValue;
+        if (t && (t.indexOf('م²') >= 0 || t.indexOf('صنف / خدمة') >= 0 || t.indexOf('صنف/خدمة') >= 0)) {
+          n.nodeValue = fixText(t);
+        }
+      }
+      var els = root.querySelectorAll ? root.querySelectorAll('[placeholder],[title]') : [];
+      for (var i = 0; i < els.length; i++) {
+        var ph = els[i].getAttribute('placeholder');
+        if (ph && ph.indexOf('م²') >= 0) els[i].setAttribute('placeholder', fixText(ph));
+        var ti = els[i].getAttribute('title');
+        if (ti && (ti.indexOf('م²') >= 0 || ti.indexOf('صنف / خدمة') >= 0)) els[i].setAttribute('title', fixText(ti));
+      }
+    } catch (e) {}
+  }
+  var pending = null;
+  function schedule() {
+    if (pending) return;
+    pending = setTimeout(function () {
+      pending = null;
+      fix(document.getElementById('view'));
+      fix(document.getElementById('modal'));
+      fix(document.getElementById('hact'));
+    }, 60);
+  }
+  function boot() {
+    fix(document.body);
+    try { new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  }
+  if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
+})();
