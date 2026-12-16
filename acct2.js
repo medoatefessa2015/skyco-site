@@ -2230,7 +2230,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     '.repbar .fl{height:100%;border-radius:99px;background:linear-gradient(90deg,#22335f,#3c5a9a)}',
     '.repbar .vl{flex:0 0 auto;direction:ltr;font-weight:700;font-size:11.5px}',
     '.reptb{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}',
-    '.reptb th:nth-child(1),.reptb td:nth-child(1){width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.reptb th:nth-child(1),.reptb td:nth-child(1){width:40%;white-space:normal;overflow-wrap:anywhere;line-height:1.25}',
     '.reptb th,.reptb td{padding:6px 4px;border-bottom:1px solid var(--b);text-align:right}',
     '.reptb th{font-size:11px;color:var(--m);font-weight:600}',
     '.reptb td.n{direction:ltr;text-align:left;white-space:nowrap;font-size:11px;padding-inline-start:2px}',
