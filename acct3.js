@@ -8,7 +8,7 @@
   function rtk() { try { return localStorage.getItem("sky_art"); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function n(v) { return Number(v) || 0; }
-  function M(v) { return n(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ج.م"; }
+  function M(v) { var x = n(v); return (x < 0 ? "\u200E" : "") + x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ج.م"; }
   function Q(v) { var x = n(v); return (Math.abs(x % 1) < 1e-9) ? String(x) : x.toLocaleString("en-US", { maximumFractionDigits: 3 }); }
   function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   function dmy(d) { if (!d) return "—"; var p = String(d).slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : String(d); }
@@ -238,7 +238,7 @@
         + '<td>' + M(r.contract_value_after_co) + (n(r.contract_value_after_co) !== n(r.contract_value) ? '<div class="muted" style="font-size:11.5px">قبل الأوامر ' + M(r.contract_value) + '</div>' : '') + '</td>'
         + '<td>' + M(inv) + '</td><td>' + M(r.collected) + '</td><td>' + M(cost) + '</td>'
         + '<td class="' + (prof >= 0 ? "pos" : "neg") + '"><b>' + M(prof) + '</b></td>'
-        + '<td>' + (inv > 0 ? Q(marg) + '%' : "—") + '</td>'
+        + '<td>' + (inv > 0 ? ((marg < 0 ? "\u200E" : "") + marg.toFixed(1) + '%') : "—") + '</td>'
         + '<td>' + M(r.retention_held) + '</td><td>' + M(r.advance_outstanding) + '</td>'
         + '<td>' + M(r.statements_net_due) + '</td><td>' + M(r.subs_due) + '</td></tr>';
     }).join("");
