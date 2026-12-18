@@ -264,6 +264,11 @@
 
   /* ================= ٤) مقاولو الباطن ================= */
   var SUBS = { sel: 0, B: [], St: [], prj: [], con: [] };
+  function retLabel(v) {
+    if (v === null || v === undefined || v === "") return "افتراضي";
+    if (n(v) === 0) return "بدون";
+    return pct(v);
+  }
   function subStatements(cid) { return SUBS.St.filter(function (s) { return Number(s.contract_id) === Number(cid) && !s.voided; }); }
 
   async function sSubs(my) {
@@ -286,7 +291,7 @@
       var on = Number(c.id) === Number(SUBS.sel);
       return '<tr class="click' + (on ? ' sel' : '') + '" data-sub="' + c.id + '"><td><b>' + esc(c.contractor || "—") + '</b></td><td>' + esc(c.project || "—") + '</td>'
         + '<td>' + M(c.value) + '</td><td>' + M(c.work_done) + '</td><td>' + M(c.remaining_value) + '</td>'
-        + '<td>' + pct(c.retention_pct) + '</td><td>' + M(c.retention_held) + '</td><td>' + M(c.advance_outstanding) + '</td>'
+        + '<td>' + retLabel(c.retention_pct) + '</td><td>' + M(c.retention_held) + '</td><td>' + M(c.advance_outstanding) + '</td>'
         + '<td><b>' + M(c.net_due_approved) + '</b></td><td>' + subStatements(c.id).length + '</td></tr>';
     }).join("");
 
@@ -301,7 +306,7 @@
       + '</div>'
       + '<div class="card tw" style="margin-top:12px"><div class="rowb"><b>عقود مقاولي الباطن</b><button class="btn sm" id="sub_new">+ عقد باطن</button></div>'
       + '<table><tr><th>المقاول</th><th>الموقع</th><th>قيمة العقد</th><th>المنفذ</th><th>المتبقي</th><th>النسبة</th><th>محتجز</th><th>مقدمة متبقية</th><th>مستحق معتمد</th><th>مستخلصات</th></tr>'
-      + rows + '</table>' + (B.length ? "" : empty("مفيش عقود باطن لسه — اضغط «+ عقد باطن».")) + '</div>'
+      + rows + '</table>' + (B.length ? '<p class="muted" style="font-size:11.5px;margin-top:6px">المحتجز: «افتراضي» = نسبة الإعدادات · «بدون» = مفيش محتجز · رقم = نسبة مخصصة للعقد.</p>' : empty("مفيش عقود باطن لسه — اضغط «+ عقد باطن».")) + '</div>'
       + (sel ? '<div class="card tw" style="margin-top:12px"><div class="rowb"><b>مستخلصات ' + esc(sel.contractor || "") + ' — ' + esc(sel.project || "") + '</b><button class="btn sm" id="st_new">+ مستخلص</button></div>'
         + '<table><tr><th>الرقم</th><th>التاريخ</th><th>قيمة الأعمال</th><th>النسبة</th><th>محتجز</th><th>استرداد مقدمة</th><th>خصومات</th><th>الصافي</th><th>الحالة</th></tr>'
         + stRows + '</table>' + (st.length ? "" : empty("مفيش مستخلصات على العقد ده")) + '</div>' : ""));
@@ -321,7 +326,8 @@
       + L("المقاول", '<select id="sc_con"><option value="">— اختار —</option>' + cOpt + '</select>')
       + L("نطاق الأعمال", '<input id="sc_scope" placeholder="تشطيبات، سباكة، كهربا…">')
       + L("قيمة العقد", '<input id="sc_val" type="number" step="0.01" inputmode="decimal" placeholder="0.00">')
-      + L("نسبة المحتجز %", '<input id="sc_ret" type="number" step="0.01" inputmode="decimal" placeholder="فاضي = نسبة الإعدادات">')
+      + L("المحتجز", '<select id="sc_rmode"><option value="default">افتراضي — نسبة الإعدادات</option><option value="none">بدون محتجز</option><option value="custom">نسبة مخصصة</option></select>')
+      + '<div id="sc_rw" style="display:none">' + L("النسبة %", '<input id="sc_ret" type="number" step="0.01" inputmode="decimal" placeholder="0">') + '</div>'
       + L("دفعة مقدمة", '<input id="sc_adv" type="number" step="0.01" inputmode="decimal" value="0">')
       + L("نسبة استرداد المقدمة %", '<input id="sc_advr" type="number" step="0.01" inputmode="decimal" value="0">')
       + L("نوع العقد", '<select id="sc_typ"><option value="boq">مقايسة (بنود)</option><option value="lump">مقطوعة</option></select>')
@@ -330,13 +336,24 @@
       + L("ملاحظة", '<input id="sc_nt">')
       + '</div><p class="err" id="sc_err"></p><div class="tools"><button class="btn" id="sc_save">حفظ العقد</button><button class="ghost" id="sc_cancel">إلغاء</button></div>');
     document.getElementById("sc_cancel").onclick = closeM;
+    var rmEl = document.getElementById("sc_rmode");
+    rmEl.onchange = function () {
+      var w = document.getElementById("sc_rw");
+      if (w) w.style.display = rmEl.value === "custom" ? "" : "none";
+    };
     document.getElementById("sc_save").onclick = async function () {
       var b = this, o = {
         project: document.getElementById("sc_prj").value,
         contact_id: document.getElementById("sc_con").value ? Number(document.getElementById("sc_con").value) : null,
         scope: document.getElementById("sc_scope").value.trim(),
         value: Number(document.getElementById("sc_val").value) || 0,
-        retention_pct: document.getElementById("sc_ret").value === "" ? 0 : (Number(document.getElementById("sc_ret").value) || 0),
+        __rmode: document.getElementById("sc_rmode").value,
+        retention_pct: (function () {
+          var m = document.getElementById("sc_rmode").value;
+          if (m === "none") return 0;
+          if (m === "custom") return Number(document.getElementById("sc_ret").value) || 0;
+          return undefined;
+        })(),
         advance_amount: Number(document.getElementById("sc_adv").value) || 0,
         advance_recover_pct: Number(document.getElementById("sc_advr").value) || 0,
         contract_type: document.getElementById("sc_typ").value,
@@ -344,6 +361,9 @@
         end_date: document.getElementById("sc_ed").value || null,
         note: document.getElementById("sc_nt").value.trim()
       };
+      var rm = o.__rmode; delete o.__rmode;
+      if (o.retention_pct === undefined) delete o.retention_pct;
+      if (rm === "custom" && !(o.retention_pct > 0)) return mErr("sc_err", "اكتب نسبة المحتجز أو اختار «بدون محتجز»");
       if (!o.project) return mErr("sc_err", "اختار الموقع");
       if (!o.contact_id) return mErr("sc_err", "اختار المقاول");
       b.disabled = true; b.textContent = "بيتحفظ…";
