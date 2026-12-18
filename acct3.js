@@ -229,12 +229,16 @@
     if (my !== CUR) return;
     R = R || [];
     var T = { c: 0, inv: 0, col: 0, cost: 0, prof: 0, ret: 0, adv: 0, sub: 0 };
+    var isTest = function (r) { return /تجرب|اختبار|test/i.test(String(r.project || "")); };
+    var TT = { inv: 0, cost: 0, prof: 0, n: 0, names: [] };
     var rows = R.map(function (r) {
       var inv = n(r.invoiced), cost = n(r.cost_actual), prof = inv - cost;
       var marg = inv > 0 ? (prof / inv * 100) : 0;
+      var tst = isTest(r);
+      if (tst) { TT.inv += inv; TT.cost += cost; TT.prof += prof; TT.n++; if (TT.names.length < 4) TT.names.push(String(r.project || "")); }
       T.c += n(r.contract_value_after_co); T.inv += inv; T.col += n(r.collected); T.cost += cost; T.prof += prof;
       T.ret += n(r.retention_held); T.adv += n(r.advance_outstanding); T.sub += n(r.subs_due);
-      return '<tr><td>' + esc(r.project || "—") + '<div class="muted" style="font-size:11.5px">' + esc(r.status || "") + '</div></td>'
+      return '<tr' + (tst ? ' class="ds-test"' : '') + '><td>' + esc(r.project || "—") + (tst ? ' <span class="tag o" style="font-size:10.5px">تجريبي</span>' : "") + '<div class="muted" style="font-size:11.5px">' + esc(r.status || "") + '</div></td>'
         + '<td>' + M(r.contract_value_after_co) + (n(r.contract_value_after_co) !== n(r.contract_value) ? '<div class="muted" style="font-size:11.5px">قبل الأوامر ' + M(r.contract_value) + '</div>' : '') + '</td>'
         + '<td>' + M(inv) + '</td><td>' + M(r.collected) + '</td><td>' + M(cost) + '</td>'
         + '<td class="' + (prof >= 0 ? "pos" : "neg") + '"><b>' + M(prof) + '</b></td>'
@@ -246,6 +250,9 @@
     head('<div class="grid k4" data-acct3-view="1">'
       + kpi("المفوتر", M(T.inv)) + kpi("المحصّل", M(T.col)) + kpi("التكلفة الفعلية", M(T.cost), "neg")
       + kpi("الربح من المفوتر", M(T.prof), T.prof >= 0 ? "pos" : "neg") + '</div>'
+      + (TT.n ? '<div class="card" style="margin-top:12px;border-inline-start:4px solid #f9c83d;background:#fffbe9"><b>الإجماليات فوق فيها بيانات تجريبية</b>'
+        + '<p class="muted" style="margin:6px 0 0">' + Q(TT.n) + ' صف تجريبي داخل في الأرقام (' + esc(TT.names.join(" · ")) + '): مفوتر ' + M(TT.inv) + ' وتكلفة ' + M(TT.cost) + '. دي مش أداء الشركة الحقيقي.'
+        + ' بدون التجريبي: مفوتر <b>' + M(T.inv - TT.inv) + '</b> · تكلفة <b>' + M(T.cost - TT.cost) + '</b> · ربح <b>' + M(T.prof - TT.prof) + '</b>.</p></div>' : "")
       + '<div class="grid k4" style="margin-top:12px">'
       + kpi("قيمة العقود بعد الأوامر", M(T.c)) + kpi("محتجز عند العملاء", M(T.ret))
       + kpi("مقدمات لسه مستحقة", M(T.adv)) + kpi("مستحقات مقاولي الباطن", M(T.sub)) + '</div>'
