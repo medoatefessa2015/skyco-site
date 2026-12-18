@@ -13,7 +13,7 @@
   function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   function dmy(d) { if (!d) return "—"; var p = String(d).slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : String(d); }
   function pct(v) { return Q(v) + "%"; }
-  function toast(m) { try { window.toast(m); } catch (e) { } }
+  function toast(m) { try { var t = document.getElementById("toast"); if (t) { t.textContent = m; t.className = "toast on"; setTimeout(function () { t.className = "toast"; }, 2400); } } catch (e) { } }
 
   async function refreshTok() {
     var rt = rtk(); if (!rt) return false;
@@ -56,10 +56,15 @@
   var CUR = 0, DRAWN = "";
   function vw() { return document.getElementById("view"); }
   function head(html) { var v = vw(); if (v) v.innerHTML = html; }
-  function setHead(t) {
-    var e = document.getElementById("title"); if (e) e.textContent = t;
-    var h = document.getElementById("hact"); if (h) h.innerHTML = "";
+  var TITLE_NOW = "";
+  function applyChrome() {
+    if (!TITLE_NOW) return;
+    var e = document.getElementById("title");
+    if (e && e.textContent !== TITLE_NOW) e.textContent = TITLE_NOW;
+    var h = document.getElementById("hact");
+    if (h && h.innerHTML) h.innerHTML = "";
   }
+  function setHead(t) { TITLE_NOW = t; applyChrome(); }
   function load1() { head('<div class="card" data-acct3-view="1"><p class="muted">بيتحمّل…</p></div>'); }
   function fail(e) { head('<div class="card" data-acct3-view="1"><p class="err">مش قادر أقرأ البيانات: ' + esc(e && e.message) + '</p><p class="muted">لو الرسالة عن الصلاحيات، ابعت اسم الكائن للداتا.</p></div>'); }
   function empty(t) { return '<p class="muted" style="padding:8px 0">' + t + '</p>'; }
@@ -259,7 +264,7 @@
       get("v_sub_contract_balance", "?select=*&order=id.desc"),
       get("acc_sub_statements", "?select=*&order=id.desc&limit=500"),
       get("acc_projects", "?select=id,name&order=id.desc"),
-      get("acc_contacts", "?select=id,name,type&order=name.asc&limit=800")
+      get("acc_contacts", "?select=id,name,kind,active&order=name.asc&limit=800")
     ]);
     if (my !== CUR) return;
     SUBS.B = res[0] || []; SUBS.St = res[1] || []; SUBS.prj = res[2] || []; SUBS.con = res[3] || [];
@@ -303,7 +308,7 @@
 
   function subForm() {
     var pOpt = SUBS.prj.map(function (p) { return '<option value="' + esc(p.name) + '">' + esc(p.name) + '</option>'; }).join("");
-    var cOpt = SUBS.con.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + (c.type ? " — " + esc(c.type) : "") + '</option>'; }).join("");
+    var cOpt = SUBS.con.map(function (c) { var t = c.kind === "supplier" ? "مورد" : c.kind === "customer" ? "عميل" : ""; return '<option value="' + c.id + '">' + esc(c.name) + (t ? " — " + t : "") + '</option>'; }).join("");
     openM('<h3>عقد باطن جديد</h3><div class="f">'
       + L("الموقع", '<select id="sc_prj">' + pOpt + '</select>')
       + L("المقاول", '<select id="sc_con"><option value="">— اختار —</option>' + cOpt + '</select>')
@@ -380,7 +385,7 @@
       get("acc_purchase_orders", "?select=*&order=id.desc&limit=300"),
       get("acc_purchase_order_lines", "?select=*&limit=3000"),
       get("v_po_committed", "?select=*"),
-      get("acc_contacts", "?select=id,name,type&order=name.asc&limit=800"),
+      get("acc_contacts", "?select=id,name,kind,active&order=name.asc&limit=800"),
       get("acc_projects", "?select=id,name&order=id.desc"),
       get("acc_items", "?select=id,name,unit,kind&order=name.asc&limit=800")
     ]);
@@ -450,7 +455,7 @@
 
   function poForm() {
     var pOpt = PO.prj.map(function (p) { return '<option value="' + esc(p.name) + '">' + esc(p.name) + '</option>'; }).join("");
-    var cOpt = PO.con.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join("");
+    var cOpt = PO.con.slice().sort(function (a, b) { return (a.kind === "supplier" ? 0 : 1) - (b.kind === "supplier" ? 0 : 1); }).map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + (c.kind === "supplier" ? " — مورد" : "") + '</option>'; }).join("");
     openM('<h3>أمر شراء جديد</h3><div class="f">'
       + L("الموقع", '<select id="po_prj">' + pOpt + '</select>')
       + L("المورد", '<select id="po_con"><option value="">— اختار —</option>' + cOpt + '</select>')
@@ -654,6 +659,7 @@
     window.addEventListener("hashchange", function () { setTimeout(function () { ensureNav(); route(); }, 90); });
     setTimeout(function () { ensureNav(); route(); }, 400);
     setTimeout(function () { ensureNav(); route(); }, 1500);
+    setInterval(function () { if (ROUTES[key()]) { ensureNav(); applyChrome(); } }, 600);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
