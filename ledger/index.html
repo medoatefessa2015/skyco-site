@@ -168,6 +168,7 @@ nav button.on{color:var(--pri);font-weight:800;background:linear-gradient(180deg
 .upBar{height:6px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-bottom:6px}
 .upBar i{display:block;height:100%;background:#f0b429;transition:width .2s}
 .invSize{margin-top:6px;font-size:12px}
+<style>.row .a.adj{color:#b8860b}.row .ic.a{background:#fdf3d7;color:#8a6a00}</style>
 </style>
 <script src="upd.js?v=20261214a" defer></script><style>.avd{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-4px 0 8px;padding:8px 10px;border-radius:10px;background:#fef3c7;color:#92400e;font-size:12.5px}
 .avd b{font-weight:800}.avdrow{opacity:.75}</style><link rel="stylesheet" href="../sky-design.css?v=20261214q">
@@ -360,7 +361,7 @@ var KEY='sb_publishable_tE9LHc0TBZHUW70kwH2wzw_S3pTbi40';
 var DOM='@ledger.skyco.dpdns.org';
 var SS='custody_sess_v2',TK='custody_theme';
 var S=null,ME=null,MEMBERS=[],E=[],page='home',engId=null,addHolder=null,inEng=false,ef={t:'',m:''},scope='all',addType='e',edit=null,filt={q:'',t:'',m:'',fs:'',d1:'',d2:''};
-var ICON={c:'⬇️',e:'⬆️',r:'↩️'},LBL={c:'عهدة مستلمة',e:'مصروف',r:'رديت فلوس'};
+var ICON={c:'⬇️',e:'⬆️',r:'↩️',a:'⚖️'},LBL={c:'عهدة مستلمة',e:'مصروف',r:'رديت فلوس',a:'تسوية'};
 var CATS=['فاتورة','دفعة مقاول','عمالة','مشتريات بدون فاتورة','مصروف عام']; /* ds-general */
 var C=[],K=[];
 
@@ -530,12 +531,13 @@ function renderNav(){
   Array.prototype.forEach.call($('#nav').children,function(b){b.onclick=function(){go(b.dataset.p)}});
 }
 function visible(){
-  if(!isAdmin()||scope==='all')return E;
-  return E.filter(function(x){return x.holder_id===scope});
+  var base=E.filter(function(x){return !x.voided});
+  if(!isAdmin()||scope==='all')return base;
+  return base.filter(function(x){return x.holder_id===scope});
 }
 function instaFee(a){a=+a||0;if(!(a>0))return 0;var f=a<=20000?a/1000:20;return Math.round(f*100)/100}
 function feeOf(x){return (x&&x.type==='e')?(+x.fee||0):0}
-function sums(list){var c=0,e=0,r=0,f=0;list.forEach(function(x){if(x.type==='c')c+=x.amt;else if(x.type==='e'){e+=x.amt;f+=+x.fee||0}else r+=x.amt});return{c:c,e:e+f,r:r,fee:f,bal:c-e-r-f}}
+function sums(list){var c=0,e=0,r=0,a=0,f=0;list.forEach(function(x){if(x.voided)return;if(x.type==='c')c+=x.amt;else if(x.type==='e'){e+=x.amt;f+=+x.fee||0}else if(x.type==='a')a+=(+x.amt||0);else r+=x.amt});return{c:c,e:e+f,r:r,a:a,fee:f,bal:c-e-r-f+a}}
 function balTxt(b){b=Math.round(b*100)/100;if(b>0)return{t:'باقي معاك',k:'pos'};if(b<0)return{t:'ليك عندهم (صرفت من جيبك)',k:'neg'};return{t:'العهدة متصفّرة',k:''}}
 function sorted(l){return l.slice().sort(function(a,b){return a.edate<b.edate?1:a.edate>b.edate?-1:0})}
 function scopeBar(){
@@ -555,21 +557,22 @@ function bindScope(){
 }
 function rowH(x){
   var fee=feeOf(x),tot=x.amt+fee;
-  var sign=x.type==='c'?'+':'-',cls=x.type==='c'?'pos':'neg';
+  var sign=(x.type==='c')?'+':(x.type==='a'?(x.amt>=0?'+':'-'):'-'),cls=(x.type==='c')?'pos':(x.type==='a'?'adj':'neg');
   var sub=[dstr(x.edate)];
   if(x.type==='e'){if(x.cat)sub.push(x.cat);if(x.site)sub.push(x.site)}
   if(x.src&&x.type!=='c')sub.push('عهدة: '+x.src);
-  var title=x.type==='c'?('من '+(x.src||'—')):(x.type==='r'?('رد إلى '+(x.src||'—')):(x.note||x.cat||'مصروف'));
+  var title=x.type==='c'?('من '+(x.src||'—')):(x.type==='r'?('رد إلى '+(x.src||'—')):(x.type==='a'?('تسوية — '+(x.note||'بدون سبب')):(x.note||x.cat||'مصروف')));
   if(x.type==='c'&&x.note)sub.push(x.note);
   if(fee>0)sub.push('مبلغ '+fm(x.amt)+' + عمولة إنستاباي '+fm(fee));
+  if(x.ref)sub.push('مرجع: '+x.ref);
   if(isAdmin()&&scope==='all'&&!inEng)sub.push(memName(x.holder_id));
   if(isAdmin()&&x.created_by&&x.created_by!==x.holder_id)sub.push('أنشأها: '+memName(x.created_by));
   var voidTag=x.acc_voided?('<div class="avd"><b>ملغاة من المحاسبي</b>'+(x.acc_void_reason?'<span>'+esc(x.acc_void_reason)+'</span>':'<span>من غير سبب مكتوب</span>')+'</div>'):'';
   var invb=INVBY[x.id]?'<button class="invg" data-inv="'+esc(x.id)+'" title="صورة الفاتورة">📷</button>':'';
   return '<div class="row" data-id="'+esc(x.id)+'"><div class="ic '+x.type+'">'+ICON[x.type]+'</div><div class="m"><b>'+esc(title)+'</b><small>'+esc(sub.filter(Boolean).join(' · '))+'</small></div>'+invb+'<div class="a '+cls+'">'+sign+fm(tot)+'</div></div>'+(x.acc_voided?voidTag:'');
 }
-function srcBal(list){var m={};list.forEach(function(x){var k=x.src||'';if(!m[k])m[k]={name:k,c:0,e:0,r:0};m[k][x.type]+=x.amt+feeOf(x)});
-return Object.keys(m).map(function(k){var g=m[k];g.bal=g.c-g.e-g.r;return g}).sort(function(a,b){return b.c-a.c})}
+function srcBal(list){var m={};list.forEach(function(x){if(x.voided)return;var k=x.src||'';if(!m[k])m[k]={name:k,c:0,e:0,r:0,a:0};if(m[k][x.type]===undefined)m[k].a+=0;m[k][x.type]+=x.amt+feeOf(x)});
+return Object.keys(m).map(function(k){var g=m[k];g.bal=g.c-g.e-g.r+(g.a||0);return g}).sort(function(a,b){return b.c-a.c})}
 function dl(id,arr){return '<datalist id="'+id+'">'+arr.map(function(v){return '<option value="'+esc(v)+'">'}).join('')+'</datalist>'}
 function uniq(list,key){var out=[],seen={};list.forEach(function(x){var v=(x[key]||'').trim();if(v&&!seen[v]){seen[v]=1;out.push(v)}});return out}
 
@@ -670,12 +673,36 @@ async function saveTrf(){
     await loadAll();toast('تم التحويل');render();
   }catch(e){btn.disabled=false;btn.textContent='تحويل';alert('مش اتحول: '+e.message)}
 }
+function adjCard(){
+  if(!isAdmin())return '';
+  var opts=MEMBERS.map(function(m){return '<option value="'+esc(m.user_id)+'">'+esc(m.full_name||m.username)+'</option>'}).join('');
+  return '<div class="card noprint" id="adjCard" hidden><b>تسوية رصيد</b>'
+   +'<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">'
+   +'<select id="ad_holder">'+opts+'</select>'
+   +'<input id="ad_amt" type="number" step="0.01" inputmode="decimal" placeholder="المبلغ (+ زيادة / - نقص)">'
+   +'<input id="ad_date" type="date" value="'+today()+'">'
+   +'<input id="ad_why" placeholder="سبب التسوية (إلزامي)">'
+   +'<button id="ad_save" style="background:#b8860b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 13px system-ui,Tahoma,sans-serif;cursor:pointer">تسوية</button></div>'
+   +'<div class="mut" style="margin-top:6px">التسوية بتصحح الرصيد: موجب يزود العهدة، سالب ينقصها. مفيش تسوية من غير سبب مكتوب.</div></div>';
+}
+async function saveAdj(){
+  var hd=$('#ad_holder').value,a=parseFloat($('#ad_amt').value),d=$('#ad_date').value,w=($('#ad_why').value||'').trim();
+  if(!hd){alert('اختار المهندس');return}
+  if(!a||isNaN(a)){alert('اكتب المبلغ (موجب أو سالب)');return}
+  if(!w){alert('اكتب سبب التسوية — إلزامي');return}
+  if(!d){alert('اختار التاريخ');return}
+  var btn=$('#ad_save');btn.disabled=true;btn.textContent='بتتسجل...';
+  try{
+    await api('/rest/v1/custody_entries',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({holder_id:hd,created_by:S.uid,type:'a',amt:Math.round(a*100)/100,edate:d,src:'تسوية',note:w,pm:'cash',fee:0,cat:'',site:'',contractor:''})});
+    await loadAll();toast('اتسجلت التسوية');render();
+  }catch(e){btn.disabled=false;btn.textContent='تسوية';alert('مش اتسجلت: '+e.message)}
+}
 function logP(){
   var list=visible(),h='';
   h+=scopeBar();
   h+='<div class="card noprint"><input id="q" placeholder="🔍 بحث (اسم، ملاحظة، موقع...)" value="'+esc(filt.q)+'">';
-  h+='<div style="margin-top:8px"><button id="trfBtn" style="background:#22335f;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:600 13px system-ui,Tahoma,sans-serif;cursor:pointer">⇄ تحويل بين مهندسين</button></div>';
-  h+=trfCard();
+  h+='<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="trfBtn" style="background:#22335f;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:600 13px system-ui,Tahoma,sans-serif;cursor:pointer">⇄ تحويل بين مهندسين</button><button id="adjBtn" style="background:#b8860b;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:600 13px system-ui,Tahoma,sans-serif;cursor:pointer">⚖️ تسوية رصيد</button></div>';
+  h+=trfCard()+adjCard();
   h+='<div style="display:flex;gap:8px;margin-top:8px"><select id="ft"><option value="">كل الأنواع</option><option value="c"'+(filt.t==='c'?' selected':'')+'>العهدة</option><option value="e"'+(filt.t==='e'?' selected':'')+'>المصروفات</option><option value="r"'+(filt.t==='r'?' selected':'')+'>المردود</option></select>';
   h+='<select id="fm"><option value="">كل الشهور</option>'+months().map(function(m){return '<option value="'+esc(m)+'"'+(filt.m===m?' selected':'')+'>'+esc(m)+'</option>'}).join('')+'</select></div>';
   h+='<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><select id="fs"><option value="">كل المواقع</option>'+SITES.map(function(s){return '<option value="'+esc(s)+'"'+(filt.fs===s?' selected':'')+'>'+esc(s)+'</option>'}).join('')+'</select>';
@@ -737,9 +764,9 @@ async function saveItem(){
   }
 }
 async function delItem(id){
-  if(!confirm('تحذف الحركة دي؟'))return;
-  try{await api('/rest/v1/custody_entries?id=eq.'+encodeURIComponent(id),{method:'DELETE'});await loadAll();toast('اتحذفت');go(engId?'eng':'log')}
-  catch(e){alert('مش اتحذفت: '+e.message)}
+  if(!confirm('تلغي الحركة دي؟ (مش بتتحذف — بتفضل في السجل معلّمة ملغية)'))return;
+  try{await api('/rest/v1/custody_entries?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({voided:true})});await loadAll();toast('اتلغت');go(engId?'eng':'log')}
+  catch(e){alert('مش اتلغت: '+e.message)}
 }
 function groupE(list,key){var m={};list.forEach(function(x){if(x.type!=='e')return;var k=x[key]||'غير محدد';m[k]=(m[k]||0)+x.amt});return Object.keys(m).map(function(k){return{k:k,v:m[k]}}).sort(function(a,b){return b.v-a.v})}
 function repBlock(t,arr){var tot=arr.reduce(function(a,b){return a+b.v},0),h='<div class="card"><h2>'+t+'</h2>';if(!arr.length)return h+'<div class="empty">مفيش مصروفات</div></div>';
@@ -964,6 +991,8 @@ function bind(){
    var fsx=$('#fs');if(fsx)fsx.onchange=function(){filt.fs=fsx.value;render()};
    var tfb=$('#trfBtn');if(tfb)tfb.onclick=function(){var c=$('#trfCard');if(c)c.hidden=!c.hidden};
    var tsv=$('#tr_save');if(tsv)tsv.onclick=saveTrf;
+   var adjb=$('#adjBtn');if(adjb)adjb.onclick=function(){var c=$('#adjCard');if(c)c.hidden=!c.hidden};
+   var ads=$('#ad_save');if(ads)ads.onclick=saveAdj;
    var d1x=$('#d1');if(d1x)d1x.onchange=function(){filt.d1=d1x.value;render()};
    var d2x=$('#d2');if(d2x)d2x.onchange=function(){filt.d2=d2x.value;render()};
   var pb=$('#printBtn');if(pb)pb.onclick=function(){doPrint()};
