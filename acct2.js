@@ -842,7 +842,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
     } catch (e) { }
     try {
       var mem = await cwGet('/rest/v1/custody_members?select=user_id,email,username,full_name,role,active&order=created_at.asc') || [];
-      var ent = await cwGet('/rest/v1/custody_entries?select=id,holder_id,type,amt,edate,cat,site,note,acc_voided&order=edate.desc&limit=20000') || [];
+      var ent = await cwGet('/rest/v1/custody_entries?select=id,holder_id,type,amt,edate,cat,site,note,acc_voided,ref,voided&order=edate.desc&limit=20000') || [];
       CWD.MEM = mem; CWD.E = ent; CWD.loaded = true;
       if (!mem.length) CWD.err = 'بيانات العهدة مش متاحة للقراءة من جلسة المحاسبي — محتاج صلاحية قراءة (custody_overview) من المحاسبي، وبعدها الأرقام دي هتبقى نفس أرقام شاشة الأدمن.';
     } catch (e) { CWD.err = 'تعذر قراءة العهدة: ' + e.message; }
