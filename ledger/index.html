@@ -361,7 +361,7 @@ var SB='https://yyqrlkuvaqlstybqlzgd.supabase.co';
 var KEY='sb_publishable_tE9LHc0TBZHUW70kwH2wzw_S3pTbi40';
 var DOM='@ledger.skyco.dpdns.org';
 var SS='custody_sess_v2',TK='custody_theme';
-var S=null,ME=null,MEMBERS=[],E=[],page='home',engId=null,addHolder=null,inEng=false,ef={t:'',m:''},scope='all',addType='e',edit=null,filt={q:'',t:'',m:'',fs:'',d1:'',d2:''};
+var S=null,ME=null,MEMBERS=[],MEMBERS_ALL=[],E=[],page='home',engId=null,addHolder=null,inEng=false,ef={t:'',m:''},scope='all',addType='e',edit=null,filt={q:'',t:'',m:'',fs:'',d1:'',d2:''};
 var ICON={c:'⬇️',e:'⬆️',r:'↩️',a:'⚖️'},LBL={c:'عهدة مستلمة',e:'مصروف',r:'رديت فلوس',a:'تسوية'};
 var CATS=['فاتورة','دفعة مقاول','عمالة','مشتريات بدون فاتورة','مصروف عام']; /* ds-general */
 var C=[],K=[];
@@ -373,7 +373,7 @@ function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+
 function dstr(s){if(!s)return '';var p=String(s).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0]}
 function toast(m){var t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){t.hidden=true},2400)}
 function isAdmin(){return !!(ME&&ME.role==='admin')}
-function memById(id){for(var i=0;i<MEMBERS.length;i++)if(MEMBERS[i].user_id===id)return MEMBERS[i];return null}
+function memById(id){var L=MEMBERS_ALL.concat(MEMBERS);for(var i=0;i<L.length;i++)if(L[i].user_id===id)return L[i];return null}
 function memName(id){var m=memById(id);if(!m)return '—';var nm=m.full_name||m.username;var dup=MEMBERS.filter(function(x){return (x.full_name||x.username)===nm}).length>1;if(dup)nm+=(m.role==='admin'?' (أدمن)':' (مهندس)');return nm}
 
 function saveSess(){try{if(S)localStorage.setItem(SS,JSON.stringify(S));else localStorage.removeItem(SS)}catch(e){}}
@@ -489,8 +489,11 @@ async function signIn(un,pw){
   saveSess();
 }
 async function loadAll(){
-  if(isAdmin())MEMBERS=await api('/rest/v1/custody_members?select=user_id,email,username,full_name,role,active&order=created_at.asc')||[];
-  else MEMBERS=[ME];
+  if(isAdmin()){
+    MEMBERS=await api('/rest/v1/custody_members?select=user_id,email,username,full_name,role,active&order=created_at.asc')||[];
+    MEMBERS_ALL=MEMBERS.slice();
+    MEMBERS=MEMBERS.filter(function(m){return m.active!==false});
+  } else { MEMBERS=[ME]; MEMBERS_ALL=[ME]; }
   E=await api('/rest/v1/custody_entries?select=id,holder_id,created_by,type,amt,fee,pm,edate,src,cat,site,note,contractor,acc_voided,acc_void_reason,ref,voided,voided_at&order=edate.desc,created_at.desc&limit=20000')||[];
   E.forEach(function(x){x.amt=+x.amt||0;x.fee=+x.fee||0});
   try{var st=await rpc('custody_sites')||[];SITES=(st||[]).map(function(r){return r&&r.name}).filter(Boolean)}catch(e){SITES=[]}
