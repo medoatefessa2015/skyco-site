@@ -562,7 +562,12 @@ function rowH(x){
   var sub=[dstr(x.edate)];
   if(x.type==='e'){if(x.cat)sub.push(x.cat);if(x.site)sub.push(x.site)}
   if(x.src&&x.type!=='c')sub.push('عهدة: '+x.src);
-  var title=x.type==='c'?('من '+(x.src||'—')):(x.type==='r'?('رد إلى '+(x.src||'—')):(x.type==='a'?('تسوية — '+(x.note||'بدون سبب')):(x.note||x.cat||'مصروف')));
+  var tsrc=String(x.src||'');
+  var title;
+  if(x.type==='c')title=(tsrc.indexOf('تحويل من')===0)?tsrc:('من '+(x.src||'—'));
+  else if(x.type==='r')title=(tsrc.indexOf('تحويل إلى')===0)?tsrc:('رد إلى '+(x.src||'—'));
+  else if(x.type==='a')title='تسوية — '+(x.note||'بدون سبب');
+  else title=(x.note||x.cat||'مصروف');
   if(x.type==='c'&&x.note)sub.push(x.note);
   if(fee>0)sub.push('مبلغ '+fm(x.amt)+' + عمولة إنستاباي '+fm(fee));
   if(x.ref)sub.push('مرجع: '+x.ref);
@@ -570,7 +575,7 @@ function rowH(x){
   if(isAdmin()&&x.created_by&&x.created_by!==x.holder_id)sub.push('أنشأها: '+memName(x.created_by));
   var voidTag=x.acc_voided?('<div class="avd"><b>ملغاة من المحاسبي</b>'+(x.acc_void_reason?'<span>'+esc(x.acc_void_reason)+'</span>':'<span>من غير سبب مكتوب</span>')+'</div>'):'';
   var invb=INVBY[x.id]?'<button class="invg" data-inv="'+esc(x.id)+'" title="صورة الفاتورة">📷</button>':'';
-  return '<div class="row'+(x.voided?' voided':'')+'" data-id="'+esc(x.id)+'"><div class="ic '+x.type+'">'+ICON[x.type]+'</div><div class="m"><b>'+esc(title)+(x.voided?'<span class="vtag">ملغية</span>':'')+'</b><small>'+esc(sub.filter(Boolean).join(' · '))+'</small></div>'+invb+'<div class="a '+cls+'">'+sign+fm(tot)+'</div></div>'+(x.acc_voided?voidTag:'');
+  return '<div class="row'+(x.voided?' voided':'')+'" data-id="'+esc(x.id)+'"><div class="ic '+x.type+'">'+ICON[x.type]+'</div><div class="m"><b>'+esc(title)+'</b><small>'+(x.voided?'<span class="vtag">ملغية</span> ':'')+esc(sub.filter(Boolean).join(' · '))+'</small></div>'+invb+'<div class="a '+cls+'">'+sign+fm(tot)+'</div></div>'+(x.acc_voided?voidTag:'');
 }
 function srcBal(list){var m={};list.forEach(function(x){if(x.voided)return;var k=x.src||'';if(!m[k])m[k]={name:k,c:0,e:0,r:0,a:0};if(m[k][x.type]===undefined)m[k].a+=0;m[k][x.type]+=x.amt+feeOf(x)});
 return Object.keys(m).map(function(k){var g=m[k];g.bal=g.c-g.e-g.r+(g.a||0);return g}).sort(function(a,b){return b.c-a.c})}
