@@ -168,7 +168,8 @@ nav button.on{color:var(--pri);font-weight:800;background:linear-gradient(180deg
 .upBar{height:6px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-bottom:6px}
 .upBar i{display:block;height:100%;background:#f0b429;transition:width .2s}
 .invSize{margin-top:6px;font-size:12px}
-<style>.row .a.adj{color:#b8860b}.row .ic.a{background:#fdf3d7;color:#8a6a00}</style>
+<style>.row .a.adj{color:#b8860b}.row .ic.a{background:#fdf3d7;color:#8a6a00}<style>.row.voided{opacity:.55}.row.voided .m b{text-decoration:line-through}.vtag{display:inline-block;background:#fde2e1;color:#b3261e;border-radius:6px;padding:1px 6px;font:700 10.5px system-ui,Tahoma,sans-serif;margin-inline-start:6px}</style>
+</style>
 </style>
 <script src="upd.js?v=20261214a" defer></script><style>.avd{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-4px 0 8px;padding:8px 10px;border-radius:10px;background:#fef3c7;color:#92400e;font-size:12.5px}
 .avd b{font-weight:800}.avdrow{opacity:.75}</style><link rel="stylesheet" href="../sky-design.css?v=20261214q">
@@ -373,7 +374,7 @@ function dstr(s){if(!s)return '';var p=String(s).slice(0,10).split('-');return p
 function toast(m){var t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){t.hidden=true},2400)}
 function isAdmin(){return !!(ME&&ME.role==='admin')}
 function memById(id){for(var i=0;i<MEMBERS.length;i++)if(MEMBERS[i].user_id===id)return MEMBERS[i];return null}
-function memName(id){var m=memById(id);return m?(m.full_name||m.username):'—'}
+function memName(id){var m=memById(id);if(!m)return '—';var nm=m.full_name||m.username;var dup=MEMBERS.filter(function(x){return (x.full_name||x.username)===nm}).length>1;if(dup)nm+=(m.role==='admin'?' (أدمن)':' (مهندس)');return nm}
 
 function saveSess(){try{if(S)localStorage.setItem(SS,JSON.stringify(S));else localStorage.removeItem(SS)}catch(e){}}
 async function doRefresh(){
@@ -490,7 +491,7 @@ async function signIn(un,pw){
 async function loadAll(){
   if(isAdmin())MEMBERS=await api('/rest/v1/custody_members?select=user_id,email,username,full_name,role,active&order=created_at.asc')||[];
   else MEMBERS=[ME];
-  E=await api('/rest/v1/custody_entries?select=id,holder_id,created_by,type,amt,fee,pm,edate,src,cat,site,note,contractor,acc_voided,acc_void_reason&order=edate.desc,created_at.desc&limit=20000')||[];
+  E=await api('/rest/v1/custody_entries?select=id,holder_id,created_by,type,amt,fee,pm,edate,src,cat,site,note,contractor,acc_voided,acc_void_reason,ref,voided,voided_at&order=edate.desc,created_at.desc&limit=20000')||[];
   E.forEach(function(x){x.amt=+x.amt||0;x.fee=+x.fee||0});
   try{var st=await rpc('custody_sites')||[];SITES=(st||[]).map(function(r){return r&&r.name}).filter(Boolean)}catch(e){SITES=[]}
   try{var iv=await api('/rest/v1/custody_invoices?select=entry_id,path&limit=20000')||[];INVBY={};iv.forEach(function(i){if(i&&i.entry_id)INVBY[i.entry_id]=i.path})}catch(e){INVBY={}}
@@ -531,7 +532,7 @@ function renderNav(){
   Array.prototype.forEach.call($('#nav').children,function(b){b.onclick=function(){go(b.dataset.p)}});
 }
 function visible(){
-  var base=E.filter(function(x){return !x.voided});
+  var base=E;
   if(!isAdmin()||scope==='all')return base;
   return base.filter(function(x){return x.holder_id===scope});
 }
@@ -544,7 +545,7 @@ function scopeBar(){
   if(!isAdmin())return '';
   var h='<div class="chips" id="scbar">';
   MEMBERS.forEach(function(m){
-    h+='<button data-eng="'+esc(m.user_id)+'" style="cursor:pointer">'+esc(m.full_name||m.username)+(m.user_id===S.uid?' (أنا)':'')+'</button>';
+    h+='<button data-eng="'+esc(m.user_id)+'" style="cursor:pointer">'+esc(memName(m.user_id))+(m.user_id===S.uid?' (أنا)':'')+'</button>';
   });
   return h+'</div>';
 }
@@ -569,7 +570,7 @@ function rowH(x){
   if(isAdmin()&&x.created_by&&x.created_by!==x.holder_id)sub.push('أنشأها: '+memName(x.created_by));
   var voidTag=x.acc_voided?('<div class="avd"><b>ملغاة من المحاسبي</b>'+(x.acc_void_reason?'<span>'+esc(x.acc_void_reason)+'</span>':'<span>من غير سبب مكتوب</span>')+'</div>'):'';
   var invb=INVBY[x.id]?'<button class="invg" data-inv="'+esc(x.id)+'" title="صورة الفاتورة">📷</button>':'';
-  return '<div class="row" data-id="'+esc(x.id)+'"><div class="ic '+x.type+'">'+ICON[x.type]+'</div><div class="m"><b>'+esc(title)+'</b><small>'+esc(sub.filter(Boolean).join(' · '))+'</small></div>'+invb+'<div class="a '+cls+'">'+sign+fm(tot)+'</div></div>'+(x.acc_voided?voidTag:'');
+  return '<div class="row'+(x.voided?' voided':'')+'" data-id="'+esc(x.id)+'"><div class="ic '+x.type+'">'+ICON[x.type]+'</div><div class="m"><b>'+esc(title)+(x.voided?'<span class="vtag">ملغية</span>':'')+'</b><small>'+esc(sub.filter(Boolean).join(' · '))+'</small></div>'+invb+'<div class="a '+cls+'">'+sign+fm(tot)+'</div></div>'+(x.acc_voided?voidTag:'');
 }
 function srcBal(list){var m={};list.forEach(function(x){if(x.voided)return;var k=x.src||'';if(!m[k])m[k]={name:k,c:0,e:0,r:0,a:0};if(m[k][x.type]===undefined)m[k].a+=0;m[k][x.type]+=x.amt+feeOf(x)});
 return Object.keys(m).map(function(k){var g=m[k];g.bal=g.c-g.e-g.r+(g.a||0);return g}).sort(function(a,b){return b.c-a.c})}
@@ -716,7 +717,8 @@ function logP(){
     if(filt.q){var s=[x.src,x.cat,x.site,x.note,x.amt].join(' ').toLowerCase();if(s.indexOf(filt.q.toLowerCase())<0)return false}
     return true});
   var s=sums(l);
-  h+='<div class="card"><div class="mut" style="margin-bottom:6px">'+l.length+' حركة · عهدة '+fm(s.c)+' · مصروف '+fm(s.e)+' · مردود '+fm(s.r)+(s.fee>0?' · منها عمولة إنستاباي '+fm(s.fee):'')+'</div>'+(l.length?l.map(rowH).join(''):'<div class="empty">مفيش حركات</div>')+'<div class="mut noprint" style="margin-top:8px">دوس على أي حركة عشان تعدلها أو تحذفها</div></div>';
+  var nv=l.filter(function(x){return x.voided}).length;
+  h+='<div class="card"><div class="mut" style="margin-bottom:6px">'+l.length+' حركة'+(nv?' (منها '+nv+' ملغية)':'')+' · عهدة '+fm(s.c)+' · مصروف '+fm(s.e)+' · مردود '+fm(s.r)+(s.a?' · تسويات '+fm(s.a):'')+(s.fee>0?' · منها عمولة إنستاباي '+fm(s.fee):'')+'</div>'+(l.length?l.map(rowH).join(''):'<div class="empty">مفيش حركات</div>')+'<div class="mut noprint" style="margin-top:8px">دوس على أي حركة عشان تعدلها أو تحذفها</div></div>';
   return h;
 }
 async function saveItem(){
@@ -1108,7 +1110,7 @@ async function addContractor(name){
   }catch(e){alert('مش اتضاف: '+e.message);return null}
 }
 function conAgree(site,name){for(var i=0;i<C.length;i++){if(C[i].site===site&&C[i].contractor===name)return C[i]}return null}
-function paidTo(site,name){var t=0;E.forEach(function(x){if(x.type==='e'&&x.site===site&&x.contractor===name&&!x.acc_voided)t+=x.amt+(+x.fee||0)});return t}
+function paidTo(site,name){var t=0;E.forEach(function(x){if(x.type==='e'&&x.site===site&&x.contractor===name&&!x.acc_voided&&!x.voided)t+=x.amt+(+x.fee||0)});return t}
 function conPay(){
   var box=$('#cpay');if(!box)return;
   var site=($('#f_site')||{}).value||'',name=($('#f_contractor')||{}).value||'';
