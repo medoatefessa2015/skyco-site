@@ -1184,6 +1184,7 @@ function render(){
   if(!isAdmin()&&(page==='team'||page==='eng'))page='home';
   var map={home:home,add:addP,log:logP,rep:repP,team:teamP,eng:engP,set:setP,con:conP};
   $('#app').innerHTML=(map[page]||home)();
+  try{if(window.__skyIcons)window.__skyIcons($('#app'));}catch(e){}
   renderNav();bindScope();bind();window.scrollTo(0,0);
 }
 function go(p){if(p!=='add'&&p!=='eng'&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}if(p!=='add'){edit=null;addHolder=null}if(p!=='eng')engId=engId&&p==='add'?engId:null;if(p==='add'&&!edit){addType='e';PM='cash'}page=p;render()}
@@ -1499,6 +1500,7 @@ try{new MutationObserver(function(){run()}).observe(document.body,{childList:tru
     inp.addEventListener('input',upd);inp.addEventListener('change',upd);inp.addEventListener('blur',upd);upd();})(inp,s);}
  }
  function run(){emojiWalk(document.body);wrapDates();}
+  try{window.__skyIcons=function(root){emojiWalk(root||document.body);wrapDates();};}catch(e){}
  var t=null;function scan(){clearTimeout(t);t=setTimeout(run,140);}
  new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,characterData:true});
  run();
