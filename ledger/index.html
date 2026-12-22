@@ -375,7 +375,7 @@ function toast(m){var t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(
 function isAdmin(){return !!(ME&&ME.role==='admin')}
 function memById(id){var L=MEMBERS_ALL.concat(MEMBERS);for(var i=0;i<L.length;i++)if(L[i].user_id===id)return L[i];return null}
 function memName(id){var m=memById(id);if(!m)return '—';var nm=m.full_name||m.username;var dup=MEMBERS.filter(function(x){return (x.full_name||x.username)===nm}).length>1;if(dup)nm+=(m.role==='admin'?' (أدمن)':' (مهندس)');return nm}
-function canPickRcv(){return isAdmin()&&MEMBERS.length>1}
+function canPickRcv(){return MEMBERS.length>1}
 function pairOf(x){if(!x||!x.ref||String(x.ref).indexOf('TR-')!==0)return null;var rf=String(x.ref),c=rf.slice(-1),sib=(c==='1'?rf.slice(0,-1)+'2':(c==='2'?rf.slice(0,-1)+'1':''));if(!sib)return null;for(var i=0;i<E.length;i++){var y=E[i];if(y.id!==x.id&&y.ref===sib&&!y.voided)return y}return null}
 function rcvOpts(){var o='<option value="">— اختار المهندس اللي استلم —</option>';MEMBERS.forEach(function(m){o+='<option value="'+esc(m.user_id)+'"'+(addRcv===m.user_id?' selected':'')+'>'+esc(m.full_name||m.username)+'</option>'});return o+'<option value="__other__"'+(addRcv==='__other__'?' selected':'')+'>الخزنة أو شخص تاني (اكتب الاسم)</option>'}
 
@@ -496,7 +496,13 @@ async function loadAll(){
     MEMBERS=await api('/rest/v1/custody_members?select=user_id,email,username,full_name,role,active&order=created_at.asc')||[];
     MEMBERS_ALL=MEMBERS.slice();
     MEMBERS=MEMBERS.filter(function(m){return m.active!==false});
-  } else { MEMBERS=[ME]; MEMBERS_ALL=[ME]; }
+  } else {
+    var tm=null;
+    try{tm=await rpc('custody_team')}catch(e){tm=null}
+    if(!tm||!tm.length){try{tm=await api('/rest/v1/custody_members?select=user_id,email,username,full_name,role,active&order=created_at.asc')}catch(e){tm=null}}
+    if(tm&&tm.length>1){MEMBERS_ALL=tm.slice();MEMBERS=tm.filter(function(m){return m.active!==false})}
+    else{MEMBERS=[ME];MEMBERS_ALL=[ME]}
+  }
   E=await api('/rest/v1/custody_entries?select=id,holder_id,created_by,type,amt,fee,pm,edate,src,cat,site,note,contractor,acc_voided,acc_void_reason,ref,voided,voided_at&order=edate.desc,created_at.desc&limit=20000')||[];
   E.forEach(function(x){x.amt=+x.amt||0;x.fee=+x.fee||0});
   try{var st=await rpc('custody_sites')||[];SITES=(st||[]).map(function(r){return r&&r.name}).filter(Boolean)}catch(e){SITES=[]}
