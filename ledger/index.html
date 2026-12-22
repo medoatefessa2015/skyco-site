@@ -963,7 +963,7 @@ async function showInv(id){
 function bind(){
   Array.prototype.forEach.call(document.querySelectorAll('.row[data-id]'),function(r){r.onclick=function(){edit=r.dataset.id;page='add';render()}});
   var ae=$('#addExp');if(ae)ae.onclick=function(){addType='e';go('add')};
-  var seg=$('#seg');if(seg)seg.onclick=function(e){var t=e.target.dataset&&e.target.dataset.t;if(!t)return;
+  var seg=$('#seg');if(seg)seg.onclick=function(e){var sb=e.target.closest?e.target.closest('button[data-t]'):null;var t=sb&&sb.getAttribute('data-t');if(!t)return;
     var keep={amt:$('#f_amt').value,date:$('#f_date').value,src:$('#f_src').value,note:$('#f_note').value,cat:($('#f_cat')||{}).value||'',site:($('#f_site')||{}).value||''};
     addType=t;render();
     $('#f_amt').value=keep.amt;$('#f_date').value=keep.date;$('#f_src').value=keep.src;$('#f_note').value=keep.note;
