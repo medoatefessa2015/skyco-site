@@ -361,7 +361,7 @@ var SB='https://yyqrlkuvaqlstybqlzgd.supabase.co';
 var KEY='sb_publishable_tE9LHc0TBZHUW70kwH2wzw_S3pTbi40';
 var DOM='@ledger.skyco.dpdns.org';
 var SS='custody_sess_v2',TK='custody_theme';
-var S=null,ME=null,MEMBERS=[],MEMBERS_ALL=[],E=[],page='home',engId=null,addHolder=null,inEng=false,ef={t:'',m:''},scope='all',addType='e',edit=null,filt={q:'',t:'',m:'',fs:'',d1:'',d2:''};
+var S=null,ME=null,MEMBERS=[],MEMBERS_ALL=[],E=[],page='home',engId=null,addHolder=null,addRcv='',inEng=false,ef={t:'',m:''},scope='all',addType='e',edit=null,filt={q:'',t:'',m:'',fs:'',d1:'',d2:''};
 var ICON={c:'⬇️',e:'⬆️',r:'↩️',a:'<span class="ds-icx money"></span>'},LBL={c:'عهدة مستلمة',e:'مصروف',r:'رديت فلوس',a:'تسوية'};
 var CATS=['فاتورة','دفعة مقاول','عمالة','مشتريات بدون فاتورة','مصروف عام']; /* ds-general */
 var C=[],K=[];
@@ -375,6 +375,9 @@ function toast(m){var t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(
 function isAdmin(){return !!(ME&&ME.role==='admin')}
 function memById(id){var L=MEMBERS_ALL.concat(MEMBERS);for(var i=0;i<L.length;i++)if(L[i].user_id===id)return L[i];return null}
 function memName(id){var m=memById(id);if(!m)return '—';var nm=m.full_name||m.username;var dup=MEMBERS.filter(function(x){return (x.full_name||x.username)===nm}).length>1;if(dup)nm+=(m.role==='admin'?' (أدمن)':' (مهندس)');return nm}
+function canPickRcv(){return isAdmin()&&MEMBERS.length>1}
+function pairOf(x){if(!x||!x.ref)return null;for(var i=0;i<E.length;i++){var y=E[i];if(y.id!==x.id&&y.ref===x.ref&&!y.voided)return y}return null}
+function rcvOpts(){var o='<option value="">— اختار المهندس اللي استلم —</option>';MEMBERS.forEach(function(m){o+='<option value="'+esc(m.user_id)+'"'+(addRcv===m.user_id?' selected':'')+'>'+esc(m.full_name||m.username)+'</option>'});return o+'<option value="__other__"'+(addRcv==='__other__'?' selected':'')+'>شخص تاني (مش من الفريق)</option>'}
 
 function saveSess(){try{if(S)localStorage.setItem(SS,JSON.stringify(S));else localStorage.removeItem(SS)}catch(e){}}
 async function doRefresh(){
@@ -564,11 +567,11 @@ function rowH(x){
   var sign=(x.type==='c')?'+':(x.type==='a'?(x.amt>=0?'+':'-'):'-'),cls=(x.type==='c')?'pos':(x.type==='a'?'adj':'neg');
   var sub=[dstr(x.edate)];
   if(x.type==='e'){if(x.cat)sub.push(x.cat);if(x.site)sub.push(x.site)}
-  if(x.src&&x.type!=='c')sub.push('عهدة: '+x.src);
+  if(x.src&&x.type!=='c'&&!(x.type==='r'&&tsrc.indexOf('رد إلى')===0))sub.push('عهدة: '+x.src);
   var tsrc=String(x.src||'');
   var title;
-  if(x.type==='c')title=(tsrc.indexOf('تحويل من')===0)?tsrc:('من '+(x.src||'—'));
-  else if(x.type==='r')title=(tsrc.indexOf('تحويل إلى')===0)?tsrc:('رد إلى '+(x.src||'—'));
+  if(x.type==='c')title=(tsrc.indexOf('تحويل من')===0||tsrc.indexOf('رد من')===0)?tsrc:('من '+(x.src||'—'));
+  else if(x.type==='r')title=(tsrc.indexOf('تحويل إلى')===0||tsrc.indexOf('رد إلى')===0)?tsrc:('رد إلى '+(x.src||'—'));
   else if(x.type==='a')title='تسوية — '+(x.note||'بدون سبب');
   else title=(x.note||x.cat||'مصروف');
   if(x.type==='c'&&x.note)sub.push(x.note);
@@ -618,6 +621,7 @@ function addP(){
   if(edit){x=E.filter(function(i){return i.id===edit})[0]||null}
   if(x){addType=x.type;if(x.type==='e')PM=(x.pm==='tr'?'tr':'cash')}
   var d=x||{edate:today(),amt:'',src:'',cat:'',site:'',note:'',holder_id:addHolder||S.uid};
+  var pr=x?pairOf(x):null;
   var h='<div class="card"><h2>'+(edit?'تعديل حركة':'حركة جديدة')+'</h2><div class="seg" id="seg">'+
     '<button data-t="c" class="'+(addType==='c'?'on':'')+'">⬇️ استلمت عهدة</button>'+
     '<button data-t="e" class="'+(addType==='e'?'on':'')+'">⬆️ صرفت</button>'+
@@ -628,7 +632,14 @@ function addP(){
     h+='<div class="feebox" id="feeBox" hidden></div>';
   }
   h+='<label>التاريخ</label><input id="f_date" type="date" value="'+esc(String(d.edate).slice(0,10))+'">';
+  if(addType==='r'&&canPickRcv()&&!edit){
+    h+='<label>رديتها لمين</label><select id="f_rcv">'+rcvOpts()+'</select>';
+    h+='<div id="srcOther"'+(addRcv==='__other__'?'':' hidden')+'><label>اسم الشخص</label><input id="f_src" list="dl_src" value="'+esc(d.src)+'" placeholder="اسم الشخص أو الجهة">'+dl('dl_src',uniq(E,'src'))+'</div>';
+    h+='<div class="mut" style="margin-top:6px">اختار مهندس من الفريق: المبلغ هيتسجل «مردود» من عهدة اللي معاه، و«عهدة مستلمة» عند المهندس اللي استلم، بنفس التاريخ.</div>';
+  }else{
   h+='<label>'+(addType==='c'?'استلمتها من مين':addType==='r'?'رديتها لمين':'من أي عهدة (اختياري)')+'</label><input id="f_src" list="dl_src" value="'+esc(d.src)+'" placeholder="'+(addType==='e'?'سيبه فاضي لو مش مهم':'اسم المهندس أو الشخص')+'">'+dl('dl_src',uniq(E,'src'));
+    if(pr)h+='<div class="mut" style="margin-top:6px">الحركة دي مربوطة بحركة عهدة عند '+esc(memName(pr.holder_id))+' — أي تعديل في المبلغ أو التاريخ بيتطبق على الاتنين.</div>';
+  }
   if(addType==='e'){
     var curCat=d.cat||CATS[0];
     var catOpts=CATS.map(function(c){return '<option value="'+esc(c)+'"'+(curCat===c?' selected':'')+'>'+esc(c)+'</option>'}).join('');
@@ -733,10 +744,17 @@ async function saveItem(){
   var amt=parseFloat($('#f_amt').value),date=$('#f_date').value;
   if(!(amt>0)){alert('اكتب المبلغ');return}
   if(!date){alert('اختار التاريخ');return}
-  var src=($('#f_src').value||'').trim();
-  if(addType!=='e'&&!src){alert(addType==='c'?'اكتب استلمتها من مين':'اكتب رديتها لمين');return}
   var holder=S.uid;
   if(isAdmin()&&$('#f_holder'))holder=$('#f_holder').value||S.uid;
+  var rcvBox=$('#f_rcv'),rcv=rcvBox?(rcvBox.value||''):'';
+  var src=($('#f_src')?($('#f_src').value||''):'').trim();
+  var pr=edit?pairOf(E.filter(function(i){return i.id===edit})[0]):null;
+  if(rcv&&rcv!=='__other__'){
+    if(rcv===holder){alert('مينفعش ترد العهدة لنفس المهندس اللي معاه العهدة — اختار مهندس تاني');return}
+    src='رد إلى '+memName(rcv);
+  }else if(addType!=='e'&&!src){
+    alert(addType==='c'?'اكتب استلمتها من مين':(addType==='r'?'اختار المهندس اللي استلم، أو «شخص تاني» واكتب اسمه':'اكتب رديتها لمين'));return
+  }
   var fee=(addType==='e'&&PM==='tr')?instaFee(amt):0;
   var o={holder_id:holder,created_by:S.uid,type:addType,amt:Math.round(amt*100)/100,edate:date,src:src,pm:(addType==='e'&&PM==='tr'?'tr':'cash'),fee:fee,
     cat:addType==='e'?($('#f_cat').value||'').trim():'',
@@ -753,6 +771,20 @@ async function saveItem(){
     if(edit){
       o.updated_at=new Date().toISOString();
       await api('/rest/v1/custody_entries?id=eq.'+encodeURIComponent(edit),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify(o)});
+      if(pr&&pr.id){try{await api('/rest/v1/custody_entries?id=eq.'+encodeURIComponent(pr.id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({amt:o.amt,edate:date,note:o.note,updated_at:o.updated_at})})}catch(e){}}
+    }else if(rcv&&rcv!=='__other__'){
+      var pref='TR-'+Date.now().toString(36).toUpperCase()+'-'+Math.floor(Math.random()*900+100);
+      var insP=null;
+      try{
+        insP=await api('/rest/v1/custody_entries',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(Object.assign({},o,{ref:pref}))});
+        await api('/rest/v1/custody_entries',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({holder_id:rcv,created_by:S.uid,type:'c',amt:o.amt,edate:date,src:'رد من '+memName(holder),note:o.note,pm:'cash',fee:0,cat:'',site:'',contractor:'',ref:pref})});
+        id=insP&&insP[0]&&insP[0].id;
+      }catch(pe){
+        var oid=insP&&insP[0]&&insP[0].id;
+        if(oid){try{await api('/rest/v1/custody_entries?id=eq.'+encodeURIComponent(oid),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({voided:true})})}catch(e2){}}
+        if(btn){btn.disabled=false;btn.textContent='حفظ'}
+        alert('مش اتحفظت: '+pe.message);return;
+      }
     }else{
       var ins=await api('/rest/v1/custody_entries',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(o)});
       id=ins&&ins[0]&&ins[0].id;
@@ -767,15 +799,21 @@ async function saveItem(){
       try{await rpc('custody_push_invoice',{p_entry:id})}
       catch(e){await loadAll();edit=null;if(engId&&addHolder){addHolder=null;go('eng')}else go('home');toast('اتحفظت، بس مادخلتش المحاسبي: '+e.message);return}
     }
-    await loadAll();edit=null;toast('اتحفظت ✔');if(engId&&addHolder){addHolder=null;go('eng')}else go('home');
+    await loadAll();var wasRcv=(rcv&&rcv!=='__other__'&&!edit)?memName(rcv):'';edit=null;addRcv='';toast(wasRcv?('اتحفظت ✔ وعهدة '+wasRcv+' اتزادت'):'اتحفظت ✔');if(engId&&addHolder){addHolder=null;go('eng')}else go('home');
   }catch(e){
     if(btn){btn.disabled=false;btn.textContent='حفظ'}
     alert('مش اتحفظت: '+e.message);
   }
 }
 async function delItem(id){
-  if(!confirm('تلغي الحركة دي؟ (مش بتتحذف — بتفضل في السجل معلّمة ملغية)'))return;
-  try{await api('/rest/v1/custody_entries?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({voided:true})});await loadAll();toast('اتلغت');go(engId?'eng':'log')}
+  var dx=E.filter(function(i){return i.id===id})[0],dpair=pairOf(dx);
+  var dq=dpair?('تلغي الحركة دي ومعاها حركة العهدة المربوطة عند '+memName(dpair.holder_id)+'؟'):'تلغي الحركة دي؟ (مش بتتحذف — بتفضل في السجل معلّمة ملغية)';
+  if(!confirm(dq))return;
+  try{
+    await api('/rest/v1/custody_entries?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({voided:true})});
+    if(dpair&&dpair.id){try{await api('/rest/v1/custody_entries?id=eq.'+encodeURIComponent(dpair.id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({voided:true})})}catch(e){}}
+    await loadAll();toast('اتلغت');go(engId?'eng':'log')
+  }
   catch(e){alert('مش اتلغت: '+e.message)}
 }
 function groupE(list,key){var m={};list.forEach(function(x){if(x.type!=='e')return;var k=x[key]||'غير محدد';m[k]=(m[k]||0)+x.amt});return Object.keys(m).map(function(k){return{k:k,v:m[k]}}).sort(function(a,b){return b.v-a.v})}
@@ -968,6 +1006,7 @@ function bind(){
     addType=t;render();
     $('#f_amt').value=keep.amt;$('#f_date').value=keep.date;$('#f_src').value=keep.src;$('#f_note').value=keep.note;
     if($('#f_cat'))$('#f_cat').value=keep.cat;if($('#f_site'))$('#f_site').value=keep.site;};
+  var frv=$('#f_rcv');if(frv)frv.onchange=function(){addRcv=frv.value;var w=$('#srcOther');if(w)w.hidden=(addRcv!=='__other__')};
   var pms=$('#pmseg');if(pms)pms.onclick=function(e){var b=e.target.closest?e.target.closest('button[data-p]'):null;if(!b)return;PM=b.dataset.p;Array.prototype.forEach.call(pms.querySelectorAll('button'),function(x){x.className=(x===b?'on':'')});renderFee()};
   var fa=$('#f_amt');if(fa)fa.oninput=function(){renderFee()};
   var fcat=$('#f_cat');if(fcat)fcat.onchange=function(){var b=$('#cbox');if(b)b.hidden=(fcat.value!=='دفعة مقاول');var li=$('#lbl_inv');if(li)li.textContent='صورة الفاتورة '+(fcat.value==='فاتورة'?'(مطلوب)':'(اختياري)');var gs=$('#f_site');if(gs){var gl=gs.previousElementSibling;var isGen=(fcat.value==='مصروف عام');if(gl&&gl.tagName==='LABEL')gl.hidden=isGen;gs.hidden=isGen;if(isGen)gs.value='';}conPay()};
@@ -1189,7 +1228,7 @@ function render(){
   try{if(window.__skyNav)window.__skyNav();if(window.__skyIcons)window.__skyIcons(document.body);}catch(e){}
   bindScope();bind();window.scrollTo(0,0);
 }
-function go(p){if(p!=='add'&&p!=='eng'&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}if(p!=='add'){edit=null;addHolder=null}if(p!=='eng')engId=engId&&p==='add'?engId:null;if(p==='add'&&!edit){addType='e';PM='cash'}page=p;render()}
+function go(p){if(p!=='add'&&p!=='eng'&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}if(p!=='add'){edit=null;addHolder=null}if(p!=='eng')engId=engId&&p==='add'?engId:null;if(p==='add'&&!edit){addType='e';PM='cash';addRcv=''}page=p;render()}
 function renderFee(){var box=$('#feeBox');if(!box)return;var el=$('#f_amt');var a=parseFloat(el&&el.value)||0;var f=PM==='tr'?instaFee(a):0;if(!(a>0)){box.hidden=true;box.innerHTML='';return}box.hidden=false;box.innerHTML='<div class="tt"><span>المبلغ</span><b style="direction:ltr">'+fm(a)+'</b></div>'+(PM==='tr'?'<div class="tt"><span>عمولة إنستاباي</span><b class="neg" style="direction:ltr">'+fm(f)+'</b></div>':'')+'<div class="tt"><span><b>الإجمالي اللي هيتخصم من العهدة</b></span><b style="direction:ltr;font-size:18px">'+fm(a+f)+'</b></div>'}
 async function doLogin(){
   var u=($('#lg_u').value||'').trim(),p=$('#lg_p').value,e=$('#lg_e');
