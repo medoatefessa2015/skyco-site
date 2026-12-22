@@ -376,7 +376,7 @@ function isAdmin(){return !!(ME&&ME.role==='admin')}
 function memById(id){var L=MEMBERS_ALL.concat(MEMBERS);for(var i=0;i<L.length;i++)if(L[i].user_id===id)return L[i];return null}
 function memName(id){var m=memById(id);if(!m)return '—';var nm=m.full_name||m.username;var dup=MEMBERS.filter(function(x){return (x.full_name||x.username)===nm}).length>1;if(dup)nm+=(m.role==='admin'?' (أدمن)':' (مهندس)');return nm}
 function canPickRcv(){return isAdmin()&&MEMBERS.length>1}
-function pairOf(x){if(!x||!x.ref)return null;for(var i=0;i<E.length;i++){var y=E[i];if(y.id!==x.id&&y.ref===x.ref&&!y.voided)return y}return null}
+function pairOf(x){if(!x||!x.ref||String(x.ref).indexOf('TR-')!==0)return null;var rf=String(x.ref),c=rf.slice(-1),sib=(c==='1'?rf.slice(0,-1)+'2':(c==='2'?rf.slice(0,-1)+'1':''));if(!sib)return null;for(var i=0;i<E.length;i++){var y=E[i];if(y.id!==x.id&&y.ref===sib&&!y.voided)return y}return null}
 function rcvOpts(){var o='<option value="">— اختار المهندس اللي استلم —</option>';MEMBERS.forEach(function(m){o+='<option value="'+esc(m.user_id)+'"'+(addRcv===m.user_id?' selected':'')+'>'+esc(m.full_name||m.username)+'</option>'});return o+'<option value="__other__"'+(addRcv==='__other__'?' selected':'')+'>شخص تاني (مش من الفريق)</option>'}
 
 function saveSess(){try{if(S)localStorage.setItem(SS,JSON.stringify(S));else localStorage.removeItem(SS)}catch(e){}}
@@ -773,11 +773,11 @@ async function saveItem(){
       await api('/rest/v1/custody_entries?id=eq.'+encodeURIComponent(edit),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify(o)});
       if(pr&&pr.id){try{await api('/rest/v1/custody_entries?id=eq.'+encodeURIComponent(pr.id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({amt:o.amt,edate:date,note:o.note,updated_at:o.updated_at})})}catch(e){}}
     }else if(rcv&&rcv!=='__other__'){
-      var pref='TR-'+Date.now().toString(36).toUpperCase()+'-'+Math.floor(Math.random()*900+100);
+      var pref='TR-'+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*90+10);
       var insP=null;
       try{
-        insP=await api('/rest/v1/custody_entries',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(Object.assign({},o,{ref:pref}))});
-        await api('/rest/v1/custody_entries',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({holder_id:rcv,created_by:S.uid,type:'c',amt:o.amt,edate:date,src:'رد من '+memName(holder),note:o.note,pm:'cash',fee:0,cat:'',site:'',contractor:'',ref:pref})});
+        insP=await api('/rest/v1/custody_entries',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(Object.assign({},o,{ref:pref+'1'}))});
+        await api('/rest/v1/custody_entries',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({holder_id:rcv,created_by:S.uid,type:'c',amt:o.amt,edate:date,src:'رد من '+memName(holder),note:o.note,pm:'cash',fee:0,cat:'',site:'',contractor:'',ref:pref+'2'})});
         id=insP&&insP[0]&&insP[0].id;
       }catch(pe){
         var oid=insP&&insP[0]&&insP[0].id;
