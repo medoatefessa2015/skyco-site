@@ -1185,7 +1185,9 @@ function render(){
   var map={home:home,add:addP,log:logP,rep:repP,team:teamP,eng:engP,set:setP,con:conP};
   $('#app').innerHTML=(map[page]||home)();
   try{if(window.__skyIcons)window.__skyIcons($('#app'));}catch(e){}
-  renderNav();bindScope();bind();window.scrollTo(0,0);
+  renderNav();
+  try{if(window.__skyNav)window.__skyNav();if(window.__skyIcons)window.__skyIcons(document.body);}catch(e){}
+  bindScope();bind();window.scrollTo(0,0);
 }
 function go(p){if(p!=='add'&&p!=='eng'&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}if(p!=='add'){edit=null;addHolder=null}if(p!=='eng')engId=engId&&p==='add'?engId:null;if(p==='add'&&!edit){addType='e';PM='cash'}page=p;render()}
 function renderFee(){var box=$('#feeBox');if(!box)return;var el=$('#f_amt');var a=parseFloat(el&&el.value)||0;var f=PM==='tr'?instaFee(a):0;if(!(a>0)){box.hidden=true;box.innerHTML='';return}box.hidden=false;box.innerHTML='<div class="tt"><span>المبلغ</span><b style="direction:ltr">'+fm(a)+'</b></div>'+(PM==='tr'?'<div class="tt"><span>عمولة إنستاباي</span><b class="neg" style="direction:ltr">'+fm(f)+'</b></div>':'')+'<div class="tt"><span><b>الإجمالي اللي هيتخصم من العهدة</b></span><b style="direction:ltr;font-size:18px">'+fm(a+f)+'</b></div>'}
@@ -1436,6 +1438,7 @@ function run(){
  [].forEach.call(document.querySelectorAll('#nav i,.ic,.bnav i'),function(i){
   var t=(i.textContent||'').replace(/\uFE0F/g,'').trim();if(!t)return;
   var c=MAP[t];if(!c)return;i.textContent='';i.classList.add('ds-ic',c)})}
+ try{window.__skyNav=run;}catch(e){}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 setTimeout(run,600);setTimeout(run,1800);
 try{new MutationObserver(function(){run()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
