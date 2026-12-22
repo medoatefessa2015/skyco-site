@@ -567,8 +567,8 @@ function rowH(x){
   var sign=(x.type==='c')?'+':(x.type==='a'?(x.amt>=0?'+':'-'):'-'),cls=(x.type==='c')?'pos':(x.type==='a'?'adj':'neg');
   var sub=[dstr(x.edate)];
   if(x.type==='e'){if(x.cat)sub.push(x.cat);if(x.site)sub.push(x.site)}
-  if(x.src&&x.type!=='c'&&!(x.type==='r'&&tsrc.indexOf('رد إلى')===0))sub.push('عهدة: '+x.src);
   var tsrc=String(x.src||'');
+  if(x.src&&x.type!=='c'&&!(x.type==='r'&&tsrc.indexOf('رد إلى')===0))sub.push('عهدة: '+x.src);
   var title;
   if(x.type==='c')title=(tsrc.indexOf('تحويل من')===0||tsrc.indexOf('رد من')===0)?tsrc:('من '+(x.src||'—'));
   else if(x.type==='r')title=(tsrc.indexOf('تحويل إلى')===0||tsrc.indexOf('رد إلى')===0)?tsrc:('رد إلى '+(x.src||'—'));
