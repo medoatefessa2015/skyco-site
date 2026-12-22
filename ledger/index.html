@@ -362,7 +362,7 @@ var KEY='sb_publishable_tE9LHc0TBZHUW70kwH2wzw_S3pTbi40';
 var DOM='@ledger.skyco.dpdns.org';
 var SS='custody_sess_v2',TK='custody_theme';
 var S=null,ME=null,MEMBERS=[],MEMBERS_ALL=[],E=[],page='home',engId=null,addHolder=null,inEng=false,ef={t:'',m:''},scope='all',addType='e',edit=null,filt={q:'',t:'',m:'',fs:'',d1:'',d2:''};
-var ICON={c:'⬇️',e:'⬆️',r:'↩️',a:'⚖️'},LBL={c:'عهدة مستلمة',e:'مصروف',r:'رديت فلوس',a:'تسوية'};
+var ICON={c:'⬇️',e:'⬆️',r:'↩️',a:'<span class="ds-icx money"></span>'},LBL={c:'عهدة مستلمة',e:'مصروف',r:'رديت فلوس',a:'تسوية'};
 var CATS=['فاتورة','دفعة مقاول','عمالة','مشتريات بدون فاتورة','مصروف عام']; /* ds-general */
 var C=[],K=[];
 
@@ -710,7 +710,7 @@ function logP(){
   var list=visible(),h='';
   h+=scopeBar();
   h+='<div class="card noprint"><input id="q" placeholder="🔍 بحث (اسم، ملاحظة، موقع...)" value="'+esc(filt.q)+'">';
-  h+='<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="trfBtn" style="background:#22335f;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:600 13px system-ui,Tahoma,sans-serif;cursor:pointer">⇄ تحويل بين مهندسين</button><button id="adjBtn" style="background:#b8860b;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:600 13px system-ui,Tahoma,sans-serif;cursor:pointer">⚖️ تسوية رصيد</button></div>';
+  h+='<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="trfBtn" style="background:#22335f;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:600 13px system-ui,Tahoma,sans-serif;cursor:pointer">⇄ تحويل بين مهندسين</button><button id="adjBtn" style="background:#b8860b;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:600 13px system-ui,Tahoma,sans-serif;cursor:pointer"><span class="ds-icx money" style="vertical-align:-2px"></span> تسوية رصيد</button></div>';
   h+=trfCard()+adjCard();
   h+='<div style="display:flex;gap:8px;margin-top:8px"><select id="ft"><option value="">كل الأنواع</option><option value="c"'+(filt.t==='c'?' selected':'')+'>العهدة</option><option value="e"'+(filt.t==='e'?' selected':'')+'>المصروفات</option><option value="r"'+(filt.t==='r'?' selected':'')+'>المردود</option></select>';
   h+='<select id="fm"><option value="">كل الشهور</option>'+months().map(function(m){return '<option value="'+esc(m)+'"'+(filt.m===m?' selected':'')+'>'+esc(m)+'</option>'}).join('')+'</select></div>';
