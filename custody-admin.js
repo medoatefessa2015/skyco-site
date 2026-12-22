@@ -278,7 +278,8 @@ function addH(){
   h+='<div class="cxa-lb">التاريخ</div><input class="cxa-in" id="cxa-dt" type="date" value="'+today()+'">';
   h+='<div class="cxa-lb">البند</div><select class="cxa-in" id="cxa-ct"><option value="">—</option><option>فاتورة</option><option>دفعة مقاول</option><option>عمالة</option><option>مشتريات بدون فاتورة</option></select>';
   h+='<div class="cxa-lb">الموقع / المشروع</div><input class="cxa-in" id="cxa-st" placeholder="اسم الموقع">';
-  h+='<div class="cxa-lb">من/إلى</div><input class="cxa-in" id="cxa-sr" placeholder="مثال: خزنة الشركة">';
+  h+='<div class="cxa-lb" id="cxa-rcvl" hidden>رديتها لمين</div><select class="cxa-in" id="cxa-rcv" hidden><option value="">— اختار المهندس اللي استلم —</option>'+MEM.filter(function(m){return m.active!==false}).map(function(m){return '<option value="'+esc(m.user_id)+'">'+esc(m.full_name||m.username)+'</option>'}).join('')+'<option value="__other__">الخزنة أو شخص تاني (اكتب الاسم)</option></select>';
+  h+='<div class="cxa-lb" id="cxa-srl">من/إلى</div><input class="cxa-in" id="cxa-sr" placeholder="مثال: خزنة الشركة">';
   h+='<div class="cxa-lb">ملاحظة</div><input class="cxa-in" id="cxa-nt">';
   h+='<div class="cxa-err" id="cxa-e2"></div>';
   h+='<div><button class="cxa-btn" id="cxa-save" style="width:100%">حفظ</button></div>';
@@ -286,20 +287,49 @@ function addH(){
 }
 function wireAdd(){
   $('#cxa-bk').onclick=function(){view='eng';paint();try{history.back()}catch(e){}};
+  var cxaTy=$('#cxa-ty'),cxaRcv=$('#cxa-rcv');
+  function cxaTyT(){
+    var isR=cxaTy.value==='r';
+    $('#cxa-rcvl').hidden=!isR;cxaRcv.hidden=!isR;
+    var other=isR&&cxaRcv.value!=='__other__';
+    $('#cxa-srl').hidden=other;$('#cxa-sr').hidden=other;
+  }
+  cxaTy.onchange=cxaTyT;cxaRcv.onchange=cxaTyT;cxaTyT();
   $('#cxa-save').onclick=async function(){
     var amt=parseFloat($('#cxa-am').value),dt=$('#cxa-dt').value,ty=$('#cxa-ty').value;
     var e2=$('#cxa-e2');e2.style.display='none';
     if(!(amt>0)){e2.style.display='block';e2.textContent='اكتب المبلغ';return}
     if(!dt){e2.style.display='block';e2.textContent='اختار التاريخ';return}
+    var rcv=(($('#cxa-rcv')||{}).value||'');
+    var sr=($('#cxa-sr').value||'').trim();
+    if(ty==='r'&&rcv&&rcv!=='__other__'){
+      if(rcv===cur){e2.style.display='block';e2.textContent='مينفعش ترد العهدة لنفس المهندس';return}
+      if(!MEM.filter(function(m){return m.user_id===rcv&&m.active!==false}).length){e2.style.display='block';e2.textContent='المهندس ده مش من الفريق النشط';return}
+      sr='رد إلى '+memName(rcv);
+    }
     var o={holder_id:cur,created_by:S.uid,type:ty,amt:Math.round(amt*100)/100,edate:dt,
-      src:($('#cxa-sr').value||'').trim(),pm:'cash',fee:0,
+      src:sr,pm:'cash',fee:0,
       cat:ty==='e'?($('#cxa-ct').value||'').trim():'',
       contractor:'',site:ty==='e'?($('#cxa-st').value||'').trim():'',
       note:($('#cxa-nt').value||'').trim()};
     this.disabled=true;this.textContent='بيتحفظ...';
     try{
-      var ins=await api('/rest/v1/custody_entries',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(o)});
-      var id=ins&&ins[0]&&ins[0].id;
+      var id=null;
+      if(ty==='r'&&rcv&&rcv!=='__other__'){
+        var pref='TR-'+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*90+10),insP=null;
+        try{
+          insP=await api('/rest/v1/custody_entries',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(Object.assign({},o,{ref:pref+'1'}))});
+          await api('/rest/v1/custody_entries',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({holder_id:rcv,created_by:S.uid,type:'c',amt:o.amt,edate:dt,src:'رد من '+memName(cur),note:o.note,pm:'cash',fee:0,cat:'',site:'',contractor:'',ref:pref+'2'})});
+          id=insP&&insP[0]&&insP[0].id;
+        }catch(pe){
+          var oid=insP&&insP[0]&&insP[0].id;
+          if(oid){try{await api('/rest/v1/custody_entries?id=eq.'+encodeURIComponent(oid),{method:'DELETE',headers:{'Prefer':'return=minimal'}})}catch(e4){}}
+          throw pe;
+        }
+      }else{
+        var ins=await api('/rest/v1/custody_entries',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(o)});
+        id=ins&&ins[0]&&ins[0].id;
+      }
       if(id&&o.type==='e'&&o.site){try{await rpc('custody_push_invoice',{p_entry:id})}catch(e){}}
       await loadAll();view='eng';paint();try{history.back()}catch(e){}
     }catch(e){e2.style.display='block';e2.textContent=e.message;this.disabled=false;this.textContent='حفظ'}

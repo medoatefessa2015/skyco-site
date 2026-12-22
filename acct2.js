@@ -1416,10 +1416,20 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
       + '<label>الطريقة<select id="mv_pm"><option value="cash">نقدي</option><option value="tr">إنستاباي</option></select></label>'
       + '<label>البند<select id="mv_ct">' + MCATS.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select></label>'
       + '<label>الموقع<select id="mv_si">' + opt + '</select></label>'
-      + '<label>من / إلى<input id="mv_sr" placeholder="اسم الشخص أو الجهة (اختياري)"></label>'
+      + '<div id="mv_rcvw" hidden><label>رديتها لمين<select id="mv_rcv"><option value="">— اختار المهندس اللي استلم —</option>' + CWD.MEM.filter(function (m) { return m.active !== false; }).map(function (m) { return '<option value="' + esc(m.user_id) + '">' + esc(m.full_name || m.username) + '</option>'; }).join('') + '<option value="__other__">الخزنة أو شخص تاني (اكتب الاسم)</option></select></label></div>'
+      + '<label id="mv_srw">من / إلى<input id="mv_sr" placeholder="اسم الشخص أو الجهة (اختياري)"></label>'
       + '<label>ملاحظة<input id="mv_nt"></label>'
       + '</div><p class="err" id="mv_err"></p><div class="tools"><button class="btn" id="mv_save">حفظ الحركة</button><button class="ghost" id="mv_cancel">إلغاء</button></div>');
     document.getElementById('mv_cancel').onclick = engClose;
+    var tyS = document.getElementById('mv_ty'), rcvS = document.getElementById('mv_rcv');
+    function mvTyT() {
+      var isR = tyS.value === 'r';
+      var w = document.getElementById('mv_rcvw'), sw = document.getElementById('mv_srw');
+      if (w) w.hidden = !isR;
+      if (rcvS) rcvS.hidden = !isR;
+      if (sw) sw.hidden = isR && rcvS && rcvS.value !== '__other__';
+    }
+    tyS.onchange = mvTyT; rcvS.onchange = mvTyT; mvTyT();
     var pm = document.getElementById('mv_pm');
     pm.onchange = function () {
       var a = document.getElementById('mv_am');
@@ -1442,7 +1452,13 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
       if (!ho) { er.textContent = 'اختار المهندس'; return; }
       if (!(am > 0)) { er.textContent = 'اكتب المبلغ'; return; }
       if (!dt) { er.textContent = 'اختار التاريخ'; return; }
-      if (ty !== 'e' && !sr) { er.textContent = ty === 'c' ? 'اكتب استلمتها من مين' : 'اكتب رديتها لمين'; return; }
+      var rcv = (document.getElementById('mv_rcv') || {}).value || '';
+      if (ty === 'r' && rcv && rcv !== '__other__') {
+        if (rcv === ho) { er.textContent = 'مينفعش ترد العهدة لنفس المهندس اللي معاه العهدة'; return; }
+        var rcvm = CWD.MEM.filter(function (m) { return m.user_id === rcv && m.active !== false; })[0];
+        if (!rcvm) { er.textContent = 'المهندس ده مش من الفريق النشط'; return; }
+        sr = 'رد إلى ' + movName(rcv);
+      } else if (ty !== 'e' && !sr) { er.textContent = ty === 'c' ? 'اكتب استلمتها من مين' : 'اكتب رديتها لمين'; return; }
       var feeEl = document.getElementById('mv_fee');
       var o = {
         holder_id: ho, created_by: movUid(), type: ty, amt: Math.round(am * 100) / 100, edate: dt,
@@ -1454,7 +1470,20 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
       };
       this.disabled = true; this.textContent = 'بيتحفظ...';
       try {
-        await engRpcPost('/rest/v1/custody_entries', o);
+        if (ty === 'r' && rcv && rcv !== '__other__') {
+          var pref = 'TR-' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 90 + 10);
+          var insP = null;
+          try {
+            insP = await engRpcPost('/rest/v1/custody_entries', Object.assign({}, o, { ref: pref + '1' }));
+            await engRpcPost('/rest/v1/custody_entries', { holder_id: rcv, created_by: movUid(), type: 'c', amt: o.amt, edate: dt, src: 'رد من ' + movName(ho), note: o.note, pm: 'cash', fee: 0, cat: '', site: '', contractor: '', ref: pref + '2' });
+          } catch (pe2) {
+            var oid2 = insP && insP[0] && insP[0].id;
+            if (oid2) { try { await fetch(SBX + '/rest/v1/custody_entries?id=eq.' + encodeURIComponent(oid2), { method: 'DELETE', headers: { apikey: KEYX, Authorization: 'Bearer ' + cwTok(), Prefer: 'return=minimal' } }); } catch (e3) { } }
+            throw pe2;
+          }
+        } else {
+          await engRpcPost('/rest/v1/custody_entries', o);
+        }
         engClose(); try { window.toast('اتحفظت الحركة'); } catch (e) { }
         CWD.loaded = false; await cwLoad(); movDraw();
       } catch (e) { this.disabled = false; this.textContent = 'حفظ الحركة'; er.textContent = 'مش اتحفظت: ' + e.message; }
