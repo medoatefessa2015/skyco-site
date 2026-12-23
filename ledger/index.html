@@ -361,7 +361,7 @@ var SB='https://yyqrlkuvaqlstybqlzgd.supabase.co';
 var KEY='sb_publishable_tE9LHc0TBZHUW70kwH2wzw_S3pTbi40';
 var DOM='@ledger.skyco.dpdns.org';
 var SS='custody_sess_v2',TK='custody_theme';
-var S=null,ME=null,MEMBERS=[],MEMBERS_ALL=[],E=[],page='home',engId=null,addHolder=null,addRcv='',inEng=false,ef={t:'',m:''},scope='all',addType='e',edit=null,filt={q:'',t:'',m:'',fs:'',d1:'',d2:''};
+var S=null,ME=null,MEMBERS=[],MEMBERS_ALL=[],E=[],page='home',engId=null,addHolder=null,addRcv='',rcvKey='',inEng=false,ef={t:'',m:''},scope='all',addType='e',edit=null,filt={q:'',t:'',m:'',fs:'',d1:'',d2:''};
 var ICON={c:'⬇️',e:'⬆️',r:'↩️',a:'<span class="ds-icx money"></span>'},LBL={c:'عهدة مستلمة',e:'مصروف',r:'رديت فلوس',a:'تسوية'};
 var CATS=['فاتورة','دفعة مقاول','عمالة','مشتريات بدون فاتورة','مصروف عام']; /* ds-general */
 var C=[],K=[];
@@ -780,18 +780,8 @@ async function saveItem(){
       await api('/rest/v1/custody_entries?id=eq.'+encodeURIComponent(edit),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify(o)});
       if(pr&&pr.id){try{await api('/rest/v1/custody_entries?id=eq.'+encodeURIComponent(pr.id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({amt:o.amt,edate:date,note:o.note,updated_at:o.updated_at})})}catch(e){}}
     }else if(rcv&&rcv!=='__other__'){
-      var pref='TR-'+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*90+10);
-      var insP=null;
-      try{
-        insP=await api('/rest/v1/custody_entries',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(Object.assign({},o,{ref:pref+'1'}))});
-        await api('/rest/v1/custody_entries',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({holder_id:rcv,created_by:S.uid,type:'c',amt:o.amt,edate:date,src:'رد من '+memName(holder),note:o.note,pm:'cash',fee:0,cat:'',site:'',contractor:'',ref:pref+'2'})});
-        id=insP&&insP[0]&&insP[0].id;
-      }catch(pe){
-        var oid=insP&&insP[0]&&insP[0].id;
-        if(oid){try{await api('/rest/v1/custody_entries?id=eq.'+encodeURIComponent(oid),{method:'DELETE',headers:{'Prefer':'return=minimal'}})}catch(e2){try{await api('/rest/v1/custody_entries?id=eq.'+encodeURIComponent(oid),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({voided:true})})}catch(e3){}}}
-        if(btn){btn.disabled=false;btn.textContent='حفظ'}
-        alert('مش اتحفظت: '+pe.message);return;
-      }
+      if(!rcvKey)rcvKey='TR-'+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*90+10);
+      await rpc('custody_transfer',{p_from:holder,p_to:rcv,p_amt:o.amt,p_date:date,p_note:o.note,p_src_to:'رد إلى '+memName(rcv),p_src_from:'رد من '+memName(holder),p_ref:rcvKey});
     }else{
       var ins=await api('/rest/v1/custody_entries',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(o)});
       id=ins&&ins[0]&&ins[0].id;
@@ -806,7 +796,7 @@ async function saveItem(){
       try{await rpc('custody_push_invoice',{p_entry:id})}
       catch(e){await loadAll();edit=null;if(engId&&addHolder){addHolder=null;go('eng')}else go('home');toast('اتحفظت، بس مادخلتش المحاسبي: '+e.message);return}
     }
-    await loadAll();var wasRcv=(rcv&&rcv!=='__other__'&&!edit)?memName(rcv):'';edit=null;addRcv='';toast(wasRcv?('اتحفظت ✔ وعهدة '+wasRcv+' اتزادت'):'اتحفظت ✔');if(engId&&addHolder){addHolder=null;go('eng')}else go('home');
+    await loadAll();var wasRcv=(rcv&&rcv!=='__other__'&&!edit)?memName(rcv):'';edit=null;addRcv='';rcvKey='';toast(wasRcv?('اتحفظت ✔ وعهدة '+wasRcv+' اتزادت'):'اتحفظت ✔');if(engId&&addHolder){addHolder=null;go('eng')}else go('home');
   }catch(e){
     if(btn){btn.disabled=false;btn.textContent='حفظ'}
     alert('مش اتحفظت: '+e.message);
