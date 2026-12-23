@@ -1471,20 +1471,11 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
       this.disabled = true; this.textContent = 'بيتحفظ...';
       try {
         if (ty === 'r' && rcv && rcv !== '__other__') {
-          var pref = 'TR-' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 90 + 10);
-          var insP = null;
-          try {
-            insP = await engRpcPost('/rest/v1/custody_entries', Object.assign({}, o, { ref: pref + '1' }));
-            await engRpcPost('/rest/v1/custody_entries', { holder_id: rcv, created_by: movUid(), type: 'c', amt: o.amt, edate: dt, src: 'رد من ' + movName(ho), note: o.note, pm: 'cash', fee: 0, cat: '', site: '', contractor: '', ref: pref + '2' });
-          } catch (pe2) {
-            var oid2 = insP && insP[0] && insP[0].id;
-            if (oid2) { try { await fetch(SBX + '/rest/v1/custody_entries?id=eq.' + encodeURIComponent(oid2), { method: 'DELETE', headers: { apikey: KEYX, Authorization: 'Bearer ' + cwTok(), Prefer: 'return=minimal' } }); } catch (e3) { } }
-            throw pe2;
-          }
+          await engRpcPost('/rest/v1/rpc/custody_transfer', { p_from: ho, p_to: rcv, p_amt: o.amt, p_date: dt, p_note: o.note, p_src_to: 'رد إلى ' + movName(rcv), p_src_from: 'رد من ' + movName(ho), p_ref: (window.__trfKey || (window.__trfKey = 'TR-' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 90 + 10))) });
         } else {
           await engRpcPost('/rest/v1/custody_entries', o);
         }
-        engClose(); try { window.toast('اتحفظت الحركة'); } catch (e) { }
+        window.__trfKey = ''; engClose(); try { window.toast('اتحفظت الحركة'); } catch (e) { }
         CWD.loaded = false; await cwLoad(); movDraw();
       } catch (e) { this.disabled = false; this.textContent = 'حفظ الحركة'; er.textContent = 'مش اتحفظت: ' + e.message; }
     };

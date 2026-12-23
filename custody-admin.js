@@ -316,22 +316,14 @@ function wireAdd(){
     try{
       var id=null;
       if(ty==='r'&&rcv&&rcv!=='__other__'){
-        var pref='TR-'+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*90+10),insP=null;
-        try{
-          insP=await api('/rest/v1/custody_entries',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(Object.assign({},o,{ref:pref+'1'}))});
-          await api('/rest/v1/custody_entries',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({holder_id:rcv,created_by:S.uid,type:'c',amt:o.amt,edate:dt,src:'رد من '+memName(cur),note:o.note,pm:'cash',fee:0,cat:'',site:'',contractor:'',ref:pref+'2'})});
-          id=insP&&insP[0]&&insP[0].id;
-        }catch(pe){
-          var oid=insP&&insP[0]&&insP[0].id;
-          if(oid){try{await api('/rest/v1/custody_entries?id=eq.'+encodeURIComponent(oid),{method:'DELETE',headers:{'Prefer':'return=minimal'}})}catch(e4){}}
-          throw pe;
-        }
+        if(!window.__cxaKey)window.__cxaKey='TR-'+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*90+10);
+        await api('/rest/v1/rpc/custody_transfer',{method:'POST',body:JSON.stringify({p_from:cur,p_to:rcv,p_amt:o.amt,p_date:dt,p_note:o.note,p_src_to:'رد إلى '+memName(rcv),p_src_from:'رد من '+memName(cur),p_ref:window.__cxaKey})});
       }else{
         var ins=await api('/rest/v1/custody_entries',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(o)});
         id=ins&&ins[0]&&ins[0].id;
       }
       if(id&&o.type==='e'&&o.site){try{await rpc('custody_push_invoice',{p_entry:id})}catch(e){}}
-      await loadAll();view='eng';paint();try{history.back()}catch(e){}
+      window.__cxaKey=''; await loadAll();view='eng';paint();try{history.back()}catch(e){}
     }catch(e){e2.style.display='block';e2.textContent=e.message;this.disabled=false;this.textContent='حفظ'}
   };
 }
