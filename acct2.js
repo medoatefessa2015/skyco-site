@@ -185,7 +185,33 @@
 
 
   /* 8) مزامنة لحظية: أي مصروف جاي من عهدتي يظهر هنا فورًا */
+  function cwLive() {
+    if ((location.hash || '').indexOf('#cust') !== 0) return;
+    var m = document.getElementById('modal'); if (m && !m.hidden) return;
+    var a = document.activeElement; if (a && /^(input|textarea|select)$/i.test(a.tagName)) return;
+    clearTimeout(window.__cwLiveT);
+    window.__cwLiveT = setTimeout(function () {
+      if (typeof cwLoad !== 'function' || typeof cwDraw !== 'function') { location.reload(); return; }
+      Promise.resolve().then(function () { return cwLoad(); }).then(function () { try { cwDraw(); } catch (e) { } }).catch(function () { });
+    }, 900);
+  }
+  function sbEnsure(cb) {
+    if (window.supabase && window.supabase.createClient) return cb();
+    window.__sbQ = window.__sbQ || [];
+    window.__sbQ.push(cb);
+    if (window.__sbLoading) return;
+    window.__sbLoading = 1;
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+    s.onload = function () { window.__sbLoading = 0; var q = window.__sbQ || []; window.__sbQ = []; q.forEach(function (f) { try { f(); } catch (e) { } }); };
+    s.onerror = function () { window.__sbLoading = 0; window.__sbQ = []; };
+    document.head.appendChild(s);
+  }
   function liveSync() {
+    if (window.__liveSync) return;
+    sbEnsure(liveSyncGo);
+  }
+  function liveSyncGo() {
     if (window.__liveSync || !window.supabase || !window.supabase.createClient) return;
     var tok = null;
     try { tok = localStorage.getItem('sky_atok'); } catch (e) {}
@@ -216,6 +242,10 @@
         b.onclick = function () { location.reload(); };
         bar.appendChild(b); document.body.appendChild(bar);
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'custody_entries' }, function () { try { cwLive(); } catch (e) { } })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'custody_contracts' }, function () { try { cwLive(); } catch (e) { } })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'custody_site_feed' }, function () { try { cwLive(); } catch (e) { } })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'custody_members' }, function () { try { cwLive(); } catch (e) { } })
       .subscribe();
   }
 
@@ -1471,7 +1501,10 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
       this.disabled = true; this.textContent = 'بيتحفظ...';
       try {
         if (ty === 'r' && rcv && rcv !== '__other__') {
-          await engRpcPost('/rest/v1/rpc/custody_transfer', { p_from: ho, p_to: rcv, p_amt: o.amt, p_date: dt, p_note: o.note, p_src_to: 'رد إلى ' + movName(rcv), p_src_from: 'رد من ' + movName(ho), p_ref: (window.__trfKey || (window.__trfKey = 'TR-' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 90 + 10))) });
+          var pmSel = document.getElementById('mv_pm');
+          var pmV = (pmSel && pmSel.value === 'tr') ? 'instapay' : 'cash';
+          var trRes = await engRpcPost('/rest/v1/rpc/custody_transfer', { p_from: ho, p_to: rcv, p_amount: o.amt, p_pm: pmV, p_date: dt, p_note: o.note });
+          if (trRes && Number(trRes.fee) > 0) { try { window.toast('العمولة ' + Number(trRes.fee).toFixed(2) + ' ج على المُرسِل'); } catch (e) { } }
         } else {
           await engRpcPost('/rest/v1/custody_entries', o);
         }
