@@ -680,28 +680,38 @@ function trfCard(){
    +'<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">'
    +'<select id="tr_from">'+opts+'</select><select id="tr_to">'+opts+'</select>'
    +'<input id="tr_amt" type="number" step="0.01" inputmode="decimal" placeholder="المبلغ" oninput="trfHint()">'
-   +'<select id="tr_pm" onchange="trfHint()"><option value="cash">كاش</option><option value="instapay">إنستاباي (بعمولة)</option></select><span id="tr_fee" style="align-self:center;font:700 12px system-ui,Tahoma,sans-serif;color:#b8860b"></span>'
+   +'<select id="tr_pm" onchange="trfHint()"><option value="cash">كاش</option><option value="instapay">إنستاباي (بعمولة)</option></select><span id="tr_fee" class="mut" style="align-self:center;font-size:12px"></span>'
    +'<input id="tr_date" type="date" value="'+today()+'">'
    +'<input id="tr_note" placeholder="ملاحظة (اختياري)">'
    +'<button id="tr_save" style="background:#f9c83d;color:#1b1300;border:0;border-radius:10px;padding:8px 14px;font:700 13px system-ui,Tahoma,sans-serif;cursor:pointer">تحويل</button></div>'
-   +'<div class="mut" style="margin-top:6px">بيتسجل حركتين: مردود من المهندس الأول وعهدة للمهندس التاني بنفس التاريخ، والرصيد بيتظبط على الاتنين. ولو الطريقة «إنستاباي» بتتخصم عمولة التحويل من المُرسِل (١ لكل ١٠٠٠ لحد ٢٠ ألف، وبعدها ٢٠ ج).</div></div>';
+   +'<div class="mut" style="margin-top:6px">بيتسجل حركتين: مردود من المهندس الأول وعهدة للمهندس التاني بنفس التاريخ، والرصيد بيتظبط على الاتنين.</div></div>';
 }
-function trfFee(a){a=+a||0;return a<=0?0:(a<=20000?Math.round(a/1000*100)/100:20)}
-function trfHint(){var el=document.getElementById('tr_fee'),pm=document.getElementById('tr_pm'),am=document.getElementById('tr_amt');if(!el||!pm||!am)return;var a=parseFloat(am.value)||0;el.textContent=(pm.value!=='cash'&&a>0)?('عمولة: '+trfFee(a)+' ج'):''}
+function trfFee(a){
+  /* نفس أرقام acc_settings: 1 ج كل 1000، و 20 ج ثابتة فوق 20000. الحساب النهائي من السيرفر */
+  a=parseFloat(a)||0; if(!(a>0))return 0;
+  return a>20000?20:Math.round(a/1000*100)/100;
+}
+function trfHint(){
+  var pm=$('#tr_pm'),f=$('#tr_fee'),a=$('#tr_amt').value;
+  if(!pm||!f)return;
+  if(pm.value==='instapay'){var fee=trfFee(a);f.textContent=a>0?('عمولة تقريبية: '+fee.toFixed(2)+' ج على المُرسِل'):'العمولة تتحسب على المبلغ';}
+  else f.textContent='مفيش عمولة';
+}
 async function saveTrf(){
   var f=$('#tr_from').value,t=$('#tr_to').value,a=parseFloat($('#tr_amt').value),d=$('#tr_date').value,n=($('#tr_note').value||'').trim();
   if(!f||!t){alert('اختار المهندسين');return}
   if(f===t){alert('اختار مهندسين مختلفين');return}
   if(!(a>0)){alert('اكتب المبلغ');return}
   if(!d){alert('اختار التاريخ');return}
+  var pm=($('#tr_pm')&&$('#tr_pm').value)||'cash';
   var btn=$('#tr_save');btn.disabled=true;btn.textContent='بيتحول...';
   var note='تحويل بين مهندسين'+(n?' — '+n:'');
-  var pmEl=$('#tr_pm'),pm=pmEl?pmEl.value:'cash';
   try{
     var res=await rpc('custody_transfer',{p_from:f,p_to:t,p_amount:a,p_pm:pm,p_date:d,p_note:note});
     await loadAll();
-    var fee=(res&&res.fee!=null)?res.fee:0;
-    toast(pm==='cash'?'تم التحويل (كاش)':('تم التحويل — عمولة '+fee+' ج'));render();
+    var fee=(res&&res.fee)||0;
+    toast('تم التحويل'+(fee>0?' — عمولة '+fee.toFixed(2)+' ج على المُرسِل':''));
+    render();
   }catch(e){btn.disabled=false;btn.textContent='تحويل';alert('مش اتحول: '+e.message)}
 }
 function adjCard(){
