@@ -960,6 +960,7 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
       c.onclick = function () { location.hash = 'cust/' + c.getAttribute('data-id'); };
     });
     var cl = document.getElementById('cwcls'); if (cl) cl.onclick = function () { location.hash = 'cust'; };
+    if (CWD.open) { try { var dc = document.getElementById('cwcls'); var dcard = dc ? dc.closest('.card') : null; if (dcard) { var rr = dcard.getBoundingClientRect(); if (rr.top < 0 || rr.top > innerHeight - 140) window.scrollTo(0, Math.max(0, rr.top + (window.scrollY || 0) - 84)); } } catch (e) { } }
   }
 
   var cwGuard = false, cwLast = '';
