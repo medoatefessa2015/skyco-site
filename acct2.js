@@ -2588,3 +2588,44 @@ setInterval(fix,1200);document.addEventListener('DOMContentLoaded',fix);setTimeo
   }
   if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
 })();
+
+/* sb-fix: زر قائمة واحد شغال على الديسكتوب والموبايل */
+(function () {
+  function sideEl() { return document.getElementById('side'); }
+  function setWide(open) {
+    document.body.classList.toggle('sbo', !!open);
+    document.body.classList.toggle('sbc', !open);
+    try { localStorage.setItem('sky_sb', open ? '1' : '0'); } catch (e) { }
+  }
+  function sync() {
+    var s = sideEl(), b = document.getElementById('sbbtn');
+    if (!b) return;
+    var open = window.innerWidth >= 900 ? document.body.classList.contains('sbo') : !!(s && s.classList.contains('open'));
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function toggle() {
+    var s = sideEl();
+    if (window.innerWidth >= 900) setWide(!document.body.classList.contains('sbo'));
+    else if (s) s.classList.toggle('open');
+    sync();
+  }
+  function mount() {
+    var old = document.getElementById('burger');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var b = document.getElementById('sbbtn');
+    if (b) b.onclick = function (ev) { if (ev) ev.preventDefault(); toggle(); };
+    var ov = document.getElementById('ov');
+    if (ov) ov.onclick = function () { var s = sideEl(); if (s) s.classList.remove('open'); sync(); };
+    sync();
+  }
+  mount();
+  setTimeout(mount, 400); setTimeout(mount, 1200); setTimeout(mount, 2500);
+  window.addEventListener('hashchange', function () {
+    setTimeout(function () { var s = sideEl(); if (s) s.classList.remove('open'); sync(); }, 60);
+  });
+  document.addEventListener('click', function (ev) {
+    var t = ev.target; if (!t || !t.closest) return;
+    if (window.innerWidth >= 900) return;
+    if (t.closest('#side #nav a') || t.closest('#sx')) { var s = sideEl(); if (s) s.classList.remove('open'); sync(); }
+  }, true);
+})();
