@@ -1052,6 +1052,8 @@ function bind(){
    var fsx=$('#fs');if(fsx)fsx.onchange=function(){filt.fs=fsx.value;render()};
    var tfb=$('#trfBtn');if(tfb)tfb.onclick=function(){var c=$('#trfCard');if(c)c.hidden=!c.hidden};
    var tsv=$('#tr_save');if(tsv)tsv.onclick=saveTrf;
+   var pms=$('#tr_pm');if(pms)pms.onchange=trfHint;
+   var ams=$('#tr_amt');if(ams)ams.oninput=trfHint;
    var adjb=$('#adjBtn');if(adjb)adjb.onclick=function(){var c=$('#adjCard');if(c)c.hidden=!c.hidden};
    var ads=$('#ad_save');if(ads)ads.onclick=saveAdj;
    var d1x=$('#d1');if(d1x)d1x.onchange=function(){filt.d1=d1x.value;render()};
