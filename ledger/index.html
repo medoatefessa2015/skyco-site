@@ -1019,7 +1019,7 @@ function bind(){
     $('#f_amt').value=keep.amt;$('#f_date').value=keep.date;$('#f_src').value=keep.src;$('#f_note').value=keep.note;
     if($('#f_cat'))$('#f_cat').value=keep.cat;if($('#f_site'))$('#f_site').value=keep.site;};
   var frv=$('#f_rcv');if(frv)frv.onchange=function(){addRcv=frv.value;var w=$('#srcOther');if(w)w.hidden=(addRcv!=='__other__')};
-  var pms=$('#pmseg');if(pms)pms.onclick=function(e){var b=e.target.closest?e.target.closest('button[data-p]'):null;if(!b)return;PM=b.dataset.p;Array.prototype.forEach.call(pms.querySelectorAll('button'),function(x){x.className=(x===b?'on':'')});renderFee()};
+  var pms=$('#pmseg');if(pms)pms.onclick=function(e){var t=e.target;var b=(t&&t.closest)?t.closest('button[data-p]'):null;if(!b)return;var pbox=b.parentNode||pms;if(!pbox)return;PM=b.dataset.p;Array.prototype.forEach.call(pbox.querySelectorAll('button'),function(x){if(x.classList)x.classList.toggle('on',x===b);else x.className=(x===b?'on':'')});renderFee()};
   var fa=$('#f_amt');if(fa)fa.oninput=function(){renderFee()};
   var fcat=$('#f_cat');if(fcat)fcat.onchange=function(){var b=$('#cbox');if(b)b.hidden=(fcat.value!=='دفعة مقاول');var li=$('#lbl_inv');if(li)li.textContent='صورة الفاتورة '+(fcat.value==='فاتورة'?'(مطلوب)':'(اختياري)');var gs=$('#f_site');if(gs){var gl=gs.previousElementSibling;var isGen=(fcat.value==='مصروف عام');if(gl&&gl.tagName==='LABEL')gl.hidden=isGen;gs.hidden=isGen;if(isGen)gs.value='';}conPay()};
   var fcon=$('#f_contractor');if(fcon)fcon.onchange=conPay;
@@ -1052,7 +1052,7 @@ function bind(){
    var fsx=$('#fs');if(fsx)fsx.onchange=function(){filt.fs=fsx.value;render()};
    var tfb=$('#trfBtn');if(tfb)tfb.onclick=function(){var c=$('#trfCard');if(c)c.hidden=!c.hidden};
    var tsv=$('#tr_save');if(tsv)tsv.onclick=saveTrf;
-   var pms=$('#tr_pm');if(pms)pms.onchange=trfHint;
+   var trpm=$('#tr_pm');if(trpm)trpm.onchange=trfHint;
    var ams=$('#tr_amt');if(ams)ams.oninput=trfHint;
    var adjb=$('#adjBtn');if(adjb)adjb.onclick=function(){var c=$('#adjCard');if(c)c.hidden=!c.hidden};
    var ads=$('#ad_save');if(ads)ads.onclick=saveAdj;
