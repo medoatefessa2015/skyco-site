@@ -65,10 +65,24 @@
   }
   function tick() { link(); route(); }
   function boot() {
-    var v = $("#view");
-    if (v) { try { new MutationObserver(function () { setTimeout(tick, 60); }).observe(v, { childList: true }); } catch (e) { } }
+    /* الصفحة بتفضل شاشة دخول لحد ما الجلسة تتأكد، والشل بيتـrender بعد كده —
+       فبنستنى #view و#nav يظهروا بدل ما نحاول مرة واحدة ونستسلم */
+    var tries = 0, iv = setInterval(function () {
+      tries++;
+      var v = $("#view"), nav = $("#nav");
+      if (v && nav) {
+        clearInterval(iv);
+        try { new MutationObserver(function () { setTimeout(tick, 60); }).observe(v, { childList: true }); } catch (e) { }
+        try { new MutationObserver(function () { setTimeout(tick, 60); }).observe(nav, { childList: true }); } catch (e) { }
+        tick();
+      }
+      if (tries > 600) clearInterval(iv);
+    }, 400);
     window.addEventListener("hashchange", function () { setTimeout(tick, 90); });
-    setTimeout(tick, 500); setTimeout(tick, 1500);
+    document.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href="#stkbal"]') : null;
+      if (a) setTimeout(tick, 60);
+    }, true);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
