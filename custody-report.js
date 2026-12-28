@@ -379,11 +379,24 @@
     else if (!on && a.className.indexOf('on') > -1) a.className = '';
   }
 
+  function wrapRender() {
+    if (window.__crRenderWrap) return;
+    if (typeof window.render !== 'function') return;
+    window.__crRenderWrap = 1;
+    var base = window.render;
+    window.render = function () {
+      var out = base.apply(this, arguments);
+      try { if (routeOn()) setTimeout(ensure, 0); } catch (e) { }
+      return out;
+    };
+  }
+
   function boot() {
     css();
     window.addEventListener('hashchange', function () { setTimeout(function () { addNav(); ensure(); }, 95); });
-    setTimeout(function () { addNav(); ensure(); }, 700);
-    setInterval(addNav, 1500);
+    setTimeout(function () { addNav(); wrapRender(); ensure(); }, 700);
+    setTimeout(function () { addNav(); wrapRender(); ensure(); }, 2000);
+    setInterval(function () { addNav(); wrapRender(); if (routeOn()) ensure(); }, 1200);
     document.addEventListener('DOMContentLoaded', function () { addNav(); ensure(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
