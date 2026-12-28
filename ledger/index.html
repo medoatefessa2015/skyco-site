@@ -854,6 +854,7 @@ function rpCss(){
     '.rptb th:nth-child(1),.rptb td:nth-child(1){width:30px;text-align:center;color:var(--mut)}',
     '.rptb th:nth-child(2),.rptb td:nth-child(2){width:82px;white-space:nowrap;direction:ltr;text-align:right;font-size:12px;padding-inline-start:6px}',
     '.rptb th:nth-child(3),.rptb td:nth-child(3){width:32%;overflow-wrap:anywhere}',
+    '.rptb th:nth-child(4),.rptb td:nth-child(4){overflow-wrap:anywhere;word-break:break-word}',
     '.rptb th:nth-child(5),.rptb td:nth-child(5){width:94px;direction:ltr;text-align:left;white-space:nowrap;font-weight:700}',
     '.rptb tr.sub td{font-weight:700;background:rgba(34,51,95,.05);border-top:1px solid var(--br)}',
     '.rptb td.empty{color:var(--mut);text-align:center;padding:12px}',
@@ -875,6 +876,11 @@ function rpCss(){
     '.rptb th,.rptb td{border-bottom:1px solid #ccc!important}',
     '.rptb tr{break-inside:avoid}',
     '.rptb .mt{color:#333!important}',
+    '.rpsc,.rptot,.rpsc h2,.rpsc h2 small,.rptb td,.rptb th,.rptot .r,.rptot .r b,.rpk .k .l,.rpk .k .v{color:#111!important}',
+    '.rptb th{background:#eee!important}',
+    '.rptb tr.sub td{background:#f4f4f4!important;color:#111!important}',
+    '.chips{display:none!important}',
+    '.rpan{color:#333!important}',
     '}'
   ].join('\n');
   var st=document.createElement('style');st.id='rp_css';st.textContent=css;document.head.appendChild(st);
