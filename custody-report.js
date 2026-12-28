@@ -44,6 +44,10 @@
     '.crtb tr.sub td{background:rgba(34,51,95,.05);font-weight:700;border-top:1px solid var(--b)}',
     '.crtb tr.tot td{font-weight:800;border-top:2px solid var(--b)}',
     '.crtb td.empty{color:var(--m);text-align:center;padding:12px}',
+    '.crtbs{table-layout:auto}',
+    '.crtbs th:nth-child(1),.crtbs td:nth-child(1){width:26px;text-align:center}',
+    '.crtbs th:nth-child(2),.crtbs td:nth-child(2){width:34%;white-space:normal;direction:rtl;text-align:right;font-size:12px;overflow-wrap:anywhere;font-weight:600}',
+    '.crtbs th:nth-child(n+3),.crtbs td:nth-child(n+3){width:auto;direction:ltr;text-align:left;white-space:nowrap;font-size:11.5px}',
     '.crtb .mt{display:block;font-size:11.5px;color:var(--m);margin-top:2px;font-weight:400}',
     '.crmem{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:12px 13px}',
     '.crmem h3{margin:0 0 8px;font-size:14px}',
@@ -186,7 +190,7 @@
       if (x.src) desc += ' — ' + x.src;
     }
     var fee = (kind === 'e' && N(x.fee)) ? '<span class="mt">عمولة تحويل: ' + F(x.fee) + '</span>' : '';
-    return '<tr><td>' + (i + 1) + '</td><td>' + D(x.edate || x.date) + '</td><td>' + esc(desc) + '</td><td>' + (note ? esc(note) : '<span class="mt">—</span>') + '</td><td>' + F(x.amt != null ? x.amt : x.amount) + fee + '</td></tr>';
+    return '<tr><td>' + (i + 1) + '</td><td>' + D(x.edate || x.date) + '</td><td>' + esc(desc) + '</td><td>' + (note ? esc(note) : '<span class="mt">—</span>') + '</td><td><span dir="ltr">' + F(x.amt != null ? x.amt : x.amount) + '</span>' + fee + '</td></tr>';
   }
   function section(title, sub, rows, kind, sumLabel, sum) {
     var h = '<div class="crsec"><h3>' + esc(title) + (sub ? ' <small>' + esc(sub) + '</small>' : '') + '</h3><div class="crscroll"><table class="crtb">' +
@@ -194,7 +198,7 @@
     if (!rows.length) h += '<tr><td colspan="5" class="empty">مفيش حركات في القسم ده</td></tr>';
     else {
       rows.forEach(function (x, i) { h += rowHtml(x, i, kind); });
-      h += '<tr class="sub"><td></td><td></td><td colspan="2">' + esc(sumLabel) + '</td><td>' + F(sum) + '</td></tr>';
+      h += '<tr class="sub"><td></td><td></td><td colspan="2">' + esc(sumLabel) + '</td><td><span dir="ltr">' + F(sum) + '</span></td></tr>';
     }
     return h + '</table></div></div>';
   }
@@ -230,13 +234,13 @@
     }).filter(function (x) { return x.S.rows.length || CR.eng === x.id; });
     var tc = 0, te = 0, tr = 0, tf = 0, tb = 0;
     rows.forEach(function (x) { tc += x.S.c; te += x.S.e; tr += x.S.r; tf += x.S.f; tb += x.S.bal; });
-    var h = '<div class="crmem"><h3>ملخص كل الفريق</h3><div class="crscroll"><table class="crtb">' +
+    var h = '<div class="crmem"><h3>ملخص كل الفريق</h3><div class="crscroll"><table class="crtb crtbs">' +
       '<tr><th>#</th><th>المهندس</th><th>استلمت</th><th>صرفت</th><th>مردود</th><th>الإجمالي</th></tr>';
     if (!rows.length) h += '<tr><td colspan="6" class="empty">مفيش حركات في الفترة دي</td></tr>';
     rows.forEach(function (x, i) {
-      h += '<tr><td>' + (i + 1) + '</td><td>' + esc(x.name) + '</td><td>' + F(x.S.c) + '</td><td>' + F(x.S.e) + '</td><td>' + F(x.S.r) + '</td><td style="font-weight:700;color:' + (x.S.bal < 0 ? 'var(--r)' : 'inherit') + '">' + F(x.S.bal) + '</td></tr>';
+      h += '<tr><td>' + (i + 1) + '</td><td>' + esc(x.name) + '</td><td><span dir="ltr">' + F(x.S.c) + '</span></td><td><span dir="ltr">' + F(x.S.e) + '</span></td><td><span dir="ltr">' + F(x.S.r) + '</span></td><td style="font-weight:700;color:' + (x.S.bal < 0 ? 'var(--r)' : 'inherit') + '"><span dir="ltr">' + F(x.S.bal) + '</span></td></tr>';
     });
-    if (rows.length) h += '<tr class="tot"><td></td><td>الإجمالي</td><td>' + F(tc) + '</td><td>' + F(te) + '</td><td>' + F(tr) + '</td><td>' + F(tb) + '</td></tr>';
+    if (rows.length) h += '<tr class="tot"><td></td><td>الإجمالي</td><td><span dir="ltr">' + F(tc) + '</span></td><td><span dir="ltr">' + F(te) + '</span></td><td><span dir="ltr">' + F(tr) + '</span></td><td><span dir="ltr">' + F(tb) + '</span></td></tr>';
     return h + '</table></div></div>';
   }
 
