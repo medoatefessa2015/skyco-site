@@ -40,7 +40,7 @@
       + '<div class="card kpi" style="padding:10px"><div class="l muted" style="font-size:11.5px">أصناف ليها رصيد</div><div class="v" style="font-size:20px;font-weight:800">' + Q(withBal) + "</div></div>"
       + "</div>"
       + '<div class="card" style="margin-top:10px;padding:8px"><input id="stkq" placeholder="بحث بالاسم أو الكود" value="' + esc(q) + '" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--br,#dde);border-radius:10px;background:transparent;color:inherit;font:inherit"></div>'
-      + '<div class="card tw" style="margin-top:10px;overflow:auto"><table style="width:100%;min-width:'+(170+R.whs.length*76)+'px;border-collapse:collapse;font-size:13px">' + head + bodyRows + "</table>"
+      + '<div class="card tw" style="margin-top:10px;overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">' + head + bodyRows + "</table>"
       + (R.itm.length ? "" : '<p class="muted" style="padding:10px">مفيش أصناف من نوع «خامة» — ضيفها من الخدمات والأصناف.</p>')
       + "</div>"
       + '<div class="card" style="margin-top:10px;padding:10px"><p class="muted" style="margin:0;font-size:12px">الرصيد بيتحسب من حركات المخزون غير الملغية لكل مخزن على حدة.</p></div>';
@@ -88,7 +88,7 @@
     ov.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 10px">'
       + '<b style="font-size:16px">أرصدة الأصناف لكل مخزن</b>'
       + '<button type="button" id="stk3close" style="border:1px solid var(--br,#dde);background:transparent;color:inherit;border-radius:10px;padding:6px 12px;font:inherit;cursor:pointer">إغلاق</button>'
-      + "</div><div id=\"stk3body\"></div>";
+      + "</div><style>#stk3ov table th,#stk3ov table td{padding:4px 5px;white-space:nowrap}#stk3ov table td:first-child,#stk3ov table th:first-child{white-space:normal;word-break:break-word}#stk3ov table th{font-size:11.5px;opacity:.75;font-weight:700}</style><div id=\"stk3body\"></div>";
     document.body.appendChild(ov);
     var c = document.getElementById("stk3close");
     if (c) c.onclick = close;
