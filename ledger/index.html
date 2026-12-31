@@ -938,9 +938,6 @@ function repP(){
   if(s.a)h+='<div class="r"><span>تسويات</span><b>'+fm(s.a)+'</b></div>';
   h+='<div class="r big"><span>'+(s.bal<0?'الإجمالي ليك عندهم':b.t)+'</span><b class="'+b.k+'">'+fm(s.bal)+'</b></div>';
   h+='</div>';
-  var mm={};list.forEach(function(x){if(!x.voided&&x.type==='e'){var k=String(x.edate).slice(0,7);mm[k]=(mm[k]||0)+x.amt}});
-  h+='<div class="rpan">تحليل المصروفات</div>';
-  h+=repBlock('المصروفات حسب النوع',groupE(list,'cat'))+repBlock('المصروفات حسب الموقع',groupE(list,'site'))+repBlock('المصروفات حسب الشهر',Object.keys(mm).sort().reverse().map(function(k){return{k:k,v:mm[k]}}));
   h+='<button class="btn sec noprint" id="printBtn">🖨️ طباعة / حفظ PDF</button>';
   h+='</div>';
   return h;
